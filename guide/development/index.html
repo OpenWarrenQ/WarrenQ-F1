@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="了解 WarrenQ F1 的任务运行时、Web 网关、扩展方式和 GitHub Pages 发布流程。">
+  <meta name="theme-color" content="#091427">
+  <title>开发指南 · WarrenQ F1</title>
+  <link rel="alternate" hreflang="en" href="../../en/guide/development/index.html">
+  <link rel="icon" type="image/svg+xml" href="../../assets/mark.svg">
+  <script>
+    try { document.documentElement.dataset.theme = localStorage.getItem('warrenq-site-theme') === 'light' ? 'light' : 'dark'; } catch {}
+  </script>
+  <link rel="stylesheet" href="../../assets/css/site.css">
+  <script src="../../assets/js/site.js" defer></script>
+</head>
+<body id="page-top" tabindex="-1">
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="wrap topbar">
+      <a class="brand" href="../../index.html"><img src="../../assets/mark.svg" width="34" height="34" alt="">WarrenQ F1</a>
+      <nav class="topnav" aria-label="主导航">
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav-links">菜单</button>
+        <div class="nav-links" id="site-nav-links">
+          <a href="../../index.html">首页</a>
+          <a href="../../index.html#features">产品能力</a>
+          <a href="../../index.html#scenarios">使用场景</a>
+          <a href="../../index.html#architecture">运行架构</a>
+          <a href="../../index.html#getting-started">开始使用</a>
+          <details class="nav-docs">
+            <summary>开发者文档</summary>
+            <div class="nav-menu">
+              <a href="../../guide/quickstart/index.html">快速入门 <small>启动工作台，运行首个任务</small></a>
+              <a href="../../guide/development/index.html" aria-current="page">开发指南 <small>了解架构与扩展方式</small></a>
+            </div>
+          </details>
+        </div>
+        <a class="nav-source" href="https://github.com/OpenWarrenQ/WarrenQ-F1" target="_blank" rel="noopener noreferrer"><svg class="github-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span>GitHub</span></a>
+        <a class="language-toggle" href="../../en/guide/development/index.html" lang="en" hreflang="en" data-language-switch>English</a>
+        <button class="theme-toggle" type="button" aria-label="浅色主题" aria-pressed="false" hidden></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="wrap doc-layout">
+    <nav class="doc-sidebar" aria-label="开发者文档">
+      <p>开发者文档</p>
+      <details name="doc-guide">
+        <summary>入门指南</summary>
+        <ul>
+          <li><a href="../quickstart/index.html#prerequisites">准备开发环境</a></li>
+          <li><a href="../quickstart/index.html#start">启动本地服务</a></li>
+          <li><a href="../quickstart/index.html#first-task">选择模型并发起任务</a></li>
+          <li><a href="../quickstart/index.html#next">继续使用</a></li>
+          <li><a href="../quickstart/index.html#faq">常见问题</a></li>
+        </ul>
+      </details>
+      <details name="doc-guide" open>
+        <summary aria-current="page">开发指南</summary>
+        <ul>
+          <li><a href="#architecture">运行架构</a></li>
+          <li><a href="#configuration">环境与配置</a></li>
+          <li><a href="#extensions">扩展位置</a></li>
+          <li><a href="#protocol">维护协议与功能地图</a></li>
+          <li><a href="#pages">预览与发布官网</a></li>
+          <li><a href="#source">源码与贡献</a></li>
+        </ul>
+      </details>
+    </nav>
+    <main class="doc-content" id="main">
+      <h1>开发指南</h1>
+      <p class="doc-intro">了解一次 Agent 任务如何从 Web 工作台进入任务运行时，以及技能、专家、定时任务与协作渠道的扩展位置。</p>
+
+      <section id="architecture">
+        <h2>运行架构</h2>
+        <p>React/Vite 工作台通过同源 Web 网关访问 REST 接口和 <code>/rpc</code>。网关把 JSON-RPC 转发给任务运行时，并负责工作区、定时调度、渠道连接和上游服务代理。</p>
+        <div class="code-block"><div class="code-head">服务与端口</div><pre><code>浏览器 · React/Vite
+    │ 同源 HTTP / WebSocket
+    ▼
+Rust Web 网关 · 127.0.0.1:21956
+    ├── REST · 工作区 / 技能 / 专家 / 定时任务 / 渠道
+    └── /rpc → 任务运行时 · 127.0.0.1:18705</code></pre></div>
+        <ul>
+          <li><code>web/ui/</code> 存放路由、任务界面和实体数据层。</li>
+          <li><code>web/server/</code> 存放 Axum 网关。功能入口集中在 <code>src/main.rs</code>，各业务实现分布在 <code>handlers/</code>、<code>cron/</code> 和 <code>channels/</code> 等目录。</li>
+          <li><code>codex-rs/</code> 存放任务运行时及 app-server 协议。</li>
+          <li><code>website/</code> 存放项目官网与文档。</li>
+        </ul>
+      </section>
+
+      <section id="configuration">
+        <h2>环境与配置</h2>
+        <p><code>GILDATA_BASE_URL</code> 用于配置 WarrenQ 上游，<code>GILDATA_FRONT_BASE_URL</code> 用于相关前端服务，例如交易日历。将这两个变量同步传入 Web 网关和 app-server，并令 app-server 的 <code>CODEX_WEB_SERVER_URL</code> 指向网关。</p>
+        <p>Web 网关的 <code>GILDATA_LOGIN_ENV</code> 默认值是 <code>test</code>。切换到正式环境时设为 <code>production</code>，并同步切换上游地址。</p>
+        <p>把真实密钥放在部署环境的配置中。自定义模型通过个人中心保存。MCP 配置支持本地进程（stdio）和 HTTP 服务，启动工具需由服务运行环境提供。</p>
+        <p>开发模式下，浏览器从网关入口访问 Vite。部署 Web 工作台时，可在仓库根目录运行 <code>pnpm --dir web/ui build</code>，由 Web 网关托管 <code>web/server/dist/</code>。</p>
+      </section>
+
+      <section id="extensions">
+        <h2>扩展位置</h2>
+        <ul>
+          <li><strong>技能</strong>。将说明和使用条件放在技能目录的 <code>SKILL.md</code> 中。工作区技能可存放在 <code>.agents/skills/</code> 下。</li>
+          <li><strong>专家智库</strong>。本地专家可按 <code>CODEX_EXPERTS_DIR/&lt;slug&gt;/</code> 下的 <code>agent.json</code> 与 <code>AGENTS.md</code> 组织，由网关专家模块读取。</li>
+          <li><strong>调度与投递</strong>。<code>web/server/src/cron/</code> 管理计划、运行日志与执行。<code>web/server/src/channels/</code> 负责已接入渠道的收发和账号管理。</li>
+          <li><strong>模型与 MCP</strong>。个人中心管理配置。涉及数据存储和 app-server 配置同步的修改，从 <code>handlers/model_providers.rs</code> 和 <code>handlers/mcp.rs</code> 入手。</li>
+        </ul>
+        <p>定时任务可以从 Web 工作台创建，也可通过内置 Cron MCP 由 Agent 操作。调试新模板时，先手动执行，分别检查任务输出、运行日志和渠道投递结果。</p>
+      </section>
+
+      <section id="protocol">
+        <h2>维护协议与功能地图</h2>
+        <p>Web JSON-RPC 字段使用 camelCase。查询会话时保留 <code>modelProviders: []</code>，打开已有会话先调用 <code>thread/resume</code>，再接收后续流式事件。</p>
+        <p>升级后端协议时，使用项目 app-server 重新生成前端类型。现有功能按仓库根目录 <code>AGENTS.md</code> 的地图与验证流程维护。</p>
+        <div class="code-block"><div class="code-head">仓库根目录 · 协议更新与地图校验</div><pre><code>pnpm --dir web/ui gen:protocol
+python agents/scripts/check-all.py</code></pre></div>
+      </section>
+
+      <section id="pages">
+        <h2>预览与发布官网</h2>
+        <p>用浏览器直接打开<a href="../../index.html">官网首页</a>即可预览。移动或分发官网时，请保留整个 <code>website/</code> 目录结构。</p>
+        <p>在项目仓库中配置 GitHub Pages，并将本目录作为静态站点的发布输入。</p>
+        <p>文档和资源使用相对路径，支持 GitHub Pages 的项目子路径。发布时将标有 <code>data-repository</code> 的链接指向正式仓库，并根据站点根路径配置 404 页返回链接。<a href="https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages" target="_blank" rel="noopener noreferrer">GitHub Pages 自定义工作流文档</a></p>
+      </section>
+
+      <section id="source">
+        <h2>源码与贡献</h2>
+        <p>项目许可和第三方声明见源码仓库中的 <code>LICENSE</code> 与 <code>NOTICE</code>。</p>
+        <p>提交问题或变更时，附上复现步骤、运行环境和相关日志。截图与日志请先隐去账号标识、密钥和内部链接。</p>
+      </section>
+      <p class="next-page"><a href="../quickstart/index.html">返回入门指南</a></p>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="../../index.html"><img src="../../assets/mark.svg" width="30" height="30" alt="">WarrenQ F1</a>
+        <p>开源金融智能体工作台。用一个对话入口完成金融分析、报告生成和例行任务。</p>
+      </div>
+      <nav class="footer-links" aria-label="产品导览">
+        <h2>产品导览</h2>
+        <a href="../../index.html#features">产品能力</a>
+        <a href="../../index.html#scenarios">使用场景</a>
+        <a href="../../index.html#architecture">运行架构</a>
+      </nav>
+      <nav class="footer-links" aria-label="文档">
+        <h2>文档</h2>
+        <a href="../../guide/quickstart/index.html">快速入门</a>
+        <a href="../../guide/development/index.html">开发指南</a>
+      </nav>
+      <nav class="footer-links" aria-label="社区与服务">
+        <h2>社区与服务</h2>
+        <a href="https://github.com/OpenWarrenQ/WarrenQ-F1" target="_blank" rel="noopener noreferrer">源码与贡献</a>
+        <a href="https://www.gildata.com/products/warrenq" target="_blank" rel="noopener noreferrer">聚源官网与账号申请 <span aria-hidden="true">↗</span></a>
+        <details class="footer-wechat">
+          <summary><img src="../../assets/wechat-icon.png" width="16" height="16" alt="">微信公众号</summary>
+          <div class="footer-wechat-code">
+            <img src="../../assets/wechat-official-account.jpg" width="860" height="860" alt="微信公众号二维码" loading="lazy">
+          </div>
+        </details>
+      </nav>
+    </div>
+    <p class="wrap footer-copyright">开源 · Apache-2.0 · © <span data-copyright-year>2026</span> 上海恒生聚源数据服务有限公司 版权所有</p>
+  </footer>
+  <nav class="floating-nav" aria-label="快捷导航">
+    <a href="../../index.html"><span aria-hidden="true">⌂</span>返回首页</a>
+    <a href="#page-top" data-back-to-top hidden><span aria-hidden="true">↑</span>回到顶部</a>
+  </nav>
+</body>
+</html>

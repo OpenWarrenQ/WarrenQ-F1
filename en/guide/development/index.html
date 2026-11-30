@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore the WarrenQ F1 task runtime, web gateway, extension points, and GitHub Pages publishing workflow.">
+  <meta name="theme-color" content="#091427">
+  <title>Development Guide · WarrenQ F1</title>
+  <link rel="alternate" hreflang="zh-CN" href="../../../guide/development/index.html">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/mark.svg">
+  <script>
+    try { document.documentElement.dataset.theme = localStorage.getItem('warrenq-site-theme') === 'light' ? 'light' : 'dark'; } catch {}
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/site.css">
+  <script src="../../../assets/js/site.js" defer></script>
+</head>
+<body id="page-top" tabindex="-1">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap topbar">
+      <a class="brand" href="../../index.html"><img src="../../../assets/mark.svg" width="34" height="34" alt="">WarrenQ F1</a>
+      <nav class="topnav" aria-label="Main navigation">
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav-links">Menu</button>
+        <div class="nav-links" id="site-nav-links">
+          <a href="../../index.html">Home</a>
+          <a href="../../index.html#features">Features</a>
+          <a href="../../index.html#scenarios">Use Cases</a>
+          <a href="../../index.html#architecture">Architecture</a>
+          <a href="../../index.html#getting-started">Get Started</a>
+          <details class="nav-docs">
+            <summary>Developer Docs</summary>
+            <div class="nav-menu">
+              <a href="../quickstart/index.html">Quick Start <small>Launch the workspace and run your first task</small></a>
+              <a href="../development/index.html" aria-current="page">Development Guide <small>Explore the architecture and extension points</small></a>
+            </div>
+          </details>
+        </div>
+        <a class="nav-source" href="https://github.com/OpenWarrenQ/WarrenQ-F1" target="_blank" rel="noopener noreferrer"><svg class="github-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span>GitHub</span></a>
+        <a class="language-toggle" href="../../../guide/development/index.html" lang="zh-CN" hreflang="zh-CN" data-language-switch>中文</a>
+        <button class="theme-toggle" type="button" aria-label="Light theme" aria-pressed="false" hidden></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="wrap doc-layout">
+    <nav class="doc-sidebar" aria-label="Developer documentation">
+      <p>Developer Docs</p>
+      <details name="doc-guide">
+        <summary>Quick Start</summary>
+        <ul>
+          <li><a href="../quickstart/index.html#prerequisites">Set up your development environment</a></li>
+          <li><a href="../quickstart/index.html#start">Start the local services</a></li>
+          <li><a href="../quickstart/index.html#first-task">Choose a model and run your first task</a></li>
+          <li><a href="../quickstart/index.html#next">Next steps</a></li>
+          <li><a href="../quickstart/index.html#faq">Frequently asked questions</a></li>
+        </ul>
+      </details>
+      <details name="doc-guide" open>
+        <summary aria-current="page">Development Guide</summary>
+        <ul>
+          <li><a href="#architecture">Architecture</a></li>
+          <li><a href="#configuration">Environment and configuration</a></li>
+          <li><a href="#extensions">Extension points</a></li>
+          <li><a href="#protocol">Maintain the protocol and feature maps</a></li>
+          <li><a href="#pages">Preview and publish the website</a></li>
+          <li><a href="#source">Source and contributions</a></li>
+        </ul>
+      </details>
+    </nav>
+    <main class="doc-content" id="main">
+      <h1>Development Guide</h1>
+      <p class="doc-intro">Follow an agent task from the web workspace to the task runtime and find where to extend skills, experts, scheduled tasks, and collaboration channels.</p>
+
+      <section id="architecture">
+        <h2>Architecture</h2>
+        <p>The React/Vite workspace uses the same-origin web gateway for REST endpoints and <code>/rpc</code>. The gateway forwards JSON-RPC requests to the task runtime and handles workspaces, scheduling, channel connections, and proxying to upstream services.</p>
+        <div class="code-block"><div class="code-head">Services and ports</div><pre><code>Browser · React/Vite
+    │ Same-origin HTTP / WebSocket
+    ▼
+Rust web gateway · 127.0.0.1:21956
+    ├── REST · Workspaces / Skills / Experts / Scheduled tasks / Channels
+    └── /rpc → Task runtime · 127.0.0.1:18705</code></pre></div>
+        <ul>
+          <li><code>web/ui/</code> contains the routes, task interface, and entity data layer.</li>
+          <li><code>web/server/</code> contains the Axum gateway. Find the entry points in <code>src/main.rs</code> and their implementations in directories such as <code>handlers/</code>, <code>cron/</code>, and <code>channels/</code>.</li>
+          <li><code>codex-rs/</code> contains the task runtime and app server protocol.</li>
+          <li><code>website/</code> contains the project website and documentation.</li>
+        </ul>
+      </section>
+
+      <section id="configuration">
+        <h2>Environment and configuration</h2>
+        <p>Use <code>GILDATA_BASE_URL</code> for the WarrenQ upstream and <code>GILDATA_FRONT_BASE_URL</code> for frontend services such as the trading calendar. Pass the same values to the web gateway and app server, and set <code>CODEX_WEB_SERVER_URL</code> on the app server to point to the gateway.</p>
+        <p>The web gateway defaults <code>GILDATA_LOGIN_ENV</code> to <code>test</code>. For production, set it to <code>production</code> and update the upstream URLs to match.</p>
+        <p>Keep actual secrets in the deployment configuration. Save custom models in your account settings. MCP supports local stdio processes and HTTP services. The service environment must provide any required executables.</p>
+        <p>In development mode, the browser accesses Vite through the gateway. To deploy the web workspace, run <code>pnpm --dir web/ui build</code> from the repository root. The web gateway serves <code>web/server/dist/</code>.</p>
+      </section>
+
+      <section id="extensions">
+        <h2>Extension points</h2>
+        <ul>
+          <li><strong>Skills.</strong> Put instructions and usage conditions in <code>SKILL.md</code> within each skill directory. You can store workspace skills under <code>.agents/skills/</code>.</li>
+          <li><strong>Expert catalog.</strong> For each local expert, put <code>agent.json</code> and <code>AGENTS.md</code> in <code>CODEX_EXPERTS_DIR/&lt;slug&gt;/</code>. The gateway's expert module reads both files.</li>
+          <li><strong>Scheduling and delivery.</strong> <code>web/server/src/cron/</code> manages schedules, run logs, and execution. <code>web/server/src/channels/</code> handles messaging and account management for connected channels.</li>
+          <li><strong>Models and MCP.</strong> Manage configuration in your account settings. For changes to persistence or app server synchronization, start with <code>handlers/model_providers.rs</code> and <code>handlers/mcp.rs</code>.</li>
+        </ul>
+        <p>Create scheduled tasks from the web workspace or let an agent manage them through the built-in Cron MCP. When testing a new template, run it manually first and check the task output, run logs, and delivery results.</p>
+      </section>
+
+      <section id="protocol">
+        <h2>Maintain the protocol and feature maps</h2>
+        <p>Web JSON-RPC fields use camelCase. Include <code>modelProviders: []</code> when listing conversations. When opening an existing conversation, call <code>thread/resume</code> before listening for subsequent streaming events.</p>
+        <p>When updating the backend protocol, use the project's app server to regenerate frontend types. Follow the maps and verification workflow in the repository root's <code>AGENTS.md</code> when maintaining existing features.</p>
+        <div class="code-block"><div class="code-head">Repository root · Regenerate types and check the maps</div><pre><code>pnpm --dir web/ui gen:protocol
+python agents/scripts/check-all.py</code></pre></div>
+      </section>
+
+      <section id="pages">
+        <h2>Preview and publish the website</h2>
+        <p>To preview the site, open the <a href="../../index.html">homepage</a> directly in a browser. Keep the entire <code>website/</code> directory structure when moving or sharing the site.</p>
+        <p>Set up GitHub Pages in the project repository and publish this directory as the static site.</p>
+        <p>Documentation and assets use relative paths, so the site works under a GitHub Pages project path. Before publishing, point links marked <code>data-repository</code> to the official repository and set the 404 page's return link to the site root. <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages" target="_blank" rel="noopener noreferrer">GitHub Pages custom workflow documentation</a></p>
+      </section>
+
+      <section id="source">
+        <h2>Source and contributions</h2>
+        <p>See <code>LICENSE</code> and <code>NOTICE</code> in the source repository for the project license and third-party notices.</p>
+        <p>When submitting an issue or a change, include reproduction steps, details about the environment, and relevant logs. Remove account identifiers, secrets, and internal links from screenshots and logs before sharing them.</p>
+      </section>
+      <p class="next-page"><a href="../quickstart/index.html">Back to Quick Start</a></p>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="../../index.html"><img src="../../../assets/mark.svg" width="30" height="30" alt="">WarrenQ F1</a>
+        <p>An open-source workspace for financial agents. Analyze financial data, generate reports, and run recurring tasks from one chat.</p>
+      </div>
+      <nav class="footer-links" aria-label="Product">
+        <h2>Product</h2>
+        <a href="../../index.html#features">Features</a>
+        <a href="../../index.html#scenarios">Use Cases</a>
+        <a href="../../index.html#architecture">Architecture</a>
+      </nav>
+      <nav class="footer-links" aria-label="Documentation">
+        <h2>Documentation</h2>
+        <a href="../quickstart/index.html">Quick Start</a>
+        <a href="../development/index.html">Development Guide</a>
+      </nav>
+      <nav class="footer-links" aria-label="Community and support">
+        <h2>Community &amp; Support</h2>
+        <a href="https://github.com/OpenWarrenQ/WarrenQ-F1" target="_blank" rel="noopener noreferrer">Source &amp; Contributions</a>
+        <a href="https://www.gildata.com/products/warrenq" target="_blank" rel="noopener noreferrer">Gildata Website &amp; Account Signup <span aria-hidden="true">↗</span></a>
+        <details class="footer-wechat">
+          <summary><img src="../../../assets/wechat-icon.png" width="16" height="16" alt="">WeChat Official Account</summary>
+          <div class="footer-wechat-code">
+            <img src="../../../assets/wechat-official-account.jpg" width="860" height="860" alt="WeChat Official Account QR code" loading="lazy">
+          </div>
+        </details>
+      </nav>
+    </div>
+    <p class="wrap footer-copyright">Open source · Apache-2.0 · © <span data-copyright-year>2026</span> Shanghai Hundsun Gildata Service Co., Ltd. All rights reserved.</p>
+  </footer>
+  <nav class="floating-nav" aria-label="Quick navigation">
+    <a href="../../index.html"><span aria-hidden="true">⌂</span>Back to Home</a>
+    <a href="#page-top" data-back-to-top hidden><span aria-hidden="true">↑</span>Back to Top</a>
+  </nav>
+</body>
+</html>

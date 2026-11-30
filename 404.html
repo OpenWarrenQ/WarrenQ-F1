@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#091427">
+  <link rel="icon" type="image/svg+xml" href="./assets/mark.svg">
+  <link rel="home" href="./index.html" data-home>
+  <title>页面未找到 · WarrenQ F1</title>
+  <style>
+    :root { color-scheme: dark; font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
+    .not-found { display: grid; place-items: center; margin: 0; min-height: 100vh; padding: 1.5rem; box-sizing: border-box; background: radial-gradient(ellipse at 15% 15%, var(--error-glow, #1a4a7a) 0%, var(--bg, #091427) 68%); color: var(--text, #f1f7ff); }
+    .not-found main { width: min(100%, 34rem); padding: clamp(1.2rem, 5vw, 2.5rem); box-sizing: border-box; border: 1px solid var(--border, #2b4361); border-radius: 18px; background: var(--surface, #12223a); box-shadow: 0 20px 60px var(--shadow, #040a1660); }
+    .not-found-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+    .not-found h1 { font-size: clamp(2rem, 7vw, 4rem); margin: .5rem 0; line-height: 1.2; }
+    .not-found p { margin-block: 1rem; color: var(--muted, #afc4df); }
+    .not-found-actions a { color: var(--accent, #8cd4ff); text-decoration: underline; text-underline-offset: .2rem; }
+    .not-found-actions { display: flex; align-items: center; gap: 1rem; margin-top: 1.5rem; }
+  </style>
+  <script>
+    try { document.documentElement.dataset.theme = localStorage.getItem('warrenq-site-theme') === 'light' ? 'light' : 'dark'; } catch {}
+    const siteHome = document.querySelector('link[rel="home"]').href;
+    document.querySelector('link[rel="icon"]').href = new URL('assets/mark.svg', siteHome);
+    const siteStyles = document.createElement('link');
+    siteStyles.rel = 'stylesheet';
+    siteStyles.href = new URL('assets/css/site.css', siteHome);
+    siteStyles.setAttribute('blocking', 'render');
+    document.head.append(siteStyles);
+  </script>
+</head>
+<body class="not-found">
+  <main>
+    <div class="not-found-header">
+      <p>WarrenQ F1 / 404</p>
+      <a class="language-toggle" href="?lang=en" lang="en" data-error-language>English</a>
+    </div>
+    <h1>页面未找到</h1>
+    <p>这个链接可能已经失效。可以从项目首页重新进入文档。</p>
+    <div class="not-found-actions">
+      <a href="./index.html" data-home>返回首页</a>
+      <button class="theme-toggle" type="button" aria-label="浅色主题" aria-pressed="false" hidden></button>
+    </div>
+  </main>
+  <script>
+    const errorUrl = new URL(window.location.href);
+    const preferredLanguage = errorUrl.searchParams.get('lang');
+    const englishRoot = new URL('en/', siteHome);
+    const isEnglishPath = errorUrl.pathname.startsWith(englishRoot.pathname);
+    const isEnglish = preferredLanguage === 'en' || (preferredLanguage !== 'zh-CN' && isEnglishPath);
+    const errorLanguageToggle = document.querySelector('[data-error-language]');
+    errorUrl.searchParams.set('lang', isEnglish ? 'zh-CN' : 'en');
+    errorLanguageToggle.href = errorUrl;
+
+    if (isEnglish) {
+      document.documentElement.lang = 'en';
+      document.title = 'Page not found · WarrenQ F1';
+      document.querySelector('main h1').textContent = 'Page not found';
+      document.querySelector('main > p').textContent = 'This link may have changed. Visit the project homepage to find the documentation.';
+      const homeLink = document.querySelector('a[data-home]');
+      homeLink.href = new URL('index.html', englishRoot);
+      homeLink.textContent = 'Back to home';
+      document.querySelector('.theme-toggle').setAttribute('aria-label', 'Light theme');
+      errorLanguageToggle.lang = 'zh-CN';
+      errorLanguageToggle.textContent = '中文';
+    }
+
+    function loadSiteScript() {
+      const siteScript = document.createElement('script');
+      siteScript.src = new URL('assets/js/site.js', siteHome);
+      document.body.append(siteScript);
+    }
+
+    if (siteStyles.sheet) {
+      loadSiteScript();
+    } else {
+      siteStyles.addEventListener('load', loadSiteScript, { once: true });
+    }
+  </script>
+</body>
+</html>
