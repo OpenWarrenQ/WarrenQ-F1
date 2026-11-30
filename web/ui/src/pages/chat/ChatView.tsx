@@ -1,0 +1,1577 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { getWsClient } from "../../api/ws-client";
+import { XIAOQ_WS_URL, conversationReadState, field, numField, strField } from "../../api/types";
+import { fetchModels, readConversationReadState, readThreadHistory, resumeThread, permissionPresetById, presetToSettingsUpdate, legacyToPresetId, setThreadSettings, splitModelRef, requestThreadTitle } from "../../api/xiaoq";
+import type { ModelItem } from "../../api/types";
+import { deltaRole, deltaTitle, isDeltaMethod, renderHistoryTurn, renderThreadItem } from "../../api/items";
+import type { ChatMsg } from "../../api/items";
+import type { SessionFile } from "../../api/items";
+import { fetchRecentArtifacts } from "../../api/artifacts";
+import type { RecentArtifactFile } from "../../api/artifacts";
+import { collectSessionArtifacts, mergeRecentArtifacts } from "../../features/conversation/SessionFilesPanel";
+import { Composer } from "../../features/composer/Composer";
+import { MessageBubble } from "../../features/conversation/MessageBubble";
+import { MsgBubble } from "../../features/conversation/MessageStream";
+import { isInsufficientBalanceText } from "../../shared/lib/balanceError";
+import { notifySessionExpired, notifyUnauthorized } from "../../shared/lib/io";
+import { ThreadOverlay } from "../../features/conversation/ThreadOverlay";
+import type { OverlayEntry } from "../../features/conversation/ThreadOverlay";
+import "../../features/conversation/thread-overlay.css";
+import { QueryIndex } from "../../features/conversation/QueryIndex";
+import { useQueryIndexSync } from "../../features/conversation/useQueryIndexSync";
+import { SessionFilesPanel } from "../../features/conversation/SessionFilesPanel";
+import "../../features/conversation/session-files.css";
+import { currentWorkspace, useWebStore } from "../../app/store";
+import { buildChannelPlatformMap, channelDisplayName, listChannelBindings } from "../../api/channels";
+import { PERMISSION_PRESETS } from "../../api/xiaoq";
+import { DropdownSelect } from "../../shared/ui-kit/DropdownSelect";
+import { useConversationReadReceipt } from "./useConversationReadReceipt";
+import "./chat-page.css";
+import "../../features/conversation/message-bubble.css";
+
+/** 上下文总窗口产品口径：统一按 1M tokens 展示。 */
+const DEFAULT_CONTEXT_WINDOW = 1000000;
+
+function groupChatRounds(messages: ChatMsg[], collapseMonitorMisses: boolean) {
+  const groups: ChatMsg[][] = [];
+  let current: ChatMsg[] = [];
+  for (const message of messages) {
+    if ((message.role === "user" || message.cronRun) && current.length > 0) {
+      groups.push(current);
+      current = [];
+    }
+    current.push(message);
+  }
+  if (current.length > 0) groups.push(current);
+
+  let latestMissIndex = -1;
+  const rounds = groups.map((msgs, index) => {
+    const run = msgs[0].cronRun;
+    let lastAgent: ChatMsg | undefined;
+    let monitorResult: ChatMsg["monitorResult"];
+    for (const message of msgs) {
+      if (message.role === "agent") lastAgent = message;
+      if (run?.kind === "monitor" && message.monitorResult) monitorResult = message.monitorResult;
+    }
+    if (monitorResult === "miss") latestMissIndex = index;
+    return {
+      msgs,
+      run,
+      lastAgent,
+      monitorResult,
+      turnIds: [...new Set(msgs.map((message) => message.turnId).filter((id): id is string => !!id))],
+    };
+  });
+
+  if (!collapseMonitorMisses || latestMissIndex < 0) return rounds;
+  // 只折叠自动轮次的未命中展示。完整消息继续保存在对话历史中。
+  return rounds.filter((round, index) => round.monitorResult !== "miss" || index === latestMissIndex);
+}
+
+/** 无工作区 / 无会话时的占位（沿用 home/task 背景与居中布局）。 */
+function ChatPlaceholder({ text }: { text: string }) {
+  return (
+    <div className="home-task chat-page">
+      <div className="home-task__bg" aria-hidden="true">
+        <div className="home-task__bg-image" />
+        <div className="home-task__bg-decor" />
+      </div>
+      <div className="chat-page__placeholder">
+        <img
+          className="chat-page__placeholder-avatar"
+          src="/figma/home-robot-5be94d.png"
+          alt=""
+          aria-hidden="true"
+        />
+        <p className="chat-page__placeholder-text">{text}</p>
+      </div>
+    </div>
+  );
+}
+
+function reportTurnUnauthorized(threadId: string, error: unknown): void {
+  const info = field(error, "codexErrorInfo", "codex_error_info");
+  const hasUnauthorizedStatus = info && typeof info === "object" &&
+    Object.values(info).some((detail) => numField(detail, "httpStatusCode", "http_status_code") === 401);
+  if (info !== "unauthorized" && !hasUnauthorizedStatus) return;
+
+  // 自定义模型的 API key 与聚源登录会话独立。
+  const provider = useWebStore.getState().threads.find((thread) => thread.id === threadId)?.model_provider;
+  if (!provider || provider === "gildata") notifyUnauthorized();
+}
+
+/** Human-readable turn error. TurnError.message is often JSON-encoded. */
+function describeTurnError(err: unknown): string {
+  if (!err || typeof err !== "object") return "未知错误";
+  const o = err as Record<string, unknown>;
+  const raw = typeof o.message === "string" ? o.message : JSON.stringify(err);
+  try {
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    const inner = parsed.error as Record<string, unknown> | undefined;
+    const msg =
+      (inner && typeof inner.message === "string" && inner.message) ||
+      (typeof parsed.message === "string" && parsed.message) ||
+      raw;
+    const type = (inner && typeof inner.type === "string" && inner.type) || "";
+    // Surface actionable hint for the known proxy/model mismatch.
+    const hint =
+      msg.includes("ModelProtocolUnsupported") || msg.includes("does not support this protocol")
+        ? "（该模型不支持当前协议，请在顶部切换其他模型后重试）"
+        : "";
+    return `${type ? `[${type}] ` : ""}${msg.slice(0, 400)}${hint}`;
+  } catch {
+    return raw.slice(0, 400);
+  }
+}
+
+/**
+ * 是否为会话失效（登录态过期）：app-server 把 401 / 上游业务码 `20002` 收敛成
+ * `codexErrorInfo = "unauthorized"`（`CodexErr::RefreshTokenFailed` 或 401 的
+ * `UnexpectedStatus` 都映射到这里）。命中即交给全局登出流程，不再追加错误气泡。
+ *
+ * 兜底只看明确短语（token失效/无效的token 等），不裸匹配 `token`，避免误踢已登录用户。
+ */
+function isSessionExpiredTurnError(err: unknown): boolean {
+  if (!err || typeof err !== "object") return false;
+  const o = err as Record<string, unknown>;
+  const info = o.codexErrorInfo ?? o.codex_error_info;
+  const kind =
+    typeof info === "string"
+      ? info
+      : info && typeof info === "object"
+        ? Object.keys(info as Record<string, unknown>)[0] ?? ""
+        : "";
+  if (kind === "unauthorized") return true;
+  return /token\s*失效|无效的\s*token|invalid\s*token|token\s*expired|登录.*(失效|过期)|重新登录/i.test(
+    describeTurnError(err),
+  );
+}
+
+function mergeMessageText(history: ChatMsg, live: ChatMsg) {
+  const monitorResult = history.monitorResult ?? live.monitorResult;
+  // 监控终态的可读正文优先，较长的旧文本可能包含内部状态行。
+  const preferHistory = history.monitorResult || (!live.monitorResult && history.text.length >= live.text.length);
+  return {
+    text: preferHistory ? history.text : live.text,
+    monitorResult,
+    streaming: !monitorResult && (live.streaming === true || history.streaming === true),
+  };
+}
+
+export function ChatView() {
+  const {
+    workspaces, currentWorkspaceId, activeThreadId, threads,
+    preferredModel, setPreferredModel, updateThreadModel, updateThreadName,
+    preferredSandbox, setPreferredSandbox,
+    preferredApprovalPolicy, setPreferredApprovalPolicy,
+    preferredPreset, setPreferredPreset,
+  } = useWebStore();
+  const ws = currentWorkspace(workspaces, currentWorkspaceId);
+  const activeThread = threads.find((t) => t.id === activeThreadId) ?? null;
+  /** 渠道平台：threadId -> platform（老数据缺失为 null，兜底 `小Q`；失败留空不挡标题）。 */
+  const [channelPlatformMap, setChannelPlatformMap] = useState<Record<string, string | null>>({});
+  useEffect(() => {
+    let cancelled = false;
+    void listChannelBindings()
+      .then((bindings) => {
+        if (cancelled) return;
+        const next = buildChannelPlatformMap(bindings);
+        setChannelPlatformMap((prev) => {
+          const a = Object.keys(prev);
+          const b = Object.keys(next);
+          if (a.length === b.length && b.every((k) => prev[k] === next[k])) return prev;
+          return next;
+        });
+      })
+      .catch(() => {
+        // 渠道绑定拉取失败不挡正常标题。
+      });
+    return () => {
+      cancelled = true;
+    };
+    // 切换对话时若命中未知 id 则补拉一次（绑定表极小，失败静默）。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeThreadId]);
+  const [msgs, setMsgs] = useState<ChatMsg[]>([]);
+  const [sending, setSending] = useState(false);
+  const [models, setModels] = useState<ModelItem[]>([]);
+  const [switching, setSwitching] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  /** A turn is running server-side (from history or turn/started). */
+  const [hasRunningTurn, setHasRunningTurn] = useState(false);
+  /** Thread that owns the in-flight send (spinner shows only there). */
+  const [sendingThreadId, setSendingThreadId] = useState<string | null>(null);
+  /** 上下文占用：used 取 thread/tokenUsage/updated 的 active（实际窗口占用）；window 优先后端 model_context_window，无则回落 1M。total 仅悬停展示累计。 */
+  const [usageByThread, setUsageByThread] = useState<Record<string, { used: number; window: number; total: number }>>({});
+  /** 底部提示四态：准备中（刚发送/turn/started）→ 思考中（reasoning delta）/调用工具中（工具 delta）/回复中（agentMessage delta）。 */
+  const [turnPhase, setTurnPhase] = useState<"准备中" | "思考中" | "调用工具中" | "回复中">("准备中");
+  const msgsRef = useRef<HTMLDivElement | null>(null);
+  const hydratingRepliesRef = useRef(new Map<string, Array<{ item: Record<string, unknown>; turnId: string | null }>>());
+  /** 粘底标记：用户滚到距底 120px 内视为跟随；主动上翻历史则暂停抢滚，回到底部自动恢复。 */
+  const stickRef = useRef(true);
+  /** 右侧对话定位：主会话独立实例（覆盖层另有一实例，打开时盖住本层，钻取态显示子会话目录）。 */
+  const { queries: queryQueries, activeKey: queryActiveKey, handleScroll: handleQueryScroll, scrollToQuery } =
+    useQueryIndexSync(msgs, msgsRef, activeThreadId);
+  const activeRef = useRef<string | null>(activeThreadId);
+  const buffersRef = useRef(new Map<string, ChatMsg[]>());
+  const streamKeysRef = useRef(new Map<string, Map<string, string>>());
+  const turnRefByThread = useRef(new Map<string, string | null>());
+  const busyRef = useRef(new Set<string>());
+  const watchdogRef = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  const lastUserTextRef = useRef(new Map<string, string>());
+  /** 已请求过 AI 标题的线程（本页生命周期内只请求一次，服务端还有一次性闸门兜底）。 */
+  const titleRequestedRef = useRef(new Set<string>());
+  /** 产物兜底：后端 `files/recent` 按 thread 缓存原文（含 mtime），不轮询（打开 1 次 + turn 终态 1 次）。 */
+  const [recentByThread, setRecentByThread] = useState<Record<string, RecentArtifactFile[]>>({});
+  const recentInflightRef = useRef(new Map<string, Promise<void>>());
+  const recentDebounceRef = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  const recentAbortRef = useRef(new Map<string, AbortController>());
+  const recentScannedAtRef = useRef(new Map<string, number>());
+  /** turn 时间窗（秒→毫秒归一）：历史由 `thread/read` 落定，实时由 `turn/started|completed` 维护，用于 recent 按 mtime 分桶到轮。 */
+  const [turnWindowsByThread, setTurnWindowsByThread] = useState<
+    Record<string, Record<string, { startedAtMs: number | null; completedAtMs: number | null }>>
+  >({});
+  const turnStartAtRef = useRef(new Map<string, number>());
+  const sendingHere = sending && sendingThreadId === activeThreadId;
+
+  /**
+   * 子代理钻取栈（页内覆盖层）：`[]` = 未打开；栈顶为当前展示层。
+   * 与主会话同一份 buffer 源——子线程的 item 事件本来就按 threadId 落进 `buffersRef`，
+   * 这里只把「栈顶那份」镜像成 React state 触发重渲染（见 `writeBuffer`）。
+   */
+  const [overlay, setOverlay] = useState<OverlayEntry[]>([]);
+  const readReceipt = useConversationReadReceipt(activeThreadId, overlay.length === 0, msgs);
+  /** 供通知回调（闭包陈旧）读到最新栈顶。 */
+  const overlayRef = useRef<OverlayEntry[]>([]);
+  overlayRef.current = overlay;
+
+  activeRef.current = activeThreadId;
+
+  function readBuffer(threadId: string): ChatMsg[] {
+    return buffersRef.current.get(threadId) ?? [];
+  }
+
+  function writeBuffer(threadId: string, next: ChatMsg[]) {
+    buffersRef.current.set(threadId, next);
+    if (activeRef.current === threadId) setMsgs([...next]);
+    // 子线程实时跟流：仅当覆盖层正显示这一层时把内容镜像进 state（非栈顶层只更新 ref 缓存）。
+    const stack = overlayRef.current;
+    if (stack.length > 0 && stack[stack.length - 1].threadId === threadId) {
+      setOverlay((prev) =>
+        prev.length > 0 && prev[prev.length - 1].threadId === threadId
+          ? prev.map((e, i) => (i === prev.length - 1 ? { ...e, msgs: next } : e))
+          : prev,
+      );
+    }
+  }
+
+  function pushToThread(threadId: string, m: ChatMsg) {
+    writeBuffer(threadId, [...readBuffer(threadId), m]);
+  }
+
+  /**
+   * 聚粒不足终态提示：同一轮服务端会连发两条（`error`(willRetry=false) 与
+   * `turn/completed`(failed)），文案都带欠费原文。统一成一条卡片，正文去掉
+   * “出错：/turn 失败:” 前缀（`InsufficientBalanceNotice` 直接展示该文案）。
+   */
+  function pushInsufficientBalanceNotice(threadId: string, rawText: string) {
+    const text = rawText.replace(/^(turn\s*失败\s*[:：]\s*|出错\s*[:：]\s*)/, "").trim();
+    const buf = readBuffer(threadId);
+    let hit = -1;
+    for (let i = buf.length - 1; i >= 0; i -= 1) {
+      const m = buf[i];
+      if (m.role === "sys" && isInsufficientBalanceText(m.text)) {
+        hit = i;
+        break;
+      }
+    }
+    if (hit >= 0) {
+      // 已有卡片：更新文案（后到的更完整），不新增重复提示。
+      writeBuffer(threadId, buf.map((m, i) => (i === hit ? { ...m, text: text || m.text } : m)));
+      return;
+    }
+    pushToThread(threadId, { key: `b:${Date.now()}`, role: "sys", text });
+  }
+
+  /** 后端 recent 拉取（单飞 + 可取消）：同线程已有请求直接复用，不并行打爆。 */
+  function fetchRecentNow(threadId: string, workspaceId: string, sinceMs?: number): Promise<void> {
+    if (!workspaceId || threadId.startsWith("mock-") || threadId.startsWith("local-")) {
+      return Promise.resolve();
+    }
+    const inflight = recentInflightRef.current.get(threadId);
+    if (inflight) return inflight;
+    const prev = recentAbortRef.current.get(threadId);
+    try {
+      prev?.abort();
+    } catch {
+      // ignore
+    }
+    const controller = new AbortController();
+    recentAbortRef.current.set(threadId, controller);
+    const task = (async () => {
+      try {
+        const res = await fetchRecentArtifacts(workspaceId, sinceMs, 50, controller.signal);
+        recentScannedAtRef.current.set(threadId, res.scannedAt);
+        const files: RecentArtifactFile[] = res.files;
+        setRecentByThread((prevMap) => {
+          const cur = prevMap[threadId] ?? [];
+          if (files.length === 0) return prevMap;
+          const byPath = new Map<string, RecentArtifactFile>();
+          for (const f of cur) byPath.set(f.path, f);
+          // 同 path 取最新 mtime：改后归最新轮。
+          for (const f of files) {
+            const prev = byPath.get(f.path);
+            if (!prev || (f.mtimeMs ?? 0) >= (prev.mtimeMs ?? 0)) byPath.set(f.path, f);
+          }
+          const merged = [...byPath.values()].sort((a, b) => (b.mtimeMs ?? 0) - (a.mtimeMs ?? 0)).slice(0, 100);
+          if (merged.length === cur.length && merged.every((f, i) => f.path === cur[i]?.path && f.mtimeMs === cur[i]?.mtimeMs)) {
+            return prevMap;
+          }
+          return { ...prevMap, [threadId]: merged };
+        });
+      } catch {
+        // 后端不可达/取消都静默：fileChange 权威路径不受影响，下次终态再补。
+      } finally {
+        recentInflightRef.current.delete(threadId);
+        if (recentAbortRef.current.get(threadId) === controller) {
+          recentAbortRef.current.delete(threadId);
+        }
+      }
+    })();
+    recentInflightRef.current.set(threadId, task);
+    return task;
+  }
+
+  /** 调度 recent 拉取：turn 内多次 `item/completed` 并成 1 次（1000ms debounce/线程）。 */
+  function scheduleRecentFetch(
+    threadId: string,
+    workspaceId: string,
+    sinceMs?: number,
+    immediate = false,
+  ) {
+    if (!workspaceId) return;
+    const prev = recentDebounceRef.current.get(threadId);
+    if (prev) clearTimeout(prev);
+    if (immediate) {
+      void fetchRecentNow(threadId, workspaceId, sinceMs);
+      return;
+    }
+    recentDebounceRef.current.set(
+      threadId,
+      setTimeout(() => {
+        recentDebounceRef.current.delete(threadId);
+        void fetchRecentNow(threadId, workspaceId, sinceMs);
+      }, 1000),
+    );
+  }
+
+  /** 同一 itemId 在「历史」与「实时流」里必须复用同一个气泡键。
+   * 历史先登记 `h:...`，后续 delta/completed 就落在历史那条气泡上，
+   * 不再各建一条（重复消息的根因之一）。 */
+  function ensureItemKey(threadId: string, itemId: string, fallback: string): string {
+    let perThread = streamKeysRef.current.get(threadId);
+    if (!perThread) {
+      perThread = new Map();
+      streamKeysRef.current.set(threadId, perThread);
+    }
+    const existing = perThread.get(itemId);
+    if (existing) return existing;
+    perThread.set(itemId, fallback);
+    return fallback;
+  }
+
+  function upsertStream(
+    threadId: string,
+    itemId: string,
+    role: ChatMsg["role"],
+    delta: string,
+    title?: string,
+    turnId?: string | null,
+  ) {
+    const key = ensureItemKey(threadId, itemId, `s:${threadId}:${itemId}`);
+    const buf = readBuffer(threadId);
+    const found = buf.find((m) => m.key === key);
+    const next = found
+      ? buf.map((m) =>
+          m.key === key
+            ? { ...m, text: m.text + delta, streaming: true, turnId: turnId ?? m.turnId }
+            : m,
+        )
+      : [
+          ...buf,
+          {
+            key,
+            itemId,
+            role,
+            text: delta,
+            streaming: true,
+            title,
+            turnId: turnId ?? undefined,
+            atMs: turnId ? turnStartAtRef.current.get(`${threadId}:${turnId}`) : undefined,
+          },
+        ];
+    writeBuffer(threadId, next);
+  }
+
+  function inputForTurn(threadId: string, turnId?: string | null): ChatMsg | undefined {
+    if (!turnId) return undefined;
+    const messages = readBuffer(threadId);
+    const pendingUserText = lastUserTextRef.current.get(threadId);
+    for (let index = messages.length - 1; index >= 0; index--) {
+      const message = messages[index];
+      // 乐观发送的真实问句尚无 turnId，先以其为界，避免影响用户中途追问。
+      if (message.role === "user" && (
+        message.turnId === turnId || (!message.turnId && pendingUserText === message.text)
+      )) return message;
+      if (message.turnId === turnId && message.cronRun) return message;
+    }
+    return undefined;
+  }
+
+  function finalizeItem(threadId: string, item: Record<string, unknown>, turnId?: string | null) {
+    // 实时气泡时间：优先本轮 `turn/started` 起点，缺失（极少数乱序）用本地时钟兜底，保证 footer 有时间。
+    const startedAtMs =
+      (turnId ? turnStartAtRef.current.get(`${threadId}:${turnId}`) : undefined) ?? Date.now();
+    const monitor = inputForTurn(threadId, turnId)?.cronRun?.kind === "monitor";
+    const rendered = renderThreadItem(item, `c:${threadId}:${Date.now()}`, monitor, startedAtMs);
+    if (!rendered) return;
+    // Skip the server echo of our own just-sent message.
+    if (rendered.role === "user") {
+      const last = lastUserTextRef.current.get(threadId);
+      if (last && rendered.text === last) {
+        lastUserTextRef.current.delete(threadId);
+        if (turnId) {
+          // 乐观气泡收到真实 turnId 后纳入同一轮的来源判定和产物归属。
+          const buf = readBuffer(threadId);
+          for (let index = buf.length - 1; index >= 0; index--) {
+            const message = buf[index];
+            if (message.role === "user" && !message.turnId && message.text === last) {
+              writeBuffer(threadId, buf.map((m, at) => at === index ? { ...m, turnId } : m));
+              break;
+            }
+          }
+        }
+        return;
+      }
+    }
+    const { itemId } = rendered;
+    const key = itemId
+      ? ensureItemKey(threadId, itemId, `c:${threadId}:${itemId}`)
+      : rendered.key;
+    const withTurn: ChatMsg = { ...rendered, key, turnId: turnId ?? undefined };
+    const buf = readBuffer(threadId);
+    const next = buf.some((m) => m.key === key)
+      ? buf.map((m) => (m.key === key ? { ...withTurn, streaming: false } : m))
+      : [...buf, withTurn];
+    writeBuffer(threadId, next);
+  }
+
+  function dismissTimeoutNotice(threadId: string) {
+    const key = `timeout:${threadId}`;
+    const buf = readBuffer(threadId);
+    if (!buf.some((m) => m.key === key)) return;
+    writeBuffer(threadId, buf.filter((m) => m.key !== key));
+  }
+
+  function dismissRunningNotice(threadId: string) {
+    const key = `r:${threadId}`;
+    const buf = readBuffer(threadId);
+    if (!buf.some((m) => m.key === key)) return;
+    writeBuffer(threadId, buf.filter((m) => m.key !== key));
+  }
+
+  function dismissRetryNotice(threadId: string) {
+    const stable = `retry:${threadId}`;
+    const buf = readBuffer(threadId);
+    if (!buf.some((m) => m.key === stable || (m.key.startsWith("e:") && m.text.startsWith("模型请求出错，正在重试")))) return;
+    writeBuffer(
+      threadId,
+      buf.filter((m) => !(m.key === stable || (m.key.startsWith("e:") && m.text.startsWith("模型请求出错，正在重试")))),
+    );
+  }
+
+  function dismissTransientNotices(threadId: string) {
+    dismissTimeoutNotice(threadId);
+    dismissRunningNotice(threadId);
+    dismissRetryNotice(threadId);
+  }
+
+  function upsertRetryNotice(threadId: string, text: string) {
+    const key = `retry:${threadId}`;
+    const buf = readBuffer(threadId);
+    // 先收敛历史堆叠的 e: 重试气泡，再稳定更新同一条，避免每次重试追加一条。
+    const withoutLegacy = buf.filter((m) => !(m.key.startsWith("e:") && m.text.startsWith("模型请求出错，正在重试")));
+    const at = withoutLegacy.findIndex((m) => m.key === key);
+    if (at >= 0) {
+      const cur = withoutLegacy[at];
+      if (cur.text === text) {
+        if (withoutLegacy.length !== buf.length) writeBuffer(threadId, withoutLegacy);
+        return;
+      }
+      const next = [...withoutLegacy];
+      next[at] = { ...cur, text };
+      writeBuffer(threadId, next);
+    } else {
+      writeBuffer(threadId, [...withoutLegacy, { key, role: "sys", text }]);
+    }
+  }
+
+  function clearWatchdog(threadId: string) {
+    const wd = watchdogRef.current.get(threadId);
+    if (wd) {
+      clearTimeout(wd);
+      watchdogRef.current.delete(threadId);
+    }
+  }
+
+  function armWatchdog(threadId: string) {
+    clearWatchdog(threadId);
+  }
+
+  function clearThreadFlight(threadId: string) {
+    busyRef.current.delete(threadId);
+    turnRefByThread.current.set(threadId, null);
+    clearWatchdog(threadId);
+    dismissTransientNotices(threadId);
+    if (activeRef.current === threadId) {
+      setSending(false);
+      setSendingThreadId(null);
+      setHasRunningTurn(false);
+    }
+  }
+
+  /**
+   * 首轮结束且线程还没有自定义名时，让服务端用当前模型生成标题（一次）。
+   *
+   * 是否够长、是否已有名字都由服务端判定（它读 `thread/read`），这里只做「每线程只发一次」，
+   * 避免每轮 turn 完成都打一次接口。失败无感知，标题回落首问原文。
+   */
+  function maybeRequestThreadTitle(threadId: string) {
+    if (titleRequestedRef.current.has(threadId)) return;
+    const t = useWebStore.getState().threads.find((x) => x.id === threadId);
+    if (!t || t.name) return;
+    titleRequestedRef.current.add(threadId);
+    void requestThreadTitle(threadId);
+  }
+
+  /**
+   * 是否为「主会话列表里的线程」。
+   *
+   * 子代理线程（`source=subAgent`）不在 `thread/list` 默认结果里（`INTERACTIVE_SESSION_SOURCES` 过滤，
+   * 见 codex-rs/rollout），所以它必然不在 store.threads。凡是列表之外的 threadId（子代理、
+   * 已删除线程）都不应触发生成标题/扫工作区产物这类「主会话专属」副作用。
+   */
+  function isListedThread(threadId: string): boolean {
+    return useWebStore.getState().threads.some((x) => x.id === threadId);
+  }
+
+  /** 拉一层子线程历史并回填（覆盖层首次打开 / 重试用）。失败保留栈但标记错误。 */
+  async function loadOverlayHistory(threadId: string) {
+    setOverlay((prev) =>
+      prev.map((e) => (e.threadId === threadId ? { ...e, status: "loading", error: undefined } : e)),
+    );
+    const { turns, live } = await readThreadHistory(threadId);
+    const loaded = turns.flatMap(renderHistoryTurn);
+    // 历史 ⋈ 已到达的实时流：同一 itemId 落同一条（历史正文优先补齐更完整的一份），
+    // 与主会话 `activeThreadId` 合并口径一致，只是不做乐观气泡抵消（子线程没有本地回显）。
+    const liveBuf = readBuffer(threadId);
+    const keyByItem = new Map<string, string>();
+    for (const m of loaded) if (m.itemId) keyByItem.set(m.itemId, m.key);
+    const merged = loaded.map((m) => ({ ...m }));
+    const indexByKey = new Map<string, number>();
+    merged.forEach((m, i) => indexByKey.set(m.key, i));
+    const extra: ChatMsg[] = [];
+    for (const m of liveBuf) {
+      if (m.itemId) {
+        const at = indexByKey.get(keyByItem.get(m.itemId) ?? "");
+        if (at !== undefined) {
+          const cur = merged[at];
+          merged[at] = {
+            ...cur,
+            ...mergeMessageText(cur, m),
+            ...(m.linkThreadId ? { linkThreadId: m.linkThreadId, linkTitle: m.linkTitle } : {}),
+          };
+          continue;
+        }
+      }
+      extra.push(m);
+    }
+    const all = [...merged, ...extra];
+    // 历史键登记进 streamKeys，后续 delta/completed 续写同一条气泡（与主会话同规则）。
+    let perThread = streamKeysRef.current.get(threadId);
+    if (!perThread) {
+      perThread = new Map();
+      streamKeysRef.current.set(threadId, perThread);
+    }
+    for (const [itemId, key] of keyByItem) perThread.set(itemId, key);
+    // 读到的历史也要进 buffer：非栈顶层再切回来时可即时渲染，且不会丢实时增量。
+    buffersRef.current.set(threadId, all);
+    // live=false 且历史为空 = 拉取失败（未连接/超时/线程已被清理），给错误态 + 重试；
+    // 有实时气泡时按成功处理（至少能看到已到达的内容，不拿错误条盖住）。
+    const failed = !live && turns.length === 0 && all.length === 0;
+    setOverlay((prev) =>
+      prev.map((e) =>
+        e.threadId === threadId
+          ? failed
+            ? { ...e, msgs: all, status: "error", error: "未连接 app-server 或读取超时" }
+            : { ...e, msgs: all, status: "ok", error: undefined }
+          : e,
+      ),
+    );
+  }
+
+  /**
+   * 打开（或继续下钻到）一个子线程。
+   * - 已在栈内：回跳到该层（防环，与源 `pushTaskDrilldown` 的 some() 守卫同语义）；
+   * - 否则入栈：先按 buffer 立即渲染，再拉历史补齐，并 `thread/resume` 兜底 attach
+   *   （子线程可能早于本连接创建，未 attach 收不到实时事件）。
+   */
+  function openChildThread(threadId: string, title: string) {
+    if (!threadId) return;
+    const existing = overlayRef.current.findIndex((e) => e.threadId === threadId);
+    if (existing >= 0) {
+      setOverlay((prev) => prev.slice(0, existing + 1));
+      return;
+    }
+    const entry: OverlayEntry = {
+      threadId,
+      title: title || threadId,
+      msgs: readBuffer(threadId),
+      status: "loading",
+      running: busyRef.current.has(threadId),
+    };
+    setOverlay((prev) => [...prev, entry]);
+    void loadOverlayHistory(threadId);
+    void resumeThread(threadId);
+  }
+
+  /** 退出覆盖层（面包屑点「主会话」/ `Esc`）：回主会话原文，主会话消息与 buffer 均不动。 */
+  function closeOverlay() {
+    setOverlay([]);
+  }
+
+  // Single global subscription: routes every thread's events into its own
+  // buffer so background turns are not lost when the user switches threads.
+  useEffect(() => {
+    const c = getWsClient(XIAOQ_WS_URL);
+    const off = c.onNotification((n) => {
+      const p = (n.params ?? {}) as Record<string, unknown>;
+      const notifThreadId = strField(p, "threadId", "thread_id");
+      if (!notifThreadId) return;
+      const threadId = notifThreadId;
+      const tid = strField(p, "turnId", "turn_id");
+      const isActive = activeRef.current === threadId;
+
+      if (n.method === "thread/readState/changed") {
+        const receipt = conversationReadState(field(p, "readState", "read_state"));
+        if (isActive && receipt) readReceipt.observeLiveReceipt(threadId, receipt, c.connectionGeneration);
+        return;
+      }
+
+      if (n.method === "thread/tokenUsage/updated") {
+        const tu = field<Record<string, unknown>>(p, "tokenUsage", "token_usage");
+        if (tu) {
+          const total = field<Record<string, unknown>>(tu, "total");
+          const totalRaw = numField(total ?? {}, "totalTokens", "total_tokens");
+          const totalNum =
+            typeof totalRaw === "number" && Number.isFinite(totalRaw) ? Math.max(0, Math.floor(totalRaw)) : 0;
+          // active 为实际窗口占用；老后端/旧 rollout 无该字段时回落累计（仍会被 clamp，不虚增）。
+          const activeRaw = numField(tu, "activeContextTokens", "active_context_tokens");
+          const activeNum =
+            typeof activeRaw === "number" && Number.isFinite(activeRaw)
+              ? Math.max(0, Math.floor(activeRaw))
+              : null;
+          // 窗口优先后端 model_context_window（gildata/默认已统一 1M），无则回落 1M。
+          const winRaw = numField(tu, "modelContextWindow", "model_context_window");
+          const win =
+            typeof winRaw === "number" && Number.isFinite(winRaw) && winRaw > 0
+              ? Math.floor(winRaw)
+              : DEFAULT_CONTEXT_WINDOW;
+          // used 取 active，缺失时用累计；封顶 window，避免累计超窗恒 100%。
+          const used = Math.min(activeNum ?? totalNum, win);
+          setUsageByThread((prev) => {
+            const cur = prev[threadId];
+            if (cur && cur.used === used && cur.window === win && cur.total === totalNum) return prev;
+            return { ...prev, [threadId]: { used, window: win, total: totalNum } };
+          });
+        }
+        return;
+      }
+
+      if (n.method === "turn/started") {
+        const started = field<{ id?: unknown }>(p, "turn");
+        const startedId = (typeof started?.id === "string" ? started.id : null) ?? tid;
+        const state = useWebStore.getState();
+        if (state.threadSendStatuses.get(threadId) === "running") {
+          state.setThreadSendStatus(threadId, null);
+        }
+        if (startedId) turnRefByThread.current.set(threadId, startedId);
+        if (startedId) {
+          // 实时窗口起点：服务端无时间时用本地时钟兜底，用于 recent 分桶。
+          const nowMs = Date.now();
+          turnStartAtRef.current.set(`${threadId}:${startedId}`, nowMs);
+          setTurnWindowsByThread((prev) => {
+            const perThread = prev[threadId] ?? {};
+            const cur = perThread[startedId];
+            if (cur && cur.startedAtMs != null) return prev;
+            return { ...prev, [threadId]: { ...perThread, [startedId]: { startedAtMs: nowMs, completedAtMs: cur?.completedAtMs ?? null } } };
+          });
+        }
+        busyRef.current.add(threadId);
+        dismissTransientNotices(threadId);
+        armWatchdog(threadId);
+        // 子代理：覆盖层正看着这一层时同步「运行中」标记（连带看后仍能刷新）。
+        setOverlay((prev) =>
+          prev.some((e) => e.threadId === threadId)
+            ? prev.map((e) => (e.threadId === threadId ? { ...e, running: true } : e))
+            : prev,
+        );
+        if (isActive) {
+          setHasRunningTurn(true);
+          setTurnPhase("准备中");
+          setErr(null);
+        }
+        return;
+      }
+      const currentTurn = turnRefByThread.current.get(threadId);
+      if (tid && currentTurn && tid !== currentTurn) return;
+
+      const delta = strField(p, "delta");
+      const pItemId = strField(p, "itemId", "item_id");
+      if (isDeltaMethod(n.method) && pItemId && typeof delta === "string") {
+        const role = deltaRole(n.method);
+        const deltaTurnId = tid ?? currentTurn ?? null;
+        const input = role === "agent" ? inputForTurn(threadId, deltaTurnId) : undefined;
+        // 监控结论含内部状态行。等完整的 agent item 再展示核验正文，工具进度照常流式更新。
+        const waitForInput = !input && hydratingRepliesRef.current.has(threadId);
+        if (role !== "agent" || (!waitForInput && input?.cronRun?.kind !== "monitor")) {
+          upsertStream(threadId, pItemId, role, delta, deltaTitle(n.method), deltaTurnId);
+        }
+        dismissTransientNotices(threadId);
+        armWatchdog(threadId);
+        if (isActive) {
+          setErr(null);
+          // 真实状态：reasoning→思考中，agentMessage→回复中，其余工具类 delta→调用工具中。
+          if (role === "thinking") setTurnPhase("思考中");
+          else if (role === "agent") setTurnPhase("回复中");
+          else setTurnPhase("调用工具中");
+        }
+        return;
+      }
+      const completedItem = field(p, "item");
+      if (n.method === "item/completed" && completedItem && typeof completedItem === "object") {
+        const item = completedItem as Record<string, unknown>;
+        const itemTurnId = tid ?? currentTurn ?? null;
+        const pending = hydratingRepliesRef.current.get(threadId);
+        if (pending && item.type === "agentMessage" && !inputForTurn(threadId, itemTurnId)) {
+          pending.push({ item, turnId: itemTurnId });
+        } else {
+          finalizeItem(threadId, item, itemTurnId);
+        }
+        dismissTransientNotices(threadId);
+        armWatchdog(threadId);
+        if (isActive) {
+          setErr(null);
+          const t = typeof item.type === "string" ? item.type : "";
+          if (t === "reasoning") setTurnPhase("思考中");
+          else if (t === "agentMessage") setTurnPhase("回复中");
+          else if (t && t !== "userMessage") setTurnPhase("调用工具中");
+        }
+        return;
+      }
+      if (n.method === "turn/completed") {
+        const turn = field<Record<string, unknown>>(p, "turn");
+        const status = strField(turn, "status");
+        const turnError = field(turn, "error");
+        const doneTurnId = strField(turn, "id") ?? tid ?? currentTurn ?? null;
+        if (status === "failed") {
+          reportTurnUnauthorized(threadId, turnError);
+          dismissTransientNotices(threadId);
+          if (isSessionExpiredTurnError(turnError)) {
+            // 会话失效：交给全局登出流程跳登录，不追加错误气泡；
+            // 但本分支的收敛动作（清 streaming / clearThreadFlight）仍要照常执行。
+            notifySessionExpired();
+          } else {
+            const failedText = describeTurnError(turnError);
+            if (isInsufficientBalanceText(failedText)) {
+              pushInsufficientBalanceNotice(threadId, failedText);
+            } else {
+              pushToThread(threadId, { key: `f:${Date.now()}`, role: "sys", text: `turn 失败: ${failedText}` });
+            }
+          }
+          if (isActive) setErr(null);
+        } else {
+          // 成功恢复：清瞬态重试/进行中/超时与顶部横幅；用量只进 header，不再刷屏。
+          dismissTransientNotices(threadId);
+          if (isActive) setErr(null);
+        }
+        // 终态自愈：turn 结束后不允许任何气泡还挂着流式光标（历史气泡被 delta
+        // 置成 streaming 后若该 item 的 completed 早已落地，只能在这里收敛）。
+        const settled = readBuffer(threadId).map((m) => (m.streaming ? { ...m, streaming: false } : m));
+        writeBuffer(threadId, settled);
+        readReceipt.observeTurnCompletion(threadId, doneTurnId, status, c.connectionGeneration);
+        // 落定本轮窗口终点，后续 recent 按 mtime 分桶到该轮。
+        if (doneTurnId) {
+          const nowMs = Date.now();
+          setTurnWindowsByThread((prev) => {
+            const perThread = prev[threadId] ?? {};
+            const cur = perThread[doneTurnId];
+            return {
+              ...prev,
+              [threadId]: { ...perThread, [doneTurnId]: { startedAtMs: cur?.startedAtMs ?? turnStartAtRef.current.get(`${threadId}:${doneTurnId}`) ?? null, completedAtMs: nowMs } },
+            };
+          });
+        }
+        clearThreadFlight(threadId);
+        // 子代理：跑完清「运行中」标记（子线程不在 store.threads，下面主会话专属副作用一律跳过）。
+        setOverlay((prev) =>
+          prev.some((e) => e.threadId === threadId)
+            ? prev.map((e) => (e.threadId === threadId ? { ...e, running: false } : e))
+            : prev,
+        );
+        if (!isListedThread(threadId)) return;
+        // 首轮完成 → 尝试生成 AI 标题（服务端自判阈值/是否已有名字，此处每线程仅发一次）。
+        maybeRequestThreadTitle(threadId);
+        // 增量口径用本轮 startedAt-5s，保证改后文件落到本轮；历史轮不重扫。
+        try {
+          const st = useWebStore.getState();
+          const curWs = st.workspaces.find((w) => w.id === st.currentWorkspaceId);
+          if (curWs && doneTurnId) {
+            // 回调注册时闭包 state 会 stale，直接读 ref（turn/started 已登记）。
+            const startMs = turnStartAtRef.current.get(`${threadId}:${doneTurnId}`) ?? null;
+            scheduleRecentFetch(threadId, curWs.id, startMs != null ? startMs - 5000 : undefined);
+          }
+        } catch {
+          // ignore
+        }
+        return;
+      }
+      if (n.method === "turn/failed") {
+        const detail = field(p, "error") ?? p;
+        reportTurnUnauthorized(threadId, detail);
+        if (isSessionExpiredTurnError(detail) || isSessionExpiredTurnError(p)) {
+          notifySessionExpired();
+          clearThreadFlight(threadId);
+          return;
+        }
+        const described = describeTurnError(detail);
+        const detailed = JSON.stringify(detail).slice(0, 500);
+        // 欠费判定同时看转写文案与结构化 JSON（上游业务码/欠费原文）。
+        const insufficient = isInsufficientBalanceText(described);
+        if (insufficient || isInsufficientBalanceText(detailed)) {
+          pushInsufficientBalanceNotice(threadId, insufficient ? described : detailed);
+        } else {
+          pushToThread(threadId, { key: `f:${Date.now()}`, role: "sys", text: `turn 失败: ${detailed}` });
+        }
+        clearThreadFlight(threadId);
+        return;
+      }
+      if (n.method === "error") {
+        const e = field(p, "error");
+        const willRetry = field<boolean>(p, "willRetry", "will_retry") ?? false;
+        const text = describeTurnError(e);
+        if (willRetry) {
+          upsertRetryNotice(threadId, `模型请求出错，正在重试：${text}`);
+        } else {
+          // 终态错误：先收敛重试态，再留一条终态记录。
+          reportTurnUnauthorized(threadId, e);
+          dismissRetryNotice(threadId);
+          // 会话失效：交给全局登出流程跳登录，不再追加错误气泡。
+          if (isSessionExpiredTurnError(e)) {
+            notifySessionExpired();
+            dismissTimeoutNotice(threadId);
+            dismissRunningNotice(threadId);
+            return;
+          }
+          if (isInsufficientBalanceText(text)) {
+            pushInsufficientBalanceNotice(threadId, text);
+          } else {
+            pushToThread(threadId, {
+              key: `e:${Date.now()}`,
+              role: "sys",
+              text: `出错：${text}`,
+            });
+          }
+        }
+        dismissTimeoutNotice(threadId);
+        dismissRunningNotice(threadId);
+        armWatchdog(threadId);
+        return;
+      }
+      if (n.method === "thread/name/updated") {
+        // 标题生成落库 / 其他端改名：就地更新列表，免一次 thread/list 重拉。
+        const newName = strField(p, "threadName", "thread_name");
+        if (newName) updateThreadName(threadId, newName);
+        return;
+      }
+      if (n.method === "thread/status/changed") {
+        const st = field(p, "status");
+        const idle = st === "idle" || (st && typeof st === "object" && (st as Record<string, unknown>).type === "idle");
+        if (idle) {
+          clearThreadFlight(threadId);
+          if (isActive) setErr(null);
+        }
+      }
+    });
+    return off;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // 粘底滚动：新内容/图片懒加载/折叠展开导致高度变化时，若用户仍在底部则用 rAF 置底；
+  // 上翻看历史时不抢滚。ResizeObserver 补图片/字体导致的二次高度变化，避免“滑块动视图不动”。
+  useEffect(() => {
+    const el = msgsRef.current;
+    if (!el) return;
+    if (!stickRef.current) return;
+    const id = requestAnimationFrame(() => {
+      const target = msgsRef.current;
+      if (target) target.scrollTop = target.scrollHeight;
+    });
+    return () => cancelAnimationFrame(id);
+  }, [msgs]);
+  useEffect(() => {
+    const outer = msgsRef.current;
+    if (!outer) return;
+    const inner = outer.querySelector(".chat-page__stream-inner");
+    if (!inner) return;
+    const ro = new ResizeObserver(() => {
+      if (!stickRef.current) return;
+      outer.scrollTop = outer.scrollHeight;
+    });
+    ro.observe(inner);
+    return () => ro.disconnect();
+  }, []);
+
+  // turnRunning 变化时不做计时：底部提示由真实事件驱动（turn/started→准备中，delta/item→思考中/调用工具中/回复中）。
+
+  // Model catalog (once per workspace; cheap after first load).
+  useEffect(() => {
+    let cancelled = false;
+    void fetchModels().then((r) => {
+      if (cancelled) return;
+      setModels(r.items.filter((m) => !m.hidden));
+      // Adopt server default when the user hasn't picked one yet (picker id, gildata namespaced).
+      const def = r.items.find((m) => m.isDefault);
+      if (def && !useWebStore.getState().preferredModel) setPreferredModel(def.id);
+    }).catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentWorkspaceId]);
+
+  // Picker id: existing threads carry bare `model` + `model_provider`, new threads use
+  // the namespaced `preferredModel` (`gildata/<slug>`) split at startThread.
+  const currentModel = activeThread?.model
+    ? (activeThread.model_provider === "gildata" ? `gildata/${activeThread.model}` : activeThread.model)
+    : (preferredModel ?? null);
+  const threadTitle: string = (() => {
+    // 渠道对话：已命名（初始化 xx小Q/用户改名）用名，无名兜底按平台显示 xx小Q（无归属只显示 `小Q`）；
+    // 即使 activeThread 尚未进 store（跨工作区渠道线程），只要命中绑定表就显示 xx小Q。
+    if (activeThreadId && activeThreadId in channelPlatformMap) {
+      const named = activeThread?.name?.trim();
+      if (named) return named;
+      return channelDisplayName(channelPlatformMap[activeThreadId]);
+    }
+    return (
+      activeThread?.name?.trim() ||
+      activeThread?.preview?.trim() ||
+      (activeThreadId ? `对话 ${activeThreadId.slice(0, 8)}` : "新对话")
+    );
+  })();
+  const modelLabel =
+    models.find((m) => m.id === currentModel || m.model === currentModel)?.displayName ||
+    currentModel ||
+    "默认模型";
+  // 标题右侧占用率：used(实际窗口占用) / window(后端窗口，无则 1M)；无用量时显示 0%。
+  const activeUsage = activeThreadId ? usageByThread[activeThreadId] : undefined;
+  const effectiveUsed = activeUsage?.used ?? 0;
+  const effectiveWindow = activeUsage?.window ?? DEFAULT_CONTEXT_WINDOW;
+  const effectiveTotal = activeUsage?.total ?? 0;
+  const usagePct =
+    effectiveWindow > 0 && effectiveUsed > 0
+      ? Math.max(1, Math.min(100, Math.round((effectiveUsed / effectiveWindow) * 100)))
+      : 0;
+  const usageTitle =
+    effectiveTotal > effectiveUsed
+      ? `上下文 ${effectiveUsed.toLocaleString()} / ${effectiveWindow.toLocaleString()} tokens（累计 ${effectiveTotal.toLocaleString()}）`
+      : `上下文 ${effectiveUsed.toLocaleString()} / ${effectiveWindow.toLocaleString()} tokens`;
+
+  async function onSwitchModel(pickerId: string) {
+    if (!pickerId) return;
+    const split = splitModelRef(pickerId);
+    const bare = split.model ?? pickerId;
+    if (!activeThreadId) {
+      setPreferredModel(pickerId);
+      return;
+    }
+    // `thread/settings/update` has no provider field: switching provider mid-thread
+    // is unsupported by protocol. New gildata picks apply to new threads.
+    const threadProvider = activeThread?.model_provider ?? null;
+    if (split.provider && split.provider !== threadProvider) {
+      setPreferredModel(pickerId);
+      setErr("已记住偏好（新对话生效）：当前对话的供应商不可中途切换，请新建对话使用该模型。");
+      return;
+    }
+    setSwitching(true);
+    setErr(null);
+    try {
+      await setThreadSettings(activeThreadId, { model: bare });
+      setPreferredModel(pickerId);
+      updateThreadModel(activeThreadId, bare);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : String(e));
+    } finally {
+      setSwitching(false);
+    }
+  }
+
+  async function onUpdatePreset(presetId: string) {
+    if (!activeThreadId) return;
+    const next = permissionPresetById(presetId);
+    const { sandboxPolicy, approvalPolicy } = presetToSettingsUpdate(next.id);
+    setSwitching(true);
+    setErr(null);
+    try {
+      await setThreadSettings(activeThreadId, { sandboxPolicy, approvalPolicy });
+      setPreferredPreset(next.id);
+      setPreferredSandbox(next.sandbox);
+      setPreferredApprovalPolicy(next.approvalPolicy);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : String(e));
+    } finally {
+      setSwitching(false);
+    }
+  }
+
+  const presetItems = useMemo(
+    () =>
+      PERMISSION_PRESETS.map((p) => ({
+        id: p.id,
+        label: p.label,
+        description: p.description,
+        meta: p.meta,
+      })),
+    [],
+  );
+  const activePresetId = preferredPreset ?? legacyToPresetId(preferredSandbox, preferredApprovalPolicy);
+
+  // Load persisted history whenever the active thread changes, merging with
+  // any live buffered rows accumulated while this thread was in background.
+  useEffect(() => {
+    if (!activeThreadId) {
+      setMsgs([]);
+      return;
+    }
+    const threadId = activeThreadId;
+    let cancelled = false;
+    // 切会话即清钻取栈（等价源 `resetTaskDrilldown`）：覆盖层只属于打开它的那个主会话，
+    // 否则会「看着 A 会话却停在 B 会话的子代理里」。同一会话刷新历史时不动栈。
+    setOverlay([]);
+    const buffered = readBuffer(threadId);
+    if (buffered.length > 0) {
+      setMsgs([...buffered]);
+    } else {
+      setMsgs([]);
+    }
+    setErr(null);
+    setHasRunningTurn(busyRef.current.has(threadId));
+    if (busyRef.current.has(threadId)) setTurnPhase("准备中");
+    const pending: { item: Record<string, unknown>; turnId: string | null }[] = [];
+    hydratingRepliesRef.current.set(threadId, pending);
+    // 先订阅，再读历史。重开一轮进行中的对话时，用历史用户项识别自动化来源。
+    const startedAt = performance.now();
+    void Promise.all([resumeThread(threadId), readConversationReadState(threadId)]).then(async ([, receipt]) => {
+      if (cancelled) return;
+      const { turns, live } = await readThreadHistory(threadId);
+      if (cancelled) return;
+      // 历史 turn 时间窗落定（秒→毫秒，缺失为 null），供 recent 按 mtime 分桶到轮。
+      try {
+        const windows: Record<string, { startedAtMs: number | null; completedAtMs: number | null }> = {};
+        for (const t of turns) {
+          const raw = t as unknown as Record<string, unknown>;
+          const startedRaw = field<number>(raw, "startedAt", "started_at");
+          const completedRaw = field<number>(raw, "completedAt", "completed_at");
+          const toMs = (v: unknown): number | null => {
+            if (typeof v !== "number" || !Number.isFinite(v) || v <= 0) return null;
+            // 秒级（10 位）转毫秒，毫秒级原样。
+            return v < 1e12 ? Math.floor(v * 1000) : Math.floor(v);
+          };
+          windows[t.id] = { startedAtMs: toMs(startedRaw), completedAtMs: toMs(completedRaw) };
+        }
+        setTurnWindowsByThread((prev) => ({ ...prev, [threadId]: { ...(prev[threadId] ?? {}), ...windows } }));
+      } catch {
+        // ignore
+      }
+      const loaded = turns.flatMap(renderHistoryTurn);
+      // 合并口径（去重三件套，见 02-web-map「关键行为」）：
+      // ① 同一 itemId：历史与实时流是同一件东西 → 落回同一条气泡（历史键优先，正文取更完整的一份）；
+      // ② 本地乐观用户气泡（无 itemId）：按同文案出现次数与历史抵消，避免服务端回显再来一条；
+      // ③ 重复文案的系统提示：同文本只留一条，避免每次打开对话都堆一条。
+      const liveBuf = readBuffer(threadId);
+      const keyByItem = new Map<string, string>();
+      const userTextLeft = new Map<string, number>();
+      const sysTexts = new Set<string>();
+      for (const m of loaded) {
+        if (m.itemId) keyByItem.set(m.itemId, m.key);
+        if (m.role === "user") userTextLeft.set(m.text, (userTextLeft.get(m.text) ?? 0) + 1);
+        if (m.role === "sys") sysTexts.add(m.text);
+      }
+      const merged = loaded.map((m) => ({ ...m }));
+      const indexByKey = new Map<string, number>();
+      merged.forEach((m, i) => indexByKey.set(m.key, i));
+      const extra: ChatMsg[] = [];
+      for (const m of liveBuf) {
+        if (m.itemId) {
+          const historyKey = keyByItem.get(m.itemId);
+          const at = historyKey ? indexByKey.get(historyKey) : undefined;
+          if (at !== undefined) {
+            const cur = merged[at];
+            merged[at] = {
+              ...cur,
+              ...mergeMessageText(cur, m),
+            };
+            continue;
+          }
+          keyByItem.set(m.itemId, m.key);
+          indexByKey.set(m.key, merged.length + extra.length);
+          extra.push(m);
+          continue;
+        }
+        if (m.role === "user") {
+          const left = userTextLeft.get(m.text) ?? 0;
+          if (left > 0) {
+            userTextLeft.set(m.text, left - 1);
+            continue;
+          }
+          extra.push(m);
+          continue;
+        }
+        if (m.role === "sys") {
+          if (sysTexts.has(m.text)) continue;
+          sysTexts.add(m.text);
+        }
+        extra.push(m);
+      }
+      const mergedAll = [...merged, ...extra];
+      // 已登记的历史键 → 后续 delta/completed 继续追加到历史那条气泡上，不再各建一条。
+      let perThread = streamKeysRef.current.get(threadId);
+      if (!perThread) {
+        perThread = new Map();
+        streamKeysRef.current.set(threadId, perThread);
+      }
+      for (const [itemId, key] of keyByItem) perThread.set(itemId, key);
+      if (turns.some((t) => t.status === "inProgress")) {
+        busyRef.current.add(threadId);
+      } else {
+        // 终态自愈：历史已无 inProgress，旧瞬态提示（超时/进行中/重试）不得残留。
+        // 有 live 在途（busy）时保留当前轮的重试态，只清超时与进行中。
+        const liveBusy = busyRef.current.has(threadId);
+        const timeoutKey = `timeout:${threadId}`;
+        const runningKey = `r:${threadId}`;
+        const retryKey = `retry:${threadId}`;
+        for (let i = mergedAll.length - 1; i >= 0; i--) {
+          const k = mergedAll[i].key;
+          if (k === timeoutKey || k === runningKey) {
+            mergedAll.splice(i, 1);
+            continue;
+          }
+          if (!liveBusy && (k === retryKey || (k.startsWith("e:") && mergedAll[i].text.startsWith("模型请求出错，正在重试")))) {
+            mergedAll.splice(i, 1);
+          }
+        }
+        if (!busyRef.current.has(threadId)) {
+          const staleWd = watchdogRef.current.get(threadId);
+          if (staleWd) {
+            clearTimeout(staleWd);
+            watchdogRef.current.delete(threadId);
+          }
+        }
+      }
+      if (cancelled) return;
+      const stillActive = useWebStore.getState().activeThreadId === threadId;
+      buffersRef.current.set(threadId, mergedAll);
+      if (stillActive) {
+        setMsgs([...mergedAll]);
+        setHasRunningTurn(busyRef.current.has(threadId));
+        if (busyRef.current.has(threadId)) setTurnPhase("准备中");
+        if (live) readReceipt.observeHistory(threadId, turns, receipt, startedAt);
+      }
+      hydratingRepliesRef.current.delete(threadId);
+      for (const { item, turnId } of pending) finalizeItem(threadId, item, turnId);
+      // 产物兜底打开触发：先显 `recentByThread` 缓存（`setMsgs` 不挡），后台只补 1 次。
+      try {
+        const st = useWebStore.getState();
+        const curWs = st.workspaces.find((w) => w.id === st.currentWorkspaceId);
+        if (curWs && !recentInflightRef.current.has(threadId)) {
+          scheduleRecentFetch(threadId, curWs.id, undefined, true);
+        }
+      } catch {
+        // ignore
+      }
+    });
+    return () => {
+      cancelled = true;
+      if (hydratingRepliesRef.current.get(threadId) === pending) hydratingRepliesRef.current.delete(threadId);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeThreadId]);
+
+  async function sendText(raw: string) {
+    const text = raw.trim();
+    if (!text || !activeThreadId || sendingHere) return;
+    const threadId = activeThreadId;
+    const finishSend = useWebStore.getState().beginThreadSend(threadId);
+    setSending(true);
+    setSendingThreadId(threadId);
+    setErr(null);
+    lastUserTextRef.current.set(threadId, text);
+    turnRefByThread.current.set(threadId, null);
+    // 本地回显保留原始标签，气泡按元数据渲染 skill chip 块；发送仍走原始 text。
+    pushToThread(threadId, { key: `u:${Date.now()}`, role: "user", text, atMs: Date.now() });
+    busyRef.current.add(threadId);
+    if (activeRef.current === threadId) {
+      setHasRunningTurn(true);
+      setTurnPhase("准备中");
+    }
+    // Safety net: model backends can stall; surface it but keep 停止 available.
+    // The global subscription stays so a late reply still renders.
+    // Sliding window: any server progress re-arms; stale notice is dismissed.
+    dismissTransientNotices(threadId);
+    armWatchdog(threadId);
+    try {
+      const c = getWsClient(XIAOQ_WS_URL);
+      // 握手幂等（并发去重），已握手直接复用。
+      if (!c.handshaken) {
+        if (!c.connected) await c.connect();
+        await c.initialize();
+      }
+      await c.turnStart(threadId, text);
+      finishSend(null);
+    } catch (e) {
+      finishSend("failed");
+      if (lastUserTextRef.current.get(threadId) === text) lastUserTextRef.current.delete(threadId);
+      clearWatchdog(threadId);
+      dismissTransientNotices(threadId);
+      busyRef.current.delete(threadId);
+      setErr(e instanceof Error ? e.message : String(e));
+      pushToThread(threadId, { key: `e:${Date.now()}`, role: "sys", text: "未连接 app-server，已按 mock 发送（无真实回复）." });
+      if (activeRef.current === threadId) {
+        setSending(false);
+        setSendingThreadId(null);
+        setHasRunningTurn(false);
+      }
+    }
+  }
+
+  async function interrupt() {
+    if (!activeThreadId) return;
+    const threadId = activeThreadId;
+    try {
+      const c = getWsClient(XIAOQ_WS_URL);
+      // turn/interrupt requires the turn id; resolve it when unknown.
+      let tid = turnRefByThread.current.get(threadId) ?? null;
+      if (!tid) {
+        const { turns } = await readThreadHistory(threadId);
+        tid = turns.filter((t) => t.status === "inProgress").map((t) => t.id).pop() ?? null;
+      }
+      if (!tid) {
+        dismissTransientNotices(threadId);
+        clearWatchdog(threadId);
+        if (!busyRef.current.has(threadId)) {
+          setSending(false);
+          setSendingThreadId(null);
+          setHasRunningTurn(false);
+        }
+        return;
+      }
+      await c.turnInterrupt(threadId, tid);
+      dismissTimeoutNotice(threadId);
+      armWatchdog(threadId);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : String(e));
+    } finally {
+      // Don't force-clear here: the server's turn/completed|idle will clear
+      // via the global handler. Only clear the local send spinner; keep the
+      // running indicator until the server confirms.
+      if (activeRef.current === threadId) {
+        setSending(false);
+        setSendingThreadId(null);
+      }
+    }
+  }
+
+  // Hooks 必须全部在 early return 之前：`rounds/roundPanels` 曾落在 `if (!ws)/if (!activeThreadId)`
+  // 之后，空工作区→有工作区时凭空多出 2 个 Hook 直接白屏（Rules of Hooks）。
+  // 终态门控：turn 运行中仅保留复制，TTS 隐藏；每轮最后一个agent才显示按钮
+  const turnRunning = sendingHere || hasRunningTurn;
+  const firstInput = msgs.find((message) => message.role === "user" || message.cronRun);
+  // 任务也能绑定已有的人工会话，只有专用任务会话才改写首屏展示。
+  const isCronConversation = activeThread?.threadSource === "cron" || !!firstInput?.cronRun;
+  const initialCronQuestion = isCronConversation
+    ? msgs.find((message) => message.cronRun?.question)?.cronRun?.question
+    : undefined;
+  const rounds = useMemo(() => groupChatRounds(msgs, isCronConversation), [msgs, isCronConversation]);
+
+  // 每轮 recent 按 turn 时间窗过滤 + 跨轮同 path 只留最新轮。
+  const roundPanels = useMemo(() => {
+    const threadId = activeThreadId;
+    const fullRecent = (threadId ? recentByThread[threadId] : undefined) ?? [];
+    const windows = (threadId ? turnWindowsByThread[threadId] : undefined) ?? {};
+    const hasAnyWindow = Object.values(windows).some((w) => w.startedAtMs != null || w.completedAtMs != null);
+    // 每轮候选 recent（未去重）。
+    const perRoundRecent: SessionFile[][] = rounds.map((r) => {
+      if (fullRecent.length === 0) return [];
+      // 无 turn 归属（如纯本地乐观）不猜：不挂 recent。
+      if (r.turnIds.length === 0) return [];
+      // 历史缺时间窗时无法分桶：只让最后一轮兜底，避免每轮重复。
+      if (!hasAnyWindow) {
+        const isLast = r === rounds[rounds.length - 1];
+        if (!isLast) return [];
+        return fullRecent.map((f) => ({ path: f.path, kind: "recent" as const }));
+      }
+      let minStart: number | null = null;
+      let maxEnd: number | null = null;
+      let hasRunning = false;
+      for (const tid of r.turnIds) {
+        const w = windows[tid];
+        if (!w) continue;
+        if (w.startedAtMs != null) minStart = minStart == null ? w.startedAtMs : Math.min(minStart, w.startedAtMs);
+        if (w.completedAtMs != null) maxEnd = maxEnd == null ? w.completedAtMs : Math.max(maxEnd, w.completedAtMs);
+        else hasRunning = true;
+      }
+      // 该轮 turn 全无窗口记录（如刚发送 turn/started 尚未落定）：不猜，等终态再补。
+      if (minStart == null && maxEnd == null && !hasRunning) return [];
+      const upper = hasRunning ? Number.POSITIVE_INFINITY : (maxEnd ?? Number.POSITIVE_INFINITY);
+      const lower = minStart != null ? minStart - 5000 : Number.NEGATIVE_INFINITY;
+      const out: SessionFile[] = [];
+      for (const f of fullRecent) {
+        const mt = f.mtimeMs ?? 0;
+        if (mt < lower) continue;
+        if (mt > upper + 5000) continue;
+        out.push({ path: f.path, kind: "recent" });
+      }
+      return out;
+    });
+    // 每轮全量路径（含 fileChange 权威 + recent），用于跨轮去重。
+    const allowsArtifacts = rounds.map(({ run, monitorResult }) => run?.kind !== "monitor" || monitorResult === "hit");
+    const perRoundPaths: Set<string>[] = rounds.map((r, i) => {
+      if (!allowsArtifacts[i]) return new Set<string>();
+      try {
+        const merged = mergeRecentArtifacts(collectSessionArtifacts(r.msgs, ws?.cwd), perRoundRecent[i], ws?.cwd);
+        return new Set([...merged.images, ...merged.files].map((f) => f.path));
+      } catch {
+        return new Set<string>();
+      }
+    });
+    // 运行中轮不参与“最新轮抢占”：它的 path 不应把老轮已展示的卡片顶掉；
+    // 老轮常显，运行轮隐藏，终态后运行轮变普通轮自动出现（统一最后一步一起拿）。
+    const lastIdx = rounds.length - 1;
+    const isRunningRound = (idx: number) => turnRunning && idx === lastIdx;
+    const latestIdxByPath = new Map<string, number>();
+    perRoundPaths.forEach((set, idx) => {
+      if (isRunningRound(idx)) return;
+      for (const p of set) latestIdxByPath.set(p, idx);
+    });
+    return rounds.map((r, idx) => {
+      const latestExcluded: string[] = [];
+      for (const p of perRoundPaths[idx]) {
+        if ((latestIdxByPath.get(p) ?? idx) > idx) latestExcluded.push(p);
+      }
+      return { round: r, recent: perRoundRecent[idx], exclude: latestExcluded, isRunning: isRunningRound(idx), showArtifacts: allowsArtifacts[idx] };
+    });
+  }, [rounds, recentByThread, turnWindowsByThread, activeThreadId, ws?.cwd, turnRunning]);
+
+  if (!ws) {
+    return <ChatPlaceholder text="请先在左侧新建或选择工作区，再开始对话。" />;
+  }
+  if (!activeThreadId) {
+    return <ChatPlaceholder text={`新建对话后即可开始聊天（当前工作区：${ws.cwd}）`} />;
+  }
+
+  return (
+    <div className="home-task chat-page">
+      <div className="home-task__bg" aria-hidden="true">
+        <div className="home-task__bg-image" />
+        <div className="home-task__bg-decor" />
+      </div>
+
+      <div className="chat-page__shell">
+        <header className="chat-page__head">
+          <div className="chat-page__identity">
+            <img
+              className="chat-page__avatar"
+              src="/figma/home-robot-5be94d.png"
+              alt=""
+              aria-hidden="true"
+            />
+            <div className="chat-page__titles">
+              <h1 className="chat-page__title" title={threadTitle}>
+                {threadTitle}
+              </h1>
+              <div className="chat-page__meta">
+                <span className="chat-page__workspace">{ws.name}</span>
+                <span className="chat-page__sep" aria-hidden="true">·</span>
+                <span className="chat-page__cwd" title={ws.cwd}>{ws.cwd}</span>
+                <span className="chat-page__sep" aria-hidden="true">·</span>
+                <span className="chat-page__model" title="当前模型（可在输入框左下角切换）">
+                  {modelLabel}
+                </span>
+              </div>
+            </div>
+          </div>
+          <div className="chat-page__actions">
+            <span className="chat-page__usage" title={usageTitle}>
+              <span className="chat-page__usage-text">{`上下文 ${usagePct}%`}</span>
+              <span className="chat-page__usage-bar" aria-hidden="true">
+                <i style={{ width: `${usagePct}%` }} />
+              </span>
+            </span>
+          </div>
+        </header>
+
+        <div className="chat-page__main">
+        <div
+          className="chat-page__stream"
+          ref={msgsRef}
+          onScroll={(e) => {
+            const el = e.currentTarget;
+            stickRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 120;
+            handleQueryScroll();
+          }}
+        >
+          <div className="chat-page__stream-inner">
+            {initialCronQuestion && (
+              <MessageBubble
+                key={activeThreadId}
+                m={{ key: `cron-question:${activeThreadId}`, role: "user", text: initialCronQuestion }}
+                senderName="任务提问"
+              />
+            )}
+            {msgs.length === 0 && !sendingHere && (
+              <section className="chat-page__welcome">
+                <section className="home-task__greeting">
+                  <img
+                    className="home-task__avatar"
+                    src="/figma/home-robot-5be94d.png"
+                    alt=""
+                    aria-hidden="true"
+                    loading="eager"
+                    decoding="async"
+                  />
+                  <h2 className="home-task__greeting-text">
+                    您好，我是小Q，今天想研究点什么？我陪你理清思路
+                  </h2>
+                </section>
+                <p className="chat-page__welcome-sub">
+                  当前对话还没有消息，在下方输入问题开始吧。
+                </p>
+              </section>
+            )}
+            {roundPanels.map((rp) => {
+              const latestMiss = isCronConversation && rp.round.monitorResult === "miss";
+              const roundKey = latestMiss ? `monitor-miss:${activeThreadId}` : rp.round.msgs[0].key;
+              return (
+                <div key={roundKey} className="chat-round">
+                  {rp.round.msgs.map((m) => {
+                    const isLastAgent = m === rp.round.lastAgent;
+                    const taskRunMarker = isCronConversation ? m.cronRun : undefined;
+                    // 时间只在结果页脚显示，尚无结果时保留运行来源。
+                    if (taskRunMarker && rp.round.lastAgent && !rp.isRunning) return null;
+                    return (
+                      <MsgBubble
+                        key={latestMiss && isLastAgent ? "monitor-result" : m.key}
+                        m={taskRunMarker ? { ...m, cronRun: { ...taskRunMarker, startedAtMs: undefined } } : m}
+                        running={turnRunning}
+                        runAtMs={isCronConversation && isLastAgent ? rp.round.run?.startedAtMs : undefined}
+                        hideAll={m.role === "agent" && !isLastAgent}
+                        onOpenChild={openChildThread}
+                        footerExtra={
+                          rp.showArtifacts && isLastAgent && !rp.isRunning ? (
+                            <SessionFilesPanel
+                              msgs={rp.round.msgs}
+                              cwd={ws.cwd}
+                              recentFiles={rp.recent}
+                              excludePaths={rp.exclude}
+                            />
+                          ) : undefined
+                        }
+                      />
+                    );
+                  })}
+                  {rp.showArtifacts && !rp.isRunning && !rp.round.lastAgent && (
+                    <SessionFilesPanel
+                      msgs={rp.round.msgs}
+                      cwd={ws.cwd}
+                      recentFiles={rp.recent}
+                      excludePaths={rp.exclude}
+                    />
+                  )}
+                </div>
+              );
+            })}
+            {turnRunning && (
+              <div className="chat-page__typing" role="status" aria-live="polite">
+                <span className="chat-page__typing-dots" aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                <span>agent {turnPhase}…</span>
+              </div>
+            )}
+          </div>
+        </div>
+          {/* 右侧对话定位：用户提问目录（≥2 条才显，点击 instant 跳转，滚动中线高亮）。 */}
+          <QueryIndex queries={queryQueries} activeKey={queryActiveKey} onJump={scrollToQuery} />
+        </div>
+
+        <div className="chat-page__dock">
+          <div className="chat-page__dock-inner">
+            {err && <div className="chat-page__error">{err}</div>}
+            <Composer
+              model={currentModel}
+              onModelChange={(m) => void onSwitchModel(m)}
+              onSend={(t) => void sendText(t)}
+              running={turnRunning}
+              onInterrupt={() => void interrupt()}
+            />
+            <div className="chat-page__foot">
+              <span className="chat-page__disclaimer">内容由 AI 生成，仅供参考</span>
+              <div className="chat-page__settings">
+                <span
+                  className="chat-page__setting-label"
+                  title={`权限等级决定工具面与弹窗：工作区信任=越界才确认；自动审批=非高危自动放行。当前：${permissionPresetById(activePresetId).label}`}
+                >
+                  权限等级
+                  <DropdownSelect
+                    items={presetItems}
+                    value={activePresetId}
+                    disabled={switching || !activeThreadId}
+                    panelWidth="360px"
+                    searchable={false}
+                    onChange={(d) => void onUpdatePreset(d.value)}
+                  />
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* 子代理运行过程覆盖层：只盖住消息区 + 输入卡（顶部会话栏与左侧列表保持可见可操作）。
+            打开期间主会话消息/输入仍在 DOM 中，关闭即原样恢复，不重拉、不丢状态。
+            导航只有面包屑：点「‹ 主会话」退出，点前序子代理层回跳该层。 */}
+        {overlay.length > 0 && (
+          <ThreadOverlay
+            entries={overlay}
+            rootTitle={threadTitle}
+            onJumpTo={(depth) => setOverlay((prev) => prev.slice(0, Math.max(1, depth + 1)))}
+            onClose={closeOverlay}
+            onRetry={(id) => void loadOverlayHistory(id)}
+            onOpenChild={openChildThread}
+          />
+        )}
+      </div>
+    </div>
+  );
+}

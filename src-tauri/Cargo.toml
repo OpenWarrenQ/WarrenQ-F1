@@ -1,0 +1,48 @@
+[package]
+name = "warrenq-desktop"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Tauri desktop shell for WarrenQ F1 (wraps codex-app-server + codex-web-server as sidecars)"
+# 独立 crate，不是 codex-rs workspace 成员：不继承 workspace 的 clippy deny 规则与 resolver，
+# 避免污染 155 个 crate 的构建；同时也不会被根 workspace 自动匹配（根目录无 Cargo.toml）。
+
+[[bin]]
+name = "WarrenQ"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-opener = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-log = "2"
+log = "0.4"
+chrono = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# 只读剪贴板文件列表（CF_HDROP）：WebView2 的 File 无 path 字段，只能壳侧读。
+# 版本压到与 Cargo.lock 既有 0.61.2 一致，不引入新下载。
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+  "Win32_Foundation",
+  "Win32_System_DataExchange",
+  "Win32_System_Memory",
+  "Win32_System_Ole",
+  "Win32_UI_Shell",
+] }
+# 外壳只用 std 进程 + TCP 健康检查（同 web/launcher），不引 tokio / shell 插件。
+
+[features]
+# 由 tauri-build 生成的 manifest 需要，勿删。
+custom-protocol = ["tauri/custom-protocol"]
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

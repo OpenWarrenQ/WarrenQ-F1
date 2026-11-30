@@ -1,0 +1,3366 @@
+/* 定时任务独立页样式：源 ui/src/styles/chat-standalone/cron-page.css +
+   cron-create.css 原样合并（/home/cron 真身 renderCronManageStandalone 用这套）；
+   选择器统一收敛到 .cron-manage 作用域；源文件为硬编码浅色，无需变量兜底。*/
+.cron-manage {
+  height: 100vh;
+}
+.cron-manage .cron-page {
+  display: flex;
+  height: 100%;
+  overflow: hidden;
+  background: #fff;
+  width: 100%;
+}
+.cron-manage .cron-page__sidebar {
+  width: 56px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: #fff;
+  border-right: 1px solid #e8e8e8;
+  overflow: hidden;
+}
+.cron-manage .cron-page__sidebar-main {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 4px 0;
+  gap: 0;
+}
+.cron-manage .cron-page__sidebar-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin: 0 auto;
+  border-radius: 8px;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+  color: #8e9091;
+  position: relative;
+}
+.cron-manage .cron-page__sidebar-item:hover {
+  background: #f0f1f3;
+  color: #1e1f1f;
+}
+.cron-manage .cron-page__sidebar-item--active {
+  background: rgba(0, 128, 255, 0.08);
+  color: #0080ff;
+}
+.cron-manage .cron-page__sidebar-item--active::before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: #0080ff;
+}
+.cron-manage .cron-page__sidebar-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+}
+.cron-manage .cron-page__sidebar-icon svg {
+  width: 20px;
+  height: 20px;
+}
+.cron-manage .cron-page__sidebar-label {
+  font-size: 10px;
+  line-height: 14px;
+  margin-top: 2px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 44px;
+}
+.cron-manage .cron-page__main {
+  max-width: 1392px;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  margin: 0 auto;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--dui-color-container, #fff);
+}
+.cron-manage .cron-page__tabbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 40px;
+  flex-shrink: 0;
+  padding: 0 12px;
+  background: #fff;
+  border-bottom: 1px solid #e8e8e8;
+  box-sizing: border-box;
+}
+.cron-manage .cron-page__tabs {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  height: 100%;
+}
+.cron-manage .cron-page__tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  padding: 0 16px;
+  font-size: 13px;
+  color: #666666;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+.cron-manage .cron-page__tab:hover {
+  color: #333333;
+}
+.cron-manage .cron-page__tab--active {
+  color: #1890ff;
+  border-bottom-color: #1890ff;
+  font-weight: 500;
+}
+.cron-manage .cron-page__tab-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+}
+.cron-manage .cron-page__tab-icon svg {
+  width: 16px;
+  height: 16px;
+}
+.cron-manage .cron-page__tab-text {
+  line-height: 20px;
+}
+.cron-manage .cron-page__tab-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-left: 4px;
+  border-radius: 3px;
+  color: #999;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+.cron-manage .cron-page__tab-close:hover {
+  background: #f0f0f0;
+  color: #333;
+}
+.cron-manage .cron-page__tab-close svg {
+  width: 12px;
+  height: 12px;
+}
+.cron-manage .cron-page__tabbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cron-manage .cron-page__tabbar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  color: #666;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.cron-manage .cron-page__tabbar-btn:hover {
+  background: #f0f0f0;
+}
+.cron-manage .cron-page__tabbar-btn svg {
+  width: 16px;
+  height: 16px;
+}
+.cron-manage .cron-page__menu-backdrop {
+  position: fixed;
+  top: var(--app-header-h, 36px);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 90;
+}
+.cron-manage .cron-page__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  height: 40px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+.cron-manage .cron-page__template-container {
+  padding: 0 12px;
+  margin-bottom: 16px;
+}
+.cron-manage .cron-page__template-content {
+  border-radius: 4px;
+}
+.cron-manage .cron-page__template-content .cron-page__header {
+  padding: 0;
+}
+.cron-manage .cron-page__template-content .cron-page__header-content {
+  display: flex;
+  align-items: center;
+}
+.cron-manage .cron-page__template-desc {
+  padding-left: 8px;
+  font-size: 12px;
+  line-height: 20px;
+  color: #8e9091;
+}
+.cron-manage .cron-page__template-carousel {
+  position: relative;
+  overflow: hidden;
+}
+.cron-manage .cron-page__template-cards {
+  display: flex;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.cron-manage .cron-page__template-cards::-webkit-scrollbar {
+  display: none;
+}
+.cron-manage .cron-page__template-card {
+  width: 333px;
+  flex-shrink: 0;
+  scroll-snap-align: start;
+  margin-right: 12px;
+  border-radius: 8px;
+  background: #fff;
+  overflow: hidden;
+}
+.cron-manage .cron-page__template-nav {
+  position: absolute;
+  /* top: calc(50% - 16px);
+   */
+
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 4px 32px 0 rgba(0, 25, 50, 0.12);
+  border: 1px solid #e6e8eb;
+  opacity: 0.8;
+  color: #1e1f1f;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.cron-manage .cron-page__template-nav--prev {
+  left: 0;
+}
+.cron-manage .cron-page__template-nav--next {
+  right: 0;
+}
+.cron-manage .cron-page__template-nav:hover {
+  opacity: 1;
+}
+.cron-manage .cron-page__template-card-body {
+  padding: 16px 7px 16px 16px;
+  height: 140px;
+  overflow: hidden;
+}
+.cron-manage .cron-page__template-card-content {
+  display: flex;
+  align-items: flex-start;
+}
+.cron-manage .cron-page__template-card-icon {
+  width: 108px;
+  height: 108px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.cron-manage .cron-page__template-card-icon img {
+  width: 108px;
+  height: 108px;
+  object-fit: contain;
+}
+.cron-manage .cron-page__template-card-info {
+  flex: 1;
+  min-width: 0;
+}
+.cron-manage .cron-page__template-card-header {
+  margin-bottom: 8px;
+}
+.cron-manage .cron-page__template-card-title {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  color: #1e1f1f;
+  margin: 0 0 2px 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cron-manage .cron-page__template-card-desc {
+  font-size: 12px;
+  line-height: 20px;
+  color: #1e1f1f;
+  margin: 0 0 2px 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cron-manage .cron-page__template-card-tags {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  overflow: hidden;
+  height: 20px;
+  margin-bottom: 4px;
+}
+.cron-manage .cron-page__template-tag {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 2px;
+  font-size: 12px;
+  line-height: 20px;
+  font-weight: 400;
+  background-color: rgba(255, 255, 255, 0.4);
+  color: rgba(0, 0, 0, 0.5);
+}
+.cron-manage .cron-page__template-card-update {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+  width: 68px;
+  height: 28px;
+  border-radius: 9999px;
+  background: #ffffff;
+  font-size: 12px;
+  line-height: 18px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.cron-manage .cron-page__template-card-update:hover {
+  background: #f5f7fa;
+}
+.cron-manage .cron-page__template-card-update.cron-page__empty-btn {
+  height: 24px;
+  padding: 8px;
+  border: 1px solid #0080ff;
+  border-radius: 4px;
+  color: #0080ff;
+  line-height: 20px;
+  text-align: center;
+}
+.cron-manage .cron-page__empty-btn:hover {
+  background: #f0f7ff;
+}
+.cron-manage .cron-page__header-title {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+  color: #1e1f1f;
+  white-space: nowrap;
+}
+.cron-manage .cron-page__template-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: none;
+  background: transparent;
+  color: #8e9091;
+  font-size: 14px;
+  line-height: 22px;
+  cursor: pointer;
+  padding: 0;
+}
+.cron-manage .cron-page__template-toggle:hover {
+  color: #666666;
+}
+.cron-manage .cron-page__template-toggle-icon {
+  transform: rotate(180deg);
+  transition: transform 0.15s ease;
+}
+.cron-manage .cron-page__template-toggle.cron-page__template-toggle--collapsed .cron-page__template-toggle-icon {
+ 
+   transform: rotate(0deg);
+}
+.cron-manage .cron-page__header-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.cron-manage .cron-page__filter-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cron-manage .cron-page__filter-label {
+  font-size: 14px;
+  color: #1e1f1f;
+  white-space: nowrap;
+}
+.cron-manage .cron-page__content {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  padding: 0 12px 12px;
+}
+.cron-manage .cron-page__list {
+  flex: 1;
+  overflow-y: auto;
+  min-width: 0;
+  transition: flex 0.2s ease;
+}
+.cron-manage .cron-page__list--narrow {
+  flex: 0 0 340px;
+}
+.cron-manage .cron-page__list--narrow .cron-card-grid {
+  grid-template-columns: 1fr;
+}
+.cron-manage .cron-delete-confirm {
+  animation: cronConfirmFadeIn 0.15s ease-out;
+}
+@keyframes cronConfirmFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@media (max-width: 720px) {.cron-manage .cron-card-grid {
+    grid-template-columns: 1fr;
+  }
+.cron-manage .cron-page__content {
+    flex-direction: column;
+  }
+.cron-manage .cron-drawer {
+    width: 100%;
+    border-left: none;
+    border-top: 1px solid #e6e8eb;
+    max-height: 50vh;
+  }
+.cron-manage .cron-page__list--narrow {
+    flex: none;
+    max-height: 50vh;
+  }}
+@media (min-width: 721px) and (max-width: 1100px) {.cron-manage .cron-card-grid {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  }}
+@media (max-width: 1120px) {.cron-manage .cron-page__filter-label {
+    display: none;
+  }}
+.cron-manage .cron-page__empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  padding: 40px 0;
+}
+.cron-manage .cron-page__empty-header {
+  color: #1e1f1f;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 24px;
+  margin-bottom: 10px;
+}
+.cron-manage .cron-page__empty-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+}
+.cron-manage .cron-page__empty-options {
+  display: flex;
+  gap: 20px;
+  width: 100%;
+  justify-content: center;
+}
+.cron-manage .cron-page__empty-options>* {
+  flex: 1 1 48%;
+  min-width: 300px;
+}
+.cron-manage .cron-page__empty-icon {
+  display: inline-flex;
+}
+.cron-manage .cron-page__empty-icon svg {
+  width: 128px;
+  height: 128px;
+}
+.cron-manage .cron-page__empty-text-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  width: 100%;
+}
+.cron-manage .cron-page__empty-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1e1f1f;
+  letter-spacing: 1px;
+  line-height: 28px;
+}
+.cron-manage .cron-page__empty-desc {
+  font-size: 14px;
+  color: #8e9091;
+  line-height: 22px;
+}
+.cron-manage .cron-page__empty-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid #fff;
+  background: #fff;
+  flex: 1;
+}
+.cron-manage .cron-page__empty-option-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cron-manage .cron-page__empty-option-image {
+  display: block;
+  object-fit: contain;
+}
+.cron-manage .cron-page__empty-option-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cron-manage .cron-page__empty-option-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1e1f1f;
+  line-height: 24px;
+}
+.cron-manage .cron-page__empty-option-desc {
+  font-size: 14px;
+  color: #8e9091;
+  line-height: 20px;
+  flex: 1;
+}
+.cron-manage .cron-page__empty-option-actions {
+  margin-top: 4px;
+}
+.cron-manage .cron-page__empty-btn {
+  height: 28px;
+}
+.cron-manage .cron-page__empty-btn-icon {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+}
+.cron-manage .cron-page__empty-btn-icon svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cron-manage .cron-page__empty-btn-caret {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+}
+.cron-manage .cron-page__empty-btn-caret svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cron-manage .cron-page__empty-create-wrap {
+  position: relative;
+}
+.cron-manage .cron-page__empty-create-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 162px;
+  background: #fff;
+  border: 1px solid #e6e8eb;
+  border-radius: 4px;
+  box-shadow: 0 4px 24px rgba(0, 25, 50, 0.12);
+  padding: 4px;
+  z-index: 100;
+}
+.cron-manage .cron-page__empty_list {
+  margin-top: 12px;
+  padding: 12px 0 0 12px;
+  border-radius: 12px;
+  border: 1px solid #fff;
+  flex-direction: column;
+  /* justify-content: flex-start;
+   */
+  align-items: flex-start;
+  gap: 10px;
+  background: linear-gradient(0deg, #f5f7fa 0%, #e8edff 96.14%);
+}
+.cron-manage .cron-page__empty_list-content {
+  flex: 1;
+  padding-bottom: 12px;
+}
+.cron-manage .cron-page__empty_list-inner {
+  display: flex;
+  width: 100%;
+  gap: 10px;
+}
+.cron-manage .cron-page__empty_list-icon {
+  flex: 0 0 12.16%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+.cron-manage .cron-page__empty_list-icon img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.cron-manage .cron-page__empty_list .cron-page__empty-header {
+  margin-bottom: 0;
+}
+.cron-manage .cron-page__empty_list .cron-page__empty-title {
+  line-height: 24px;
+}
+.cron-manage .cron-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+  padding: 0;
+}
+.cron-manage .cron-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #e6e8eb;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+  height: 173px;
+}
+.cron-manage .cron-card:hover {
+  border-color: #2a79ee;
+  box-shadow: 0 2px 8px rgba(42, 121, 238, 0.1);
+}
+.cron-manage .cron-card--selected {
+  border-color: #0080ff;
+  box-shadow: 0 0 0 1px #0080ff;
+}
+.cron-manage .cron-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px;
+  height: 136px;
+  box-sizing: border-box;
+}
+.cron-manage .cron-card__title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+}
+.cron-manage .cron-card__icon-box {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  color: #fff;
+}
+.cron-manage .cron-card__icon-box svg {
+  width: 24px;
+  height: 24px;
+}
+.cron-manage .cron-card__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 22px;
+  color: #1e1f1f;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cron-manage .cron-card__status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 8px;
+  font-size: 12px;
+  line-height: 20px;
+  flex-shrink: 0;
+  white-space: nowrap;
+  box-sizing: border-box;
+  border-radius: 12px;
+}
+.cron-manage .cron-card__status-icon {
+  display: inline-flex;
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+.cron-manage .cron-card__status-icon.running {
+  background-color: #0080ff;
+}
+.cron-manage .cron-card__status-icon.stopped {
+  background-color: #f53f3f;
+}
+.cron-manage .cron-card__status-icon.invalid {
+  background-color: #8e9091;
+}
+.cron-manage .cron-card__status--running {
+  background: transparent !important;
+  color: var(--dui-color-text-red, #1890ff) !important;
+  border-radius: 2px;
+  border: 1px solid #add6ff;
+}
+.cron-manage .cron-card__status--stopped {
+  background: transparent !important;
+  color: var(--dui-color-text-red, #f53f3f) !important;
+  border-radius: 2px;
+  border: 1px solid var(--dui-color-danger-disabled, #fdc5c5);
+}
+.cron-manage .cron-card__status--invalid {
+  background: transparent !important;
+  color: #8e9091 !important;
+  border-radius: 2px;
+  border: 1px solid #e6e8eb;
+}
+.cron-manage .cron-card__desc {
+  font-size: 12px;
+  line-height: 20px;
+  color: #8e9091;
+  overflow: hidden;
+  min-width: 0;
+  padding-left: 32px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.cron-manage .cron-card__divider {
+  display: flex;
+  padding: 0 12px;
+  flex-shrink: 0;
+}
+.cron-manage .cron-card__divider-line {
+  flex: 1;
+  height: 1px;
+  background: #eaeaea;
+}
+.cron-manage .cron-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  font-size: 12px;
+  line-height: 20px;
+  color: #8e9091;
+  box-sizing: border-box;
+}
+.cron-manage .cron-card__schedule {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+}
+.cron-manage .cron-card__alarm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: #8e9091;
+}
+.cron-manage .cron-card__alarm svg {
+  width: 16px;
+  height: 16px;
+}
+.cron-manage .cron-card__schedule-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.cron-manage .cron-card__last-run, .cron-manage .cron-card__countdown {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.cron-manage .cron-card__hover-actions {
+  display: none;
+  position: absolute;
+  padding: 0 12px;
+  height: 36px;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+.cron-manage .cron-card:hover .cron-card__hover-actions {
+  display: flex;
+}
+.cron-manage .cron-card:hover .cron-card__footer {
+  display: none;
+}
+.cron-manage .cron-card__hover-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  min-width: 52px;
+  color: #1e1f1f;
+  font-size: 12px;
+  line-height: 20px;
+  height: 24px;
+  cursor: pointer;
+  gap: 4px;
+  border-radius: 4px;
+}
+.cron-manage .cron-card__hover-btn:hover {
+  background: #e6e8eb;
+}
+.cron-manage .cron-toolbar__search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.cron-manage .cron-toolbar__search-icon {
+  position: absolute;
+  left: 8px;
+  display: inline-flex;
+  color: #8e9091;
+  pointer-events: none;
+}
+.cron-manage .cron-toolbar__search-icon svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cron-manage .cron-toolbar__search input {
+  width: 196px;
+  height: 28px;
+  padding: 0 8px 0 30px;
+  border: 1px solid #e6e8eb;
+  border-radius: 4px;
+  font-size: 13px;
+  line-height: 20px;
+  color: #1e1f1f;
+  background: #fff;
+  outline: none;
+  box-sizing: border-box;
+}
+.cron-manage .cron-toolbar__search input::placeholder {
+  color: #8e9091;
+}
+.cron-manage .cron-toolbar__search input:focus {
+  border-color: #0080ff;
+}
+.cron-manage .cron-toolbar__create-wrap {
+  position: relative;
+}
+.cron-manage .cron-create-dropdown {
+  --dropdown-select-trigger-bg: #0080ff;
+  --dropdown-select-trigger-hover-bg: #0080ff;
+  --dropdown-select-trigger-color: #fff;
+  --dropdown-select-trigger-min-height: 28px;
+  --dropdown-select-trigger-padding: 0 8px;
+  --dropdown-select-trigger-font-size: 14px;
+  --dropdown-select-trigger-line-height: 20px;
+  --dropdown-select-trigger-radius: 4px;
+  --dropdown-select-trigger-font-weight: 400;
+}
+.cron-manage .cron-create-dropdown .dropdown-select__trigger {
+  background-color: #0080ff;
+  color: #fff;
+}
+.cron-manage .cron-toolbar__add-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 4px;
+  background: #0080ff;
+  color: #fff;
+  font-size: 14px;
+  line-height: 20px;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+.cron-manage .cron-toolbar__add-btn:hover {
+  background: #0067cc;
+}
+.cron-manage .cron-toolbar__add-icon {
+  display: inline-flex;
+}
+.cron-manage .cron-toolbar__add-icon svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cron-manage .cron-toolbar__add-caret {
+  display: inline-flex;
+}
+.cron-manage .cron-toolbar__add-caret svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cron-manage .cron-toolbar__create-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  width: 180px;
+  background: #fff;
+  border: 1px solid #e6e8eb;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  padding: 4px;
+  z-index: 100;
+}
+.cron-manage .cron-toolbar__create-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  font-size: 14px;
+  line-height: 22px;
+  color: #1e1f1f;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: background 0.15s ease;
+}
+.cron-manage .cron-toolbar__create-option:hover {
+  background: #f0f5ff;
+}
+.cron-manage .cron-toolbar__create-option-icon {
+  display: inline-flex;
+  color: #0080ff;
+}
+.cron-manage .cron-toolbar__create-option-icon svg {
+  width: 16px;
+  height: 16px;
+}
+.cron-manage .cron-card__preview {
+  margin-top: 6px;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #1e1f1f;
+  background: #f5f7fa;
+  border-radius: 4px;
+  min-height: 24px;
+}
+.cron-manage .cron-card__preview--error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #f53f3f;
+}
+.cron-manage .cron-card__preview--error svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.cron-manage .cron-card__preview--error span {
+  flex: 1;
+  /* 只展示一行，超出溢出显示省略号 */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cron-manage .cron-card__preview-link {
+  flex: 1;
+  color: #1e1f1f;
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.cron-manage .cron-card__preview-link:hover {
+  color: #2a79ee;
+}
+.cron-manage .cron-card__preview-time {
+  flex-shrink: 0;
+  color: #8e9091;
+  font-size: 11px;
+}
+.cron-manage .cron-card__preview-more {
+  flex-shrink: 0;
+  color: #2a79ee;
+  text-decoration: none;
+  cursor: pointer;
+  padding: 0 4px;
+}
+.cron-manage .cron-card__preview-more:hover {
+  text-decoration: underline;
+}
+.cron-manage .cron-card__hover-btn--toggle[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.cron-manage .cron-card__hover-btn--delete svg, .cron-manage .cron-detail-header__action-btn--delete svg {
+  stroke: #1e1f1f;
+}
+.cron-manage .cron-card__hover-btn--delete:hover, .cron-manage .cron-detail-header__action-btn--delete:hover {
+  color: #f53f3f;
+}
+.cron-manage .cron-card__hover-btn--delete:hover svg, .cron-manage .cron-detail-header__action-btn--delete:hover svg {
+  stroke: #f53f3f;
+}
+.cron-manage .cron-delete-confirm__overlay {
+  position: fixed;
+  top: var(--app-header-h, 36px);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 30;
+}
+.cron-manage .cron-delete-confirm__dialog {
+  background: #fff;
+  border-radius: 8px;
+  padding: 24px;
+  width: 400px;
+  max-width: 90vw;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12);
+}
+.cron-manage .cron-delete-confirm__title {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.cron-manage .cron-delete-confirm__desc {
+  font-size: 13px;
+  color: #595a5b;
+  margin-bottom: 20px;
+  line-height: 1.6;
+}
+.cron-manage .cron-delete-confirm__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+.cron-manage .cron-delete-confirm__cancel {
+  padding: 6px 16px;
+  border: 1px solid #d9d9da;
+  background: #fff;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.cron-manage .cron-delete-confirm__cancel:hover {
+  border-color: #2a79ee;
+  color: #2a79ee;
+}
+.cron-manage .cron-delete-confirm__confirm {
+  padding: 6px 16px;
+  background: #f53f3f;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.cron-manage .cron-delete-confirm__confirm:hover {
+  background: #e03838;
+}
+.cron-manage .cron-preview-output__overlay {
+  position: fixed;
+  top: var(--app-header-h, 36px);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 30;
+}
+.cron-manage .cron-preview-output__dialog {
+  background: #fff;
+  border-radius: 8px;
+  padding: 20px;
+  width: 560px;
+  max-width: 90vw;
+  max-height: 80vh;
+  overflow: auto;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12);
+}
+.cron-manage .cron-preview-output__title {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.cron-manage .cron-preview-output__meta {
+  font-size: 12px;
+  color: #8e9091;
+  margin-bottom: 12px;
+}
+.cron-manage .cron-preview-output__body {
+  font-size: 13px;
+  color: #22181c;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.cron-manage .cron-preview-output__close {
+  margin-top: 16px;
+  text-align: right;
+}
+.cron-manage .cron-preview-output__close button {
+  padding: 6px 16px;
+  border: 1px solid #d9d9da;
+  background: #fff;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.cron-manage .cron-card--selected {
+  border: 2px solid #2a79ee;
+  box-shadow: 0 0 0 4px rgba(42, 121, 238, 0.12);
+}
+.cron-manage .cron-detail-drawer {
+  position: fixed;
+  top: var(--app-header-h, 36px);
+  right: 0;
+  bottom: 0;
+  width: 480px;
+  max-width: 90vw;
+  background: #fff;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.08);
+  animation: cron-detail-drawer-slide-in 250ms ease-out;
+}
+.cron-manage .cron-detail-drawer__overlay {
+  position: fixed;
+  top: var(--app-header-h, 36px);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 29;
+}
+@keyframes cron-detail-drawer-slide-in {
+  from {
+    transform: translateX(100%);
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}
+.cron-manage .cron-detail-drawer__header-section {
+  flex-shrink: 0;
+  background: #fff;
+}
+.cron-manage .cron-detail-drawer__body-section {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+}
+.cron-manage .cron-detail-header {
+  padding: 16px;
+}
+.cron-manage .cron-detail-header__top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cron-manage .cron-detail-header__icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.cron-manage .cron-detail-header__icon svg {
+  width: 24px;
+  height: 24px;
+}
+.cron-manage .cron-detail-header__title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 22px;
+  color: #1e1f1f;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 200px;
+}
+.cron-manage .cron-detail-header__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  font-size: 12px;
+  line-height: 20px;
+  font-weight: 400;
+  flex-shrink: 0;
+}
+.cron-manage .cron-detail-header__status::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: currentColor;
+  border-radius: 50%;
+}
+.cron-manage .cron-detail-header__actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.cron-manage .cron-detail-header__action-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  background: #fff;
+  border: none;
+  color: #1e1f1f;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+  padding: 0;
+}
+.cron-manage .cron-detail-header__action-btn:hover {
+  background: #e6e8eb;
+}
+.cron-manage .cron-detail-header__action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.cron-manage .cron-detail-header__action-btn--close {
+  margin-left: 4px;
+}
+.cron-manage .cron-detail-header__meta {
+  font-size: 12px;
+  color: #8e9091;
+  margin-bottom: 8px;
+  line-height: 20px;
+}
+.cron-manage .cron-detail-header__divider-line {
+  height: 1px;
+  background: #e6e8eb;
+  margin-bottom: 8px;
+}
+.cron-manage .cron-detail-header__attrs-container {
+  background: #f5f7fa;
+  border-radius: 8px;
+  padding: 4px 0 4px 8px;
+}
+.cron-manage .cron-detail-header__attrs {
+  padding-right: 8px;
+  max-height: 160px;
+  line-height: 20px;
+  font-size: 12px;
+  overflow-y: auto;
+}
+.cron-manage .cron-detail-header__attr-row {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 4px;
+  gap: 20px;
+}
+.cron-manage .cron-detail-header__attr-label {
+  color: #8e9091;
+  width: 64px;
+  flex-shrink: 0;
+  text-align: right;
+}
+.cron-manage .cron-detail-header__attr-value {
+  color: #1e1f1f;
+  flex: 1;
+  word-break: break-word;
+}
+.cron-manage .cron-detail-header__attr-divider {
+  border-top: 1px dashed #e6e8eb;
+  margin: 6px 0;
+}
+.cron-manage .cron-detail-header__prompt {
+  color: #1e1f1f;
+  line-height: 20px;
+}
+.cron-manage .cron-detail-timeline {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.cron-manage .cron-detail-timeline__header {
+  flex-shrink: 0;
+  padding: 0 16px 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cron-manage .cron-detail-timeline__title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1e1f1f;
+}
+.cron-manage .cron-detail-timeline__count {
+  font-size: 12px;
+  color: #8e9091;
+}
+.cron-manage .cron-detail-timeline__filter {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+}
+.cron-manage .cron-detail-timeline__filter-btn {
+  min-width: 48px;
+  height: 24px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: #fff;
+  color: #1e1f1f;
+  font-size: 12px;
+  line-height: 20px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s ease;
+}
+.cron-manage .cron-detail-timeline__filter-btn:hover {
+  background: #f5f7fa;
+}
+.cron-manage .cron-detail-timeline__filter-btn--active {
+  border-color: #0080ff;
+  color: #0080ff;
+  font-weight: 600;
+}
+.cron-manage .cron-detail-timeline__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px 16px 12px;
+}
+.cron-manage .cron-detail-timeline__body::-webkit-scrollbar {
+  width: 6px;
+}
+.cron-manage .cron-detail-timeline__body::-webkit-scrollbar-thumb {
+  background: #d1d3d6;
+  border-radius: 3px;
+}
+.cron-manage .cron-detail-timeline__node {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.cron-manage .cron-detail-timeline__rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  padding-top: 4px;
+}
+.cron-manage .cron-detail-timeline__dot {
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+.cron-manage .cron-detail-timeline__dot--success {
+  color: #12b76a;
+}
+.cron-manage .cron-detail-timeline__dot--failed {
+  color: #e5484d;
+}
+.cron-manage .cron-detail-timeline__line {
+  width: 1px;
+  flex: 1;
+  background: #e6e8eb;
+  margin-top: 2px;
+  min-height: 24px;
+}
+.cron-manage .cron-detail-timeline__content {
+  flex: 1;
+  min-width: 0;
+}
+.cron-manage .cron-detail-timeline__meta {
+  display: flex;
+  align-items: center;
+  gap: 4px 12px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+.cron-manage .cron-detail-timeline__status-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 2px;
+  font-size: 12px;
+  line-height: 18px;
+}
+.cron-manage .cron-detail-timeline__status-tag--ok {
+  background: #e4f5e8;
+  color: #00b42a;
+}
+.cron-manage .cron-detail-timeline__status-tag--error {
+  background: #ffeded;
+  color: #ef4e34;
+}
+.cron-manage .cron-detail-timeline__status-tag--silent {
+  background: #f0f0f0;
+  color: #8e9091;
+}
+.cron-manage .cron-detail-timeline__push-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.cron-manage .cron-detail-timeline__push-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  font-size: 12px;
+  line-height: 20px;
+  color: #2a79ee;
+  cursor: pointer;
+}
+.cron-manage .cron-detail-timeline__push-link:hover {
+  color: #1a5fd0;
+  text-decoration: underline;
+}
+.cron-manage .cron-detail-timeline__push-link:focus-visible {
+  outline: 2px solid rgba(42, 121, 238, 0.4);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.cron-manage .cron-push-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 20px;
+  padding: 4px;
+  border-radius: 4px;
+  border: 1px solid #e6e8eb;
+  background: #fff;
+  color: #8e9091;
+}
+.cron-manage .cron-push-chip__icon {
+  width: 16px;
+  height: 16px;
+  border-radius: 2px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.cron-manage .cron-push-chip--ok {
+  color: #8e9091;
+  background: #fff;
+  border-color: #e6e8eb;
+}
+.cron-manage .cron-push-chip--fail {
+  color: #f53f3f;
+  background: #ffeded;
+  border-color: #fdc5c5;
+}
+.cron-manage .cron-push-chip--skip {
+  color: #8e9091;
+  background: #f2f3f5;
+  border-color: #e6e8eb;
+}
+.cron-manage .cron-detail-timeline__meta-text {
+  font-size: 12px;
+  color: #8e9091;
+}
+.cron-manage .cron-detail-timeline__empty, .cron-manage .cron-detail-timeline__loading, .cron-manage .cron-detail-timeline__more-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 0;
+  color: #8e9091;
+  font-size: 13px;
+}
+.cron-manage .cron-detail-timeline__more-loading {
+  padding: 12px;
+  font-size: 12px;
+}
+.cron-manage .cron-output-card__container {
+  padding-bottom: 12px;
+}
+.cron-manage .cron-output-card {
+  background: #f5f7fa;
+  border-radius: 4px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cron-manage .cron-output-card--failed {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: #ffeded;
+  border: 1px solid #f53f3f;
+}
+.cron-manage .cron-output-card--failed svg {
+  font-size: 16px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.cron-manage .cron-output-card--text {
+  display: block;
+  font-size: 12px;
+  color: #1e1f1f;
+  line-height: 1.4;
+}
+.cron-manage .cron-output-card__icon {
+  flex-shrink: 0;
+  align-self: flex-start;
+}
+.cron-manage .cron-output-card__icon svg {
+  width: 20px;
+  height: 20px;
+}
+.cron-manage .cron-output-card__info {
+  flex: 1;
+  min-width: 0;
+}
+.cron-manage .cron-output-card__name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1e1f1f;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.cron-manage .cron-output-card__name:hover {
+  color: #0080ff;
+}
+.cron-manage .cron-output-card__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.cron-manage .cron-output-card__btn {
+  width: 64px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: #fff;
+  color: #1e1f1f;
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.cron-manage .cron-output-card__btn:hover {
+  color: #0080ff;
+}
+.cron-manage .cron-output-card__meta {
+  font-size: 11px;
+  color: #8e9091;
+  margin-top: 2px;
+}
+.cron-manage .cron-output-card__more {
+  color: #2a79ee;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 0 4px;
+  flex-shrink: 0;
+}
+.cron-manage .cron-output-card__more:hover {
+  text-decoration: underline;
+}
+.cron-manage .cron-output-card__text-content {
+  color: #1e1f1f;
+  line-height: 1.5;
+}
+.cron-manage .cron-output-card__error-content {
+  color: #b91c1c;
+  line-height: 1.5;
+}
+.cron-manage .cron-open-output-modal__overlay {
+  position: fixed;
+  top: var(--app-header-h, 36px);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(30, 31, 31, 0.7);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: cron-open-modal-fade-in 200ms ease-out;
+}
+@keyframes cron-open-modal-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+.cron-manage .cron-open-output-modal__dialog {
+  width: 640px;
+  height: 640px;
+  max-width: 90vw;
+  max-height: 90vh;
+  background: #fff;
+  /* 弹窗固定白底：覆写为浅色主题变量（取自 base.css 浅色段），
+     防深色主题下 chat-text 借用变量（表格 th 兜底/图片边框/hr/blockquote）在白底不可见 */
+  --border: #e5e5ea;
+  --secondary: #f1f3f5;
+  --muted: #6e6e73;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.16);
+  animation: cron-open-modal-scale-in 250ms ease-out;
+}
+@keyframes cron-open-modal-scale-in {
+  from {
+    transform: scale(0.96);
+    opacity: 0;
+  }
+
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.cron-manage .cron-open-output-modal__header {
+  padding: 16px;
+  flex-shrink: 0;
+}
+.cron-manage .cron-open-output-modal__top-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.cron-manage .cron-open-output-modal__file-icon svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+.cron-manage .cron-open-output-modal__filename {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1e1f1f;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cron-manage .cron-open-output-modal__close-btn {
+  width: 24px;
+  height: 24px;
+  border: none;
+  background: transparent;
+  color: #8e9091;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  padding: 0;
+}
+.cron-manage .cron-open-output-modal__close-btn:hover {
+  background: #f5f7fa;
+  color: #1e1f1f;
+}
+.cron-manage .cron-open-output-modal__meta {
+  font-size: 12px;
+  color: #8e9091;
+  margin-bottom: 8px;
+  padding-left: 28px;
+}
+.cron-manage .cron-open-output-modal__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 0 0 28px;
+}
+.cron-manage .cron-open-output-modal__action-group {
+  display: flex;
+  gap: 8px;
+}
+.cron-manage .cron-open-output-modal__btn--primary {
+  height: 24px;
+  padding: 0 12px;
+  background: #0080ff;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.cron-manage .cron-open-output-modal__btn--primary:hover {
+  background: #0067cc;
+}
+.cron-manage .cron-open-output-modal__btn--ghost {
+  height: 24px;
+  padding: 0 12px;
+  background: #fff;
+  color: #1e1f1f;
+  border: 1px solid #e6e8eb;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.cron-manage .cron-open-output-modal__btn--ghost:hover {
+  border-color: #c9cbcd;
+}
+.cron-manage .cron-open-output-modal__divider {
+  height: 1px;
+  background: #e6e8eb;
+}
+.cron-manage .cron-open-output-modal__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+}
+.cron-manage .cron-open-output-modal__markdown {
+  font-size: 14px;
+  color: #1e1f1f;
+  line-height: 1.6;
+}
+.cron-manage .cron-open-output-modal__markdown h1 {
+  font-size: 22px;
+  font-weight: 600;
+  margin: 16px 0 8px;
+}
+.cron-manage .cron-open-output-modal__markdown h2 {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 14px 0 8px;
+}
+.cron-manage .cron-open-output-modal__markdown h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 12px 0 6px;
+}
+.cron-manage .cron-open-output-modal__markdown p {
+  margin: 8px 0;
+}
+.cron-manage .cron-open-output-modal__markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0;
+}
+.cron-manage .cron-open-output-modal__markdown th, .cron-manage .cron-open-output-modal__markdown td {
+  border: 1px solid #e6e8eb;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+.cron-manage .cron-open-output-modal__markdown th {
+  background: #f7f8fa;
+  font-weight: 600;
+}
+.cron-manage .cron-open-output-modal__markdown ul {
+  margin: 8px 0;
+  padding-left: 24px;
+}
+.cron-manage .cron-open-output-modal__plaintext {
+  font-family: inherit;
+  font-size: 12px;
+  color: #1e1f1f;
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.5;
+  margin: 0;
+}
+.cron-manage .cron-page .cron-card {
+  height: 173px;
+}
+.cron-manage .cron-page .cron-card__body {
+  height: 136px;
+  flex-shrink: 0;
+}
+.cron-manage .cron-create__form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+}
+.cron-manage .cron-create__field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cron-manage .cron-create__label {
+  font-size: 14px;
+  line-height: 22px;
+  color: #1e1f1f;
+}
+.cron-manage .cron-create__config-section > .cron-create__field > .cron-create__label {
+  font-weight: 600;
+}
+.cron-manage .cron-create__required {
+  color: #f53f3f;
+  margin-left: 2px;
+}
+.cron-manage .cron-create__input, .cron-manage .cron-create__select {
+  height: 32px;
+  width: 100%;
+  padding: 0 12px;
+  border: 1px solid #e6e8eb;
+  border-radius: 4px;
+  font-size: 14px;
+  line-height: 22px;
+  color: #1e1f1f;
+  background: #fff;
+  box-sizing: border-box;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+.cron-manage .cron-create__input:focus, .cron-manage .cron-create__select:focus {
+  border-color: #0080ff;
+}
+.cron-manage .cron-create__input::placeholder {
+  color: #8e9091;
+}
+.cron-manage .cron-create__select-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.cron-manage .cron-create__select-wrap--inline {
+  display: inline-flex;
+}
+.cron-manage .cron-create__select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 28px;
+  cursor: pointer;
+}
+.cron-manage .cron-create__select--sm {
+  width: 100px;
+}
+.cron-manage .cron-create__select-arrow {
+  position: absolute;
+  right: 8px;
+  pointer-events: none;
+  color: #8e9091;
+}
+.cron-manage .cron-create__select-arrow svg {
+  width: 16px;
+  height: 16px;
+}
+.cron-manage .cron-create__textarea-wrap {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  border: 1px solid #e6e8eb;
+  border-radius: 4px;
+  transition: border-color 0.15s ease;
+}
+.cron-manage .cron-create__textarea-wrap:focus-within {
+  border-color: #0080ff;
+}
+.cron-manage .cron-create__textarea {
+  height: 115px;
+  padding: 4px 12px;
+  border: none;
+  resize: none;
+  font-size: 14px;
+  line-height: 22px;
+  color: #1e1f1f;
+  outline: none;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+.cron-manage .cron-create__textarea::placeholder {
+  color: #8e9091;
+}
+.cron-manage .cron-create__textarea--overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 210px;
+  padding: 4px 12px;
+  border: none;
+  resize: none;
+  font-size: 14px;
+  line-height: 22px;
+  color: #8e9091;
+  outline: none;
+  font-family: inherit;
+  box-sizing: border-box;
+  background: transparent;
+  pointer-events: none;
+}
+.cron-manage .cron-create__textarea--monitor {
+  position: relative;
+  height: 210px;
+  background: transparent;
+}
+.cron-manage .cron-create__model-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border-top: 1px solid #f0f1f3;
+  background: #fff;
+}
+.cron-manage .cron-create__toolbar-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 20px;
+  color: #1e1f1f;
+  white-space: nowrap;
+  background: #fff;
+  border: none;
+  position: relative;
+}
+.cron-manage .cron-create__toolbar-item:hover {
+  background: #f5f7fa;
+}
+.cron-manage .cron-create__toolbar-item svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.cron-manage .cron-create__toolbar-item .cron-create__toolbar-caret {
+  width: 12px;
+  height: 12px;
+}
+.cron-manage .cron-create__toolbar-divider {
+  width: 1px;
+  height: 12px;
+  background: #e6e8eb;
+  flex-shrink: 0;
+}
+.cron-manage .cron-create__toolbar-item.active {
+  background: #e6e8eb;
+}
+.cron-manage .cron-create__skills-backdrop {
+  position: fixed;
+  top: var(--app-header-h, 36px);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 99;
+}
+.cron-manage .cron-create__skills-dropdown {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  margin-bottom: 4px;
+  width: 200px;
+  background: #fff;
+  border: 1px solid #e6e8eb;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  z-index: 100;
+  overflow: hidden;
+}
+.cron-manage .cron-create__skills-search {
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-bottom: 1px solid #e6e8eb;
+  font-size: 12px;
+  outline: none;
+  box-sizing: border-box;
+}
+.cron-manage .cron-create__skills-list {
+  max-height: 180px;
+  overflow-y: auto;
+}
+.cron-manage .cron-create__skills-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  cursor: pointer;
+  font-size: 12px;
+  color: #1e1f1f;
+}
+.cron-manage .cron-create__skills-item:hover {
+  background: #f5f6f7;
+}
+.cron-manage .cron-create__skills-emoji {
+  font-size: 14px;
+}
+.cron-manage .cron-create__skills-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cron-manage .cron-create__skills-empty {
+  padding: 12px;
+  text-align: center;
+  font-size: 12px;
+  color: #999;
+}
+.cron-manage .cron-create__model-icon svg {
+  width: 16px;
+  height: 16px;
+}
+.cron-manage .cron-create__model-name {
+  font-size: 12px;
+  line-height: 20px;
+  color: #1e1f1f;
+  flex: 1;
+}
+.cron-manage .cron-create__model-select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.cron-manage .cron-create__radio-group {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.cron-manage .cron-create__radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 22px;
+  color: #1e1f1f;
+}
+.cron-manage .cron-create__radio input[type="radio"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  cursor: pointer;
+  accent-color: #0080ff;
+}
+.cron-manage .cron-create__divider {
+  display: inline-block;
+  width: 8px;
+  height: 1px;
+  background: #8e9091;
+}
+.cron-manage .cron-create__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  width: auto;
+  /* Figma footer：上分隔线 1px #E6E8EB + padding 10px 16px（左右对齐 content） */
+  padding: 10px 20px;
+  border-top: 1px solid #e6e8eb;
+  /* 本项目弹窗为裸 div + modal-body 滚动（源用 ui-modal slot=footer 固定）：
+     footer 用 sticky 吸底，不随表单内容滚动；margin 抵消 modal-body 的 16px 20px padding。 */
+  position: sticky;
+  bottom: -16px;
+  margin: 16px -20px -16px;
+  background: #fff;
+  z-index: 5;
+  flex-shrink: 0;
+}
+.cron-manage .cron-create__footer-left, .cron-manage .cron-create__footer-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.cron-manage .cron-create__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  /* Figma 按钮 padding 8px 12px 无 min-width，宽度由文字内容决定 */
+  min-width: 0;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid #e6e8eb;
+  border-radius: 4px;
+  background: #fff;
+  color: #1e1f1f;
+  font-size: 14px;
+  line-height: 20px;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+  box-sizing: border-box;
+}
+.cron-manage .cron-create__btn:hover {
+  background: #f5f7fa;
+}
+.cron-manage .cron-create__btn svg {
+  width: 16px;
+  height: 16px;
+}
+.cron-manage .cron-create__btn--primary {
+  background: #0080ff;
+  border-color: #0080ff;
+  color: #fff;
+}
+.cron-manage .cron-create__btn--primary:hover {
+  background: #0067cc;
+}
+.cron-manage .cron-create__error {
+  display: block;
+  font-size: 12px;
+  line-height: 20px;
+  color: #f53f3f;
+  margin-top: -4px;
+}
+.cron-manage .cron-create__overlay {
+  position: fixed;
+  top: var(--app-header-h, 36px);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.5);
+}
+.cron-manage .cron-create__confirm-dialog {
+  background: #fff;
+  border-radius: 8px;
+  padding: 24px;
+  max-width: 400px;
+  width: 90%;
+  box-shadow: 0 8px 32px rgba(0, 25, 50, 0.16);
+  box-sizing: border-box;
+}
+.cron-manage .cron-create__confirm-title {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  color: #1e1f1f;
+  margin-bottom: 8px;
+}
+.cron-manage .cron-create__confirm-text {
+  font-size: 14px;
+  line-height: 22px;
+  color: #8e9091;
+  margin-bottom: 20px;
+}
+.cron-manage .cron-create__confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+.cron-manage .cron-create__schedule-segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 32px;
+  padding: 2px;
+  border-radius: 4px;
+  background: #e6e8eb;
+  box-sizing: border-box;
+  width: 96px;
+  /* Figma：sizing horizontal=hug，宽度随「常规/监控」文案自适应，不固定。 */
+}
+.cron-manage .cron-create__schedule-segmented .cron-create__schedule-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  color: #1e1f1f;
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 400;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+.cron-manage .cron-create__schedule-segmented .cron-create__schedule-tab:hover {
+  background: rgba(255, 255, 255, 0.6);
+}
+.cron-manage .cron-create__schedule-segmented .cron-create__schedule-tab--active {
+  background: #fff;
+  color: #0080ff;
+  font-weight: 600;
+}
+.cron-manage .cron-create__param-label {
+  font-size: 14px;
+  line-height: 22px;
+  color: #1e1f1f;
+  white-space: nowrap;
+  min-width: 20px;
+}
+.cron-manage .cron-create__param-unit {
+  font-size: 14px;
+  line-height: 22px;
+  color: #1e1f1f;
+}
+.cron-manage .cron-create__weekdays {
+  display: flex;
+  gap: 8px;
+}
+.cron-manage .cron-create__weekday-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* Figma node 3500:141138：星期按钮为 32×32 方形单字（layout_9085772e）。
+     原 min-width: 64px + padding 0 12px 是早期长方形实现，与 Figma 不符。 */
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  box-sizing: border-box;
+  border: 1px solid #e6e8eb;
+  border-radius: 4px;
+  background: #fff;
+  color: #1e1f1f;
+  font-size: 14px;
+  line-height: 22px;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+.cron-manage .cron-create__weekday-btn:hover {
+  background: #f5f7fa;
+}
+.cron-manage .cron-create__weekday-btn--active {
+  background: #0080ff;
+  border-color: #0080ff;
+  color: #fff;
+}
+.cron-manage .cron-create__weekday-btn--active:hover {
+  background: #0067cc;
+}
+.cron-manage .cron-create__date-range {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cron-manage .cron-create__date-sep {
+  font-size: 14px;
+  line-height: 22px;
+  color: #8e9091;
+}
+.cron-manage .cron-create__monitor-hint {
+  font-size: 14px;
+  line-height: 22px;
+  color: #8e9091;
+  margin: 0;
+}
+.cron-manage .cron-create__split {
+  display: grid;
+  /* Figma node 8211:216686：左栏固定 422px，右栏 fill（分隔线 = 左栏 border-right） */
+  grid-template-columns: 422px 1fr;
+  gap: 24px;
+  box-sizing: border-box;
+}
+.cron-manage .cron-create__prompt-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 360px;
+  /* Phase A：左栏与右栏之间的中间 1px 竖线分隔（Figma 设计对齐） */
+  border-right: 1px solid #e6e8eb;
+  padding-right: 24px;
+  box-sizing: border-box;
+}
+.cron-manage .cron-create__prompt-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 22px;
+  color: #1e1f1f;
+}
+.cron-manage .cron-create__prompt-input-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #e6e8eb;
+  border-radius: 4px;
+  transition: border-color 0.15s ease;
+  overflow: visible;
+  background: #fff;
+}
+.cron-manage .cron-create__prompt-input-wrap:focus-within {
+  border-color: #0080ff;
+}
+.cron-manage .cron-create__prompt-input {
+  flex: 1;
+  width: 100%;
+  max-width: none;
+  padding: 8px 12px;
+  border: none;
+  resize: none;
+  overflow-y: auto;
+  font-size: 14px;
+  line-height: 22px;
+  color: #1e1f1f;
+  outline: none;
+  font-family: inherit;
+  box-sizing: border-box;
+  min-height: 240px;
+  max-width: 360px;
+}
+.cron-manage quill-editor.cron-create__prompt-input {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  padding: 0;
+}
+.cron-manage quill-editor.cron-create__prompt-input .ql-editor-host, .cron-manage quill-editor.cron-create__prompt-input .ql-container {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+}
+.cron-manage quill-editor.cron-create__prompt-input .ql-container {
+  overflow-y: auto;
+}
+.cron-manage quill-editor.cron-create__prompt-input .ql-editor {
+  min-height: 100%;
+  padding: 12px 22px 12px 12px;
+  font-size: 14px;
+  line-height: 22px;
+}
+.cron-manage quill-editor.cron-create__prompt-input .ql-editor.ql-blank::before {
+  top: 12px;
+  left: 12px;
+  right: 22px;
+}
+.cron-manage quill-editor.cron-create__prompt-input .ql-skill-popup {
+  z-index: 2000;
+}
+.cron-manage .cron-create__prompt-input::placeholder {
+  color: #8e9091;
+}
+.cron-manage .cron-create__config-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-sizing: border-box;
+}
+.cron-manage .cron-create__toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  /* Phase A：工具栏从外部独立块改为文本框内部底部（参考 .cron-create__model-bar） */
+  padding: 4px 12px;
+  border-top: 1px solid #e6e8eb;
+  background: #fff;
+}
+.cron-manage .cron-create__toolbar-divider {
+  width: 1px;
+  height: 12px;
+  background: #e6e8eb;
+  flex-shrink: 0;
+}
+.cron-manage .cron-create__modal::part(container) {
+  padding: 0;
+  gap: 0;
+  border-radius: 8px;
+  max-width: calc(100vw - 48px);
+  height: clamp(560px, 80vh, 800px);
+  min-height: 560px;
+  max-height: 800px;
+}
+.cron-manage .cron-create__modal::part(header) {
+  height: 48px;
+  padding: 12px 16px;
+  box-sizing: border-box;
+  border-bottom: 1px solid #e6e8eb;
+}
+.cron-manage .cron-create__modal::part(content) {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 16px;
+  min-height: 0;
+  overflow: hidden;
+}
+.cron-manage .cron-create__split {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+  overflow: hidden;
+  align-items: stretch;
+}
+.cron-manage .cron-create__modal > [slot="content"] {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  width: 100%;
+}
+.cron-manage .cron-create__prompt-section, .cron-manage .cron-create__config-section {
+  height: 100%;
+  min-height: 0;
+}
+.cron-manage .cron-create__prompt-input-wrap, .cron-manage .cron-create__prompt-input {
+  min-height: 0;
+}
+.cron-manage .cron-create__config-section {
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-right: 0;
+  scrollbar-gutter: auto;
+}
+.cron-manage .cron-create__split {
+  gap: 0;
+}
+.cron-manage .cron-create__prompt-section {
+  padding-right: 12px;
+}
+.cron-manage .cron-create__config-section {
+  gap: 12px;
+  padding-left: 12px;
+}
+.cron-manage .cron-create__alert {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 8px 16px;
+  box-sizing: border-box;
+  background: #ebf5ff;
+  border-radius: 4px;
+  margin-bottom: 12px;
+  font-size: 14px;
+  line-height: 22px;
+  color: #1e1f1f;
+}
+.cron-manage .cron-create__alert-icon {
+  display: inline-flex;
+  align-items: center;
+  color: #0080ff;
+  flex-shrink: 0;
+}
+.cron-manage .cron-create__alert-text {
+  flex: 1;
+}
+.cron-manage .cron-create__alert-action {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #0080ff;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 22px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.cron-manage .cron-create__alert-action:hover {
+  text-decoration: underline;
+}
+.cron-manage .cron-create__prompt-input {
+  width: 100%;
+  max-width: none;
+  padding: 12px 22px 12px 12px;
+}
+.cron-manage .cron-create__workspace-select::part(trigger), .cron-manage .cron-create__cadence-select::part(trigger), .cron-manage .cron-create__monthly-day-select::part(trigger), .cron-manage .cron-create__end-repeat-select::part(trigger), .cron-manage .cron-create__monitor-unit-select::part(trigger) {
+  height: 32px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid #e6e8eb;
+  border-radius: 4px;
+  background: #fff;
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 400;
+  justify-content: space-between;
+  transition: border-color 0.15s ease;
+}
+.cron-manage .cron-create__workspace-select::part(trigger):hover, .cron-manage .cron-create__cadence-select::part(trigger):hover, .cron-manage .cron-create__monthly-day-select::part(trigger):hover, .cron-manage .cron-create__end-repeat-select::part(trigger):hover, .cron-manage .cron-create__monitor-unit-select::part(trigger):hover {
+  border-color: #0080ff;
+}
+.cron-manage .cron-create__cadence-select::part(trigger), .cron-manage .cron-create__monthly-day-select::part(trigger), .cron-manage .cron-create__monitor-unit-select::part(trigger) {
+  width: 96px;
+}
+.cron-manage .cron-create__end-repeat-select::part(trigger) {
+  width: 120px;
+}
+.cron-manage .cron-create__schedule-lines {
+  display: flex;
+  flex-direction: column;
+  /* Figma #8211:216768：Segmented 与灰面板、面板与面板间距 16px */
+  gap: 16px;
+  margin-top: 16px;
+}
+.cron-manage .cron-create__schedule-line {
+  display: grid;
+  grid-template-columns: repeat(4, max-content);
+  align-items: center;
+  gap: 8px 12px;
+  /* Figma「执行时间/结束重复」灰面板：bg #F5F7FA radius 4 padding 8 */
+  background: #f5f7fa;
+  border-radius: 4px;
+  padding: 8px;
+  box-sizing: border-box;
+}
+.cron-manage .cron-create__monitor-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #f5f7fa;
+  border-radius: 4px;
+  padding: 8px;
+  box-sizing: border-box;
+}
+.cron-manage .cron-create__monitor-panel-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.cron-manage .cron-create__panel-title {
+  font-size: 14px;
+  line-height: 22px;
+  color: #1e1f1f;
+}
+.cron-manage .cron-create__schedule-line--inner {
+  background: transparent;
+  padding: 0;
+}
+.cron-manage .cron-create__schedule-line-label {
+  grid-column: 1 / -1;
+  font-size: 14px;
+  line-height: 22px;
+  color: #1e1f1f;
+  width: auto;
+  flex-shrink: 0;
+}
+.cron-manage .cron-create__schedule-line--monitor-range .cron-create__schedule-line-label {
+  grid-column: auto;
+  width: 56px;
+}
+.cron-manage .cron-create__schedule-line--weekdays .cron-create__schedule-line-label {
+  grid-column: auto;
+  /* Figma style_75a6ba72：每周 label w56 右对齐，与「每隔」label 列一致 */
+  width: 56px;
+  text-align: right;
+}
+.cron-manage .cron-create__monitor-range {
+  min-width: 208px;
+}
+.cron-manage .cron-create__monitor-interval-label {
+  width: 56px;
+  min-width: 56px;
+  text-align: right;
+  margin-right: 4px;
+}
+.cron-manage .cron-create__field--schedule {
+  gap: 12px;
+}
+.cron-manage .cron-create__model-dropdown::part(trigger), .cron-manage .cron-create__skills-dropdown-select::part(trigger), .cron-manage .cron-create__agent-dropdown-select::part(trigger) {
+  border: none;
+  background: #fff;
+  border-radius: 4px;
+  padding: 2px 4px;
+  min-height: 20px;
+  height: auto;
+  font-size: 12px;
+  line-height: 20px;
+  gap: 4px;
+  color: #1e1f1f;
+  justify-content: center;
+}
+.cron-manage .cron-create__model-dropdown::part(trigger):hover, .cron-manage .cron-create__skills-dropdown-select::part(trigger):hover, .cron-manage .cron-create__agent-dropdown-select::part(trigger):hover {
+  background: #f5f7fa;
+}
+.cron-manage .cron-create__prompt-input::-webkit-scrollbar {
+  width: 10px;
+}
+.cron-manage .cron-create__prompt-input::-webkit-scrollbar-track {
+  background: transparent;
+}
+.cron-manage .cron-create__prompt-input::-webkit-scrollbar-thumb {
+  background: #c5c7c9;
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+.cron-manage .cron-create__prompt-input::-webkit-scrollbar-thumb:hover {
+  background: #a9acae;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+.cron-manage .cron-create__monitor-hint-inline {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 22px;
+  color: #8e9091;
+}
+.cron-manage .cron-create__schedule-line--wecom-hint {
+  grid-template-columns: max-content minmax(0, 1fr);
+}
+.cron-manage .cron-create__wecom-hint-spacer {
+  visibility: hidden;
+}
+.cron-manage .cron-create__wecom-interval-hint {
+  font-size: 12px;
+  line-height: 20px;
+  color: #8e9091;
+}
+.cron-manage .cron-create__weekday-btn[disabled].cron-create__weekday-btn--active {
+  opacity: 0.75;
+  cursor: not-allowed;
+}
+.cron-manage .cron-create__custom {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 0 4px 0;
+  width: 100%;
+}
+.cron-manage .cron-create__custom-source-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.cron-manage .cron-create__custom-source-input {
+  flex: 1;
+  min-width: 280px;
+  height: 32px;
+  padding: 6px 12px;
+  border: 1px solid var(--cron-create-border, #d9d9d9);
+  border-radius: 6px;
+  font-size: 13px;
+  color: #1e1f1f;
+  background: #fff;
+}
+.cron-manage .cron-create__custom-source-input:focus {
+  outline: none;
+  border-color: var(--cron-create-primary, #3a7afe);
+  box-shadow: 0 0 0 2px rgba(58, 122, 254, 0.15);
+}
+.cron-manage .cron-create__custom-source-input:disabled {
+  background: #f5f7fa;
+  cursor: not-allowed;
+}
+.cron-manage .cron-create__custom-generate-btn {
+  height: 32px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+.cron-manage .cron-create__custom-loading {
+  font-size: 12px;
+  color: var(--cron-create-text-secondary, #86909c);
+  padding: 2px 4px;
+}
+.cron-manage .cron-create__custom-error {
+  font-size: 12px;
+  color: #f5222d;
+  padding: 2px 4px;
+  background: rgba(245, 34, 45, 0.06);
+  border-radius: 4px;
+}
+.cron-manage .cron-create__custom-advanced {
+  border-top: 1px dashed var(--cron-create-border, #e5e6eb);
+  padding-top: 8px;
+}
+.cron-manage .cron-create__custom-advanced-toggle {
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--cron-create-text-secondary, #86909c);
+  user-select: none;
+  list-style: none;
+  padding: 4px 0;
+}
+.cron-manage .cron-create__custom-advanced-toggle::-webkit-details-marker {
+  display: none;
+}
+.cron-manage .cron-create__custom-advanced-toggle::before {
+  content: "▸";
+  display: inline-block;
+  margin-right: 6px;
+  transition: transform 0.15s;
+  font-size: 10px;
+}
+.cron-manage .cron-create__custom-advanced[open] .cron-create__custom-advanced-toggle::before {
+  transform: rotate(90deg);
+}
+.cron-manage .cron-create__custom-advanced-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 0 4px 16px;
+}
+.cron-manage .cron-create__custom-cron-input {
+  width: 100%;
+  height: 32px;
+  padding: 6px 12px;
+  border: 1px solid var(--cron-create-border, #d9d9d9);
+  border-radius: 6px;
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 13px;
+  color: #1e1f1f;
+  background: #fff;
+}
+.cron-manage .cron-create__custom-cron-input:focus {
+  outline: none;
+  border-color: var(--cron-create-primary, #3a7afe);
+  box-shadow: 0 0 0 2px rgba(58, 122, 254, 0.15);
+}
+.cron-manage .cron-create__custom-advanced-hint {
+  font-size: 12px;
+  color: var(--cron-create-text-secondary, #86909c);
+}
+.cron-manage .cron-create__custom-advanced-hint code {
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  background: #f5f7fa;
+  padding: 1px 4px;
+  border-radius: 3px;
+  color: #1e1f1f;
+}
+.cron-manage .cron-create__custom-preview {
+  background: #f8faff;
+  border: 1px solid rgba(58, 122, 254, 0.2);
+  border-radius: 8px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cron-manage .cron-create__custom-preview-title {
+  font-size: 12px;
+  color: var(--cron-create-text-secondary, #86909c);
+  font-weight: 500;
+}
+.cron-manage .cron-create__custom-preview-summary {
+  font-size: 14px;
+  color: #1e1f1f;
+  font-weight: 500;
+}
+.cron-manage .cron-create__custom-preview-runs {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cron-manage .cron-create__custom-preview-runs li {
+  font-size: 12px;
+  color: var(--cron-create-text-secondary, #4e5969);
+  padding: 2px 0;
+}
+.cron-manage .cron-create__custom-preview-cron {
+  font-size: 12px;
+}
+.cron-manage .cron-create__custom-preview-cron summary {
+  cursor: pointer;
+  color: var(--cron-create-text-secondary, #86909c);
+  user-select: none;
+}
+.cron-manage .cron-create__custom-preview-cron code {
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  background: #fff;
+  padding: 2px 6px;
+  border-radius: 3px;
+  color: #1e1f1f;
+}
+.cron-manage .cron-create__custom-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  padding-top: 4px;
+}
+.cron-manage .cron-create__custom-confirm--done {
+  background: rgba(82, 196, 26, 0.12);
+  border-color: rgba(82, 196, 26, 0.4);
+  color: #389e0d;
+}
+.cron-manage .cron-create__custom {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  padding: 8px;
+  border-radius: 4px;
+  background: #f5f7fa;
+  box-sizing: border-box;
+}
+.cron-manage .cron-create__custom-source-section, .cron-manage .cron-create__custom-preview-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+.cron-manage .cron-create__custom-label, .cron-manage .cron-create__custom-cron-label {
+  color: #1e1f1f;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 22px;
+}
+.cron-manage .cron-create__custom-source-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 64px;
+  max-height: 168px;
+  padding: 8px;
+  resize: vertical;
+  border: 1px solid #e6e8eb;
+  border-radius: 4px;
+  box-sizing: border-box;
+  color: #1e1f1f;
+  font: inherit;
+  font-size: 14px;
+  line-height: 22px;
+  background: #fff;
+}
+.cron-manage .cron-create__custom-preview-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cron-manage .cron-create__custom-preview-action {
+  padding: 0;
+  border: 0;
+  color: #0080ff;
+  font: inherit;
+  font-size: 14px;
+  line-height: 22px;
+  background: transparent;
+  cursor: pointer;
+}
+.cron-manage .cron-create__custom-preview-action:disabled {
+  color: #8e9091;
+  cursor: not-allowed;
+}
+.cron-manage .cron-create__custom-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 64px;
+  padding: 12px;
+  border: 1px solid #e6e8eb;
+  border-radius: 4px;
+  box-sizing: border-box;
+  background: #fff;
+}
+.cron-manage .cron-create__custom-empty, .cron-manage .cron-create__custom-preview-summary, .cron-manage .cron-create__custom-preview-runs li {
+  color: #8e9091;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 22px;
+}
+.cron-manage .cron-create__custom-preview-runs {
+  gap: 0;
+}
+.cron-manage .cron-create__custom-cron-input {
+  height: 28px;
+  padding: 2px 8px;
+  border: 1px solid #e6e8eb;
+  border-radius: 4px;
+  box-sizing: border-box;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 22px;
+}
+.cron-manage .cron-create__checkbox-wrap {
+  display: flex;
+  align-items: center;
+  /* Figma 7978:257874 多选框 gap 8 */
+  gap: 8px;
+}
+.cron-manage .skill-installing-overlay {
+  position: fixed;
+  top: var(--app-header-h, 36px);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(247, 248, 250, 0.6);
+  backdrop-filter: blur(4px);
+}
+.cron-manage .skill-installing-overlay__card {
+  width: 320px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 12px 40px rgba(31, 35, 41, 0.12);
+}
+.cron-manage .skill-installing-overlay__banner {
+  display: block;
+  width: 100%;
+}
+.cron-manage .skill-installing-overlay__footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+}
+.cron-manage .skill-installing-overlay__spinner {
+  width: 22px;
+  height: 22px;
+  border: 2px solid #0080ff;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: skill-installing-spin 0.9s linear infinite;
+  flex-shrink: 0;
+}
+.cron-manage .skill-installing-overlay__text {
+  font-size: 16px;
+  color: #1E1F1F;
+}
+@keyframes skill-installing-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.cron-manage .cron-create__push-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cron-manage .cron-create__push-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.cron-manage .cron-create__push-head .cron-create__label {
+  font-weight: 600;
+}
+.cron-manage .cron-create__push-hint {
+  font-size: 12px;
+  color: #8e9091;
+}
+.cron-manage .cron-create__push-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.cron-manage .cron-create__push-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 4px 8px;
+  border: 1px solid #e6e8eb;
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+}
+.cron-manage .cron-create__push-cell--unbound .cron-create__push-name {
+  color: #c5c7c9;
+}
+.cron-manage .cron-create__push-suffix {
+  flex: none;
+  margin-left: -8px;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 22px;
+  color: #c5c7c9;
+  white-space: nowrap;
+}
+.cron-manage .cron-create__push-cell:has(input:disabled) {
+  cursor: default;
+}
+.cron-manage .cron-create__push-cell input[type="checkbox"] {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #0080ff;
+}
+.cron-manage .cron-create__push-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  background-color: #eef1f4;
+  color: #5a6472;
+  font-size: 12px;
+}
+.cron-manage .cron-create__push-img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.cron-manage .cron-create__push-name {
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 22px; /* Figma「14px 加粗」行高 22px，避免继承弹窗 24px 撑高卡片 */
+  color: #1e1f1f;
+  /* 长渠道名+后缀+链接挤压场景防折行；margin -4px 对齐 Figma 图标→文字 gap 4px（EL-e487a1a2） */
+  margin-left: -4px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cron-manage .cron-create__push-bind-link {
+  flex: none;
+  margin-left: auto;
+  color: #0080ff;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* ===== 以下为本项目追加：创建/编辑弹窗外壳（源用 ui-modal shadow ::part，裸 div 无样式，
+   此处按同视觉（960px 居中白面板 + 遮罩）重写外壳，内容区类名仍与源 cron-create__* 一致）。 */
+.cron-manage .cron-modal-overlay {
+  position: fixed;
+  top: var(--app-header-h, 36px);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(16, 24, 40, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 24px;
+  box-sizing: border-box;
+}
+.cron-manage .cron-modal-panel {
+  background: #fff;
+  border-radius: 8px;
+  width: 960px;
+  max-width: calc(100vw - 48px);
+  height: clamp(560px, 80vh, 800px);
+  min-height: 560px;
+  max-height: 800px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(16, 24, 40, 0.18);
+}
+.cron-manage .cron-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-bottom: 1px solid #e6e8eb;
+  font-size: 15px;
+  font-weight: 600;
+  color: #1e1f1f;
+  flex-shrink: 0;
+}
+.cron-manage .cron-modal-header button {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 4px;
+  display: inline-flex;
+  align-items: center;
+  color: #8e9091;
+}
+.cron-manage .cron-modal-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  padding: 12px 16px;
+}
+/* 左右分栏固定高度：随弹窗高度拉伸，两栏各自独立滚动，不撑开整个弹窗（对齐源）。 */
+.cron-manage .cron-modal-body .cron-create__split {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+.cron-manage .cron-modal-body .cron-create__prompt-section,
+.cron-manage .cron-modal-body .cron-create__config-section {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+.cron-manage .cron-modal-body .cron-create__config-section {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.cron-manage .cron-modal-body .cron-create__prompt-input-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+/* 提示词头：标题 + 右侧“使用预设模板”（对标源提示词骨架一键回填）。 */
+.cron-manage .cron-create__prompt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cron-manage .cron-create__prompt-preset-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #0080ff;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.cron-manage .cron-create__prompt-preset-btn:hover {
+  text-decoration: underline;
+}
+.cron-manage .cron-modal-body .cron-create__footer {
+  position: static;
+  bottom: auto;
+  margin: 12px -16px -12px;
+}
+
+.cron-manage .cron-create__toolbar-model-input {
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 12px;
+  line-height: 20px;
+  color: #1e1f1f;
+  width: 140px;
+}
+.cron-manage .cron-create__toolbar-label {
+  font-size: 12px;
+  line-height: 20px;
+  color: #1e1f1f;
+}
+.cron-manage .cron-create__toolbar-count {
+  font-size: 12px;
+  line-height: 20px;
+  color: #0080ff;
+  margin-left: 4px;
+}
+/* 工具栏内 DropdownSelect 对齐源 toolbar-item：无边框小 chip，hover 浅灰（对标源 renderModelSelect/renderSkillsControl）。 */
+.cron-manage .cron-create__toolbar .dropdown-select {
+  flex: none;
+  position: relative;
+  z-index: 1;
+}
+.cron-manage .cron-create__toolbar .dropdown-select__trigger {
+  height: 24px;
+  min-height: 24px;
+  padding: 2px 4px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  font-size: 12px;
+  line-height: 20px;
+  pointer-events: auto;
+}
+.cron-manage .cron-create__toolbar .dropdown-select__trigger:hover {
+  background: #f5f7fa;
+}
+.cron-manage .cron-create__custom {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.cron-manage .cron-create__custom-source-section,
+.cron-manage .cron-create__custom-preview-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cron-manage .cron-create__custom-label,
+.cron-manage .cron-create__custom-cron-label {
+  font-size: 14px;
+  line-height: 22px;
+  color: #1e1f1f;
+}
+.cron-manage .cron-create__custom-source-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.cron-manage .cron-create__custom-source-row .cron-create__input {
+  flex: 1 1 auto;
+}
+.cron-manage .cron-create__custom-source-input:disabled {
+  background: #f5f7fa;
+  color: #8e9091;
+}
+.cron-manage .cron-create__custom-advanced-hint {
+  font-size: 12px;
+  line-height: 20px;
+  color: #8e9091;
+  margin: 0;
+}
+.cron-manage .cron-create__custom-advanced-hint code {
+  font-family: ui-monospace, monospace;
+  background: #f5f7fa;
+  padding: 0 4px;
+  border-radius: 4px;
+}
+
+.cron-manage .cron-page__test-run-notice {
+  position: fixed;
+  top: calc(var(--app-header-h, 36px) + 12px);
+  left: 50%;
+  z-index: 1200;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.cron-manage .cron-page__test-run-notice > span {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 4px 24px rgba(0, 25, 50, 0.12);
+  color: #1e1f1f;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* 操作级错误提示条（运行/保存/删除失败）：只占顶部一行，不遮挡任务列表。 */
+.cron-manage .cron-page__action-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 12px 8px;
+  padding: 8px 12px;
+  border-radius: 4px;
+  border: 1px solid #fdc5c5;
+  background: #fff3f3;
+  color: #f53f3f;
+  font-size: 13px;
+  line-height: 18px;
+}
+.cron-manage .cron-page__action-error-text {
+  flex: 1;
+  min-width: 0;
+  word-break: break-all;
+}
+.cron-manage .cron-page__action-error-close {
+  flex-shrink: 0;
+  border: none;
+  background: transparent;
+  color: #f53f3f;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+/* 「执行中」徽标：与「已启用」（running 蓝底浅）区分，用实心蓝点 + 蓝底。 */
+.cron-manage .cron-card__status--executing {
+  background: #e8f3ff !important;
+  color: #0080ff !important;
+  border-radius: 2px;
+  border: 1px solid #0080ff;
+}
+.cron-manage .cron-card__status-icon.executing {
+  background-color: #0080ff;
+  animation: cron-executing-pulse 1.2s ease-in-out infinite;
+}
+@keyframes cron-executing-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}

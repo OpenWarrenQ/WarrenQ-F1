@@ -1,0 +1,74 @@
+/* 定时任务提示词富输入：Quill 编辑区 + 复用 skill-chip 块样式。 */
+.cron-prompt-editor {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+.cron-prompt-editor__mount {
+  flex: 1;
+  display: flex;
+  min-height: 240px;
+}
+.cron-prompt-editor .ql-container {
+  flex: 1;
+  border: none !important;
+  font-size: 14px;
+  line-height: 22px;
+  color: #1e1f1f;
+  font-family: inherit;
+}
+.cron-prompt-editor .ql-editor {
+  min-height: 240px;
+  padding: 8px 12px;
+  caret-color: #0080ff;
+}
+.cron-prompt-editor .ql-editor.ql-blank::before {
+  color: #8e9091;
+  font-style: normal;
+  left: 12px;
+  right: 12px;
+}
+/* skill chip 块（复用 Composer 口径：紫底 + 图标 + 名称）。 */
+.cron-prompt-editor .ql-skill-chip {
+  display: inline-block;
+  vertical-align: top;
+  user-select: all;
+}
+.cron-prompt-editor .ql-skill-chip-content {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  overflow: hidden;
+  margin: 0 2px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: #f1e2fa;
+  color: #1e1f1f;
+  font-size: 13px;
+  line-height: 22px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  vertical-align: top;
+}
+.cron-prompt-editor .ql-skill-chip-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  margin-right: 4px;
+  vertical-align: sub;
+}
+.cron-prompt-editor .ql-skill-chip-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  stroke: none;
+}
+.cron-prompt-editor .ql-skill-chip-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

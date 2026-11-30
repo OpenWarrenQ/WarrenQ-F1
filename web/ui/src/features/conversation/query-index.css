@@ -1,0 +1,124 @@
+/* 右侧对话定位（query-index）：对标源 `ui/src/styles/chat-standalone/query-index.css` 原样移植。
+ * 行为：默认只露短横条，hover 展开用户文本；active 高亮蓝条/蓝字；<2 条不渲染（组件侧）。
+ * 定位：主会话挂 `.chat-page__main`（新增相对定位包裹层），覆盖层挂 `.thread-overlay`
+ *（自身 absolute 即定位基准），均 `position:absolute; right; top:50%` 悬浮不占流、不跟随滚动。 */
+
+.chat-page__main {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+
+.chat-page__main > .chat-page__stream {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.query-index {
+  position: absolute;
+  right: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  max-height: 400px;
+  overflow-y: auto;
+  box-sizing: border-box;
+  cursor: pointer;
+  pointer-events: auto;
+  scrollbar-width: none;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  transition: background 0.1s ease, box-shadow 0.1s ease, border-radius 0.1s ease;
+}
+
+.query-index::-webkit-scrollbar {
+  width: 0;
+  background: transparent;
+}
+
+.query-index:hover {
+  scrollbar-width: thin;
+  max-width: 280px;
+  background: #fff;
+  box-shadow: 0 4px 24px 0 rgba(0, 25, 50, 0.12);
+  border-radius: 4px;
+}
+
+.query-index:hover::-webkit-scrollbar {
+  width: 4px;
+}
+
+.query-index:hover::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.query-index:hover::-webkit-scrollbar-thumb {
+  background: #d1d3d6;
+  border-radius: 2px;
+}
+
+.query-index:hover::-webkit-scrollbar-thumb:hover {
+  background: #b0b3b8;
+}
+
+.query-index__item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  height: 28px;
+  padding: 0 8px;
+  cursor: pointer;
+  border-radius: 4px;
+  flex: 0 0 auto;
+}
+
+.query-index__item:hover {
+  background: #f5f5f5;
+}
+
+.query-index__item-text {
+  display: none;
+  font-size: 14px;
+  color: #1e1f1f;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.query-index:hover .query-index__item-text {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  animation: queryIndexTextIn 0.1s ease;
+}
+
+@keyframes queryIndexTextIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.query-index__item-bar {
+  width: 16px;
+  height: 2px;
+  border-radius: 2px;
+  background: #c5c7c9;
+  flex: 0 0 auto;
+  transition: background 0.15s ease;
+}
+
+.query-index__item--active .query-index__item-bar {
+  background: #0080ff;
+}
+
+.query-index__item--active .query-index__item-text {
+  color: #0080ff;
+  font-weight: 600;
+}

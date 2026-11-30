@@ -1,0 +1,9 @@
+[package]
+name = "ai-data-agent-launcher"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+
+[[bin]]
+name = "ai-data-agent"
+path = "src/main.rs"

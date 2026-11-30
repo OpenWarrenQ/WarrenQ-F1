@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>WarrenQ F1</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body { height: 100%; margin: 0; }
+      body {
+        font: 14px system-ui, "Microsoft YaHei", sans-serif;
+        background: #eef5fc url("./startup.png") center / cover no-repeat;
+        color: #182e65;
+      }
+      header {
+        display: flex;
+        height: 36px;
+        align-items: center;
+        padding: 0 12px;
+        user-select: none;
+      }
+      .spacer { flex: 1; align-self: stretch; }
+      .win-btn {
+        width: 32px;
+        height: 26px;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: #fff;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      .win-btn:hover { background: rgb(255 255 255 / 18%); }
+      main {
+        position: absolute;
+        bottom: 27%;
+        left: 50%;
+        width: 60%;
+        transform: translateX(-50%);
+      }
+      .status {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 6px;
+        font-size: 12px;
+        line-height: 18px;
+      }
+      #percent { flex: none; font-variant-numeric: tabular-nums; }
+      progress {
+        appearance: none;
+        display: block;
+        width: 100%;
+        height: 14px;
+        border: 0;
+        border-radius: 99px;
+        overflow: hidden;
+        background: #d5e3f9;
+      }
+      progress::-webkit-progress-bar { background: #d5e3f9; }
+      progress::-webkit-progress-value { background: linear-gradient(90deg, #6846ec, #1d78ef); }
+      main[data-error] {
+        width: min(580px, 90%);
+        padding: 8px 12px;
+        border-radius: 8px;
+        background: #fff0f0;
+        color: #9e2028;
+      }
+      main[data-error] progress::-webkit-progress-value { background: #c53c47; }
+    </style>
+  </head>
+  <body>
+    <header data-tauri-drag-region>
+      <span class="spacer" data-tauri-drag-region></span>
+      <button class="win-btn" id="min" type="button" title="最小化" aria-label="最小化">&#8211;</button>
+      <button class="win-btn" id="close" type="button" title="关闭" aria-label="关闭">&#10005;</button>
+    </header>
+    <main id="startup">
+      <div class="status">
+        <span id="message" role="status">正在启动本地服务…</span>
+        <span id="percent" aria-hidden="true">0%</span>
+      </div>
+      <progress id="progress" max="100" value="0" aria-label="本地服务启动进度"></progress>
+    </main>
+    <script>
+      const startup = document.getElementById("startup");
+      const message = document.getElementById("message");
+      const percent = document.getElementById("percent");
+      const progress = document.getElementById("progress");
+
+      window.updateStartupProgress = (update) => {
+        if (update.percent !== null) {
+          progress.value = update.percent;
+          percent.textContent = `${update.percent}%`;
+        }
+        message.textContent = update.message;
+        startup.toggleAttribute("data-error", update.percent === null);
+      };
+
+      const invoke = (action) => {
+        const internals = window.__TAURI_INTERNALS__;
+        const label = internals?.metadata?.currentWindow?.label ?? "main";
+        internals?.invoke(`plugin:window|${action}`, { label }).catch(console.error);
+      };
+      document.getElementById("min").addEventListener("click", () => invoke("minimize"));
+      document.getElementById("close").addEventListener("click", () => invoke("close"));
+    </script>
+  </body>
+</html>

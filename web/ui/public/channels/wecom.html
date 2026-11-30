@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>企业微信集成 · 配置指南</title>
+<style>body{margin:0;padding:24px 0;background:#f5f7fa;font-family:system-ui,-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;display:flex;justify-content:center}.wrap{width:960px;max-width:calc(100% - 48px);background:#fff;border:1px solid #e8e8e8;border-radius:12px;padding:40px 20px;font-size:14px;line-height:22px;color:#1e1f1f}.legal-content .text-center{text-align:center}.legal-content .text-right{text-align:right;margin-bottom:20px}.legal-content table{width:100%;border-collapse:collapse;margin:8px 0 16px}.legal-content th,.legal-content td{border:1px solid #e6e8eb;padding:8px 12px;text-align:left;vertical-align:top;line-height:22px;word-break:break-word}.legal-content th{background:#f5f7fa;font-weight:600}
+.legal-content h1 {font-size:32px;font-weight:600;line-height:45px;margin-bottom:24px;text-align:center;}
+.legal-content h2 {font-weight:600;margin:20px 0 8px;}
+.legal-content h2:first-child {margin-top:0;}
+.legal-content h3 {font-weight:600;margin:16px 0 8px;font-size:16px;}
+.legal-content h4 {font-weight:600;margin:12px 0 8px;font-size:14px;}
+.legal-content p {margin-bottom:12px;}
+.legal-content p:last-child {margin-bottom:0;}
+.legal-content .legal-table {width:100%;border-collapse:collapse;margin:8px 0 16px;}
+.legal-content .legal-table th,.legal-content .legal-table td {border:1px solid #e6e8eb;padding:8px 12px;text-align:left;vertical-align:top;line-height:22px;word-break:break-word;}
+.legal-content .legal-table th {background-color:#f5f7fa;font-weight:600;}
+.legal-content .legal-table th:first-child,.legal-content .legal-table td:first-child {white-space:nowrap;}
+.legal-content img{max-width:100%;height:auto;border:1px solid #e6e8eb;border-radius:8px;display:block;margin:8px 0 16px;}
+.legal-content blockquote{margin:8px 0 16px;padding:8px 12px;background:#f5f7fa;border-left:3px solid #0080ff;color:#4d4e4f;}
+.legal-content a{color:#0080ff;text-decoration:none;word-break:break-all;}
+.legal-content a:hover{text-decoration:underline;}
+.legal-content ol,.legal-content ul{margin:8px 0 16px;padding-left:22px;}
+.legal-content li{margin-bottom:6px;}
+.legal-content code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#f5f7fa;padding:1px 6px;border-radius:4px;font-size:13px;}
+.legal-content pre{background:#1e1f1f;color:#e8e8e8;padding:16px;border-radius:8px;overflow:auto;font-size:12px;line-height:20px;}
+.legal-content pre code{background:transparent;padding:0;color:inherit;}
+</style>
+</head>
+<body>
+<div class="wrap legal-content">
+<h1>WarrenQ 接入企业微信指南</h1>
+<p>企微助理集成让您可以通过企业微信远程控制电脑上的 WarrenQ。在企业微信中向智能机器人发送任务指令，WarrenQ 在电脑上自动执行，并将结果同步回企业微信聊天窗口。</p>
+<h2>设置前的准备</h2>
+<p>在开始配置之前，请确认满足以下条件：</p>
+<table>
+<thead><tr><th>要求</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>WarrenQ</td><td>已在电脑上安装 WarrenQ 并打开运行</td></tr>
+<tr><td>企业微信账号</td><td>拥有一个可创建智能机器人的企业微信账号</td></tr>
+<tr><td>网络连接</td><td>电脑和手机均能正常访问互联网</td></tr>
+</tbody>
+</table>
+<p>如果您还没有企业微信账号，可以前往 <a href="https://work.weixin.qq.com/" target="_blank" rel="noreferrer">企业微信官网</a> 免费注册一个企业。</p>
+<h2>连接企微助理</h2>
+<p>企业微信集成需要先在平台完成机器人创建和配置。请根据您的账号角色选择对应的操作指南。</p>
+<h3>管理员操作</h3>
+<h4>第一步：进入管理后台创建机器人</h4>
+<p>打开浏览器，访问 <a href="https://work.weixin.qq.com/wework_admin/frame" target="_blank" rel="noreferrer">企业微信管理后台</a>，使用管理员账号登录后，依次点击「安全与管理」→「管理工具」→「智能机器人」→「创建机器人」。</p>
+<img src="./media/wecom/image1.png" alt="管理后台智能机器人入口">
+<img src="./media/wecom/image2.png" alt="创建机器人">
+<p>如果先进入 AI 自动生成页面，请点击左下角的「手动创建」：</p>
+<img src="./media/wecom/image3.png" alt="手动创建">
+<p>在创建页面直接选择「API 模式创建」：</p>
+<img src="./media/wecom/image4.png" alt="API 模式创建">
+<h4>第二步：填写基本信息并获取凭据</h4>
+<p>进入 API 模式页面后，请先完成以下公共配置：</p>
+<table>
+<thead><tr><th>配置项</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>机器人名称</td><td>建议填写容易识别的名字，如「小Q助手」</td></tr>
+<tr><td>可见范围</td><td>选择哪些员工、部门或标签可以使用这个机器人</td></tr>
+</tbody>
+</table>
+<p>点击「可见范围」后的「添加」，选择需要使用机器人的成员、部门或标签。</p>
+<img src="./media/wecom/image5.png" alt="可见范围">
+<p>完成以上配置后，在下侧「API 配置」区域选择「使用长连接」，配置使用权限，然后复制 <strong>Bot ID</strong> 和 <strong>Secret</strong>。</p>
+<img src="./media/wecom/image6.png" alt="API 配置长连接">
+<h4>第三步：在 WarrenQ 中填写凭据并注册</h4>
+<p>在 WarrenQ 中，点击左上角的个人头像，选择「配置中心 → 综合助手集成 → 企业微信集成」，在注册弹窗中填入 Bot ID 和 App Secret，点击「注册」。</p>
+<img src="./media/wecom/image7.png" alt="WarrenQ 填写凭据">
+<p>注册成功后，可看到 WarrenQ 显示绿色标签「已链接」，即可正常使用。</p>
+<img src="./media/wecom/image8.png" alt="注册成功已链接">
+<h3>普通成员操作</h3>
+<h4>第一步：在企业微信客户端创建机器人</h4>
+<p>打开企业微信客户端，进入「工作台」→「智能机器人应用」→「创建机器人」。</p>
+<img src="./media/wecom/image9.png" alt="客户端创建机器人">
+<p>如果先进入 AI 自动生成页面，请点击左下角的「手动创建」，再选择「API 模式创建」：</p>
+<img src="./media/wecom/image10.png" alt="手动创建 API 模式">
+<img src="./media/wecom/image4.png" alt="API 模式创建">
+<h4>第二步：填写基本信息并获取凭据</h4>
+<p>进入 API 模式页面后，请先完成以下公共配置：</p>
+<table>
+<thead><tr><th>配置项</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>机器人名称</td><td>建议填写容易识别的名字，如「小Q 助手」</td></tr>
+<tr><td>可使用成员范围</td><td>选择哪些员工、部门或标签可以使用这个机器人</td></tr>
+</tbody>
+</table>
+<p>点击「可使用成员」后的「修改」，选择需要使用机器人的成员、部门或标签。</p>
+<img src="./media/wecom/image5.png" alt="可使用成员">
+<p>完成以上配置后，在下侧「API 配置」区域选择「使用长连接」，配置使用权限，然后复制 <strong>Bot ID</strong> 和 <strong>Secret</strong>。</p>
+<img src="./media/wecom/image6.png" alt="API 配置长连接">
+<h4>第三步：在 WarrenQ 中填写凭据并注册</h4>
+<p>在 WarrenQ 中，点击左上角的个人头像，选择「配置中心 → 综合助手集成 → 企业微信集成」，在注册弹窗中填入 Bot ID 和 App Secret，点击「注册」。</p>
+<img src="./media/wecom/image7.png" alt="WarrenQ 填写凭据">
+<p>注册成功后，可看到 WarrenQ 显示绿色标签「已链接」，即可正常使用。</p>
+<img src="./media/wecom/image8.png" alt="注册成功已链接">
+</div>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>飞书集成 · 配置指南</title>
+<style>body{margin:0;padding:24px 0;background:#f5f7fa;font-family:system-ui,-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;display:flex;justify-content:center}.wrap{width:960px;max-width:calc(100% - 48px);background:#fff;border:1px solid #e8e8e8;border-radius:12px;padding:40px 20px;font-size:14px;line-height:22px;color:#1e1f1f}.legal-content .text-center{text-align:center}.legal-content .text-right{text-align:right;margin-bottom:20px}.legal-content table{width:100%;border-collapse:collapse;margin:8px 0 16px}.legal-content th,.legal-content td{border:1px solid #e6e8eb;padding:8px 12px;text-align:left;vertical-align:top;line-height:22px;word-break:break-word}.legal-content th{background:#f5f7fa;font-weight:600}
+.legal-content h1 {font-size:32px;font-weight:600;line-height:45px;margin-bottom:24px;text-align:center;}
+.legal-content h2 {font-weight:600;margin:20px 0 8px;}
+.legal-content h2:first-child {margin-top:0;}
+.legal-content h3 {font-weight:600;margin:16px 0 8px;font-size:16px;}
+.legal-content h4 {font-weight:600;margin:12px 0 8px;font-size:14px;}
+.legal-content p {margin-bottom:12px;}
+.legal-content p:last-child {margin-bottom:0;}
+.legal-content .legal-table {width:100%;border-collapse:collapse;margin:8px 0 16px;}
+.legal-content .legal-table th,.legal-content .legal-table td {border:1px solid #e6e8eb;padding:8px 12px;text-align:left;vertical-align:top;line-height:22px;word-break:break-word;}
+.legal-content .legal-table th {background-color:#f5f7fa;font-weight:600;}
+.legal-content .legal-table th:first-child,.legal-content .legal-table td:first-child {white-space:nowrap;}
+.legal-content img{max-width:100%;height:auto;border:1px solid #e6e8eb;border-radius:8px;display:block;margin:8px 0 16px;}
+.legal-content blockquote{margin:8px 0 16px;padding:8px 12px;background:#f5f7fa;border-left:3px solid #0080ff;color:#4d4e4f;}
+.legal-content a{color:#0080ff;text-decoration:none;word-break:break-all;}
+.legal-content a:hover{text-decoration:underline;}
+.legal-content ol,.legal-content ul{margin:8px 0 16px;padding-left:22px;}
+.legal-content li{margin-bottom:6px;}
+.legal-content code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#f5f7fa;padding:1px 6px;border-radius:4px;font-size:13px;}
+.legal-content pre{background:#1e1f1f;color:#e8e8e8;padding:16px;border-radius:8px;overflow:auto;font-size:12px;line-height:20px;}
+.legal-content pre code{background:transparent;padding:0;color:inherit;}
+</style>
+</head>
+<body>
+<div class="wrap legal-content">
+<h1>WarrenQ 接入飞书助理指南</h1>
+<p>本指南将帮助您在飞书中配置 WarrenQ 机器人，让您可以通过飞书随时随地远程操控电脑上的 WarrenQ，完成各类工作任务。</p>
+<h2>设置前的准备</h2>
+<p>在开始绑定之前，请确认满足以下条件：</p>
+<table>
+<thead><tr><th>要求</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>WarrenQ</td><td>Windows 上安装 WarrenQ F1</td></tr>
+<tr><td>飞书</td><td>有创建应用权限的飞书账号</td></tr>
+<tr><td>网络连接</td><td>电脑和手机均能正常访问互联网</td></tr>
+<tr><td>WarrenQ 运行中</td><td>WarrenQ 必须保持运行状态</td></tr>
+</tbody>
+</table>
+<h2>第一步：创建飞书应用</h2>
+<h3>登录开发者后台</h3>
+<p>打开浏览器，访问 <a href="https://open.feishu.cn/app" target="_blank" rel="noreferrer">飞书开放平台</a>，使用企业账号登录后，点击「创建企业自建应用」。</p>
+<img src="./media/feishu/image1.png" alt="创建企业自建应用">
+<h3>填写应用信息</h3>
+<p>在弹出的创建窗口中，填写以下信息：</p>
+<table>
+<thead><tr><th>配置项</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>应用名称</td><td>给应用起一个名字，如「小Q助手」</td></tr>
+<tr><td>应用描述</td><td>简单描述应用的功能</td></tr>
+<tr><td>应用图标</td><td>上传一个应用图标</td></tr>
+</tbody>
+</table>
+<img src="./media/feishu/image2.png" alt="填写应用信息">
+<p>填写完成后，点击「创建」按钮。</p>
+<h3>进入应用详情</h3>
+<p>应用创建成功后，会自动跳转到应用详情页面。</p>
+<img src="./media/feishu/image3.png" alt="应用详情页">
+<h2>第二步：添加机器人能力</h2>
+<p>在应用详情页左侧菜单中，点击「权限管理」，然后选择「批量导入 / 导出权限」。</p>
+<img src="./media/feishu/image4.png" alt="权限管理">
+<h3>批量导入权限</h3>
+<p>在弹出的窗口中：清空输入框中的所有内容，将下方的权限列表完整复制并粘贴进去，并点击「确定新增权限」。</p>
+<img src="./media/feishu/image5.png" alt="批量导入权限">
+<p><strong>需要导入的权限列表：</strong></p>
+<pre><code>{
+  "scopes": {
+    "tenant": [
+      "contact:contact.base:readonly",
+      "docx:document:readonly",
+      "im:chat:read",
+      "im:chat:update",
+      "im:message.group_at_msg:readonly",
+      "im:message.p2p_msg:readonly",
+      "im:message.pins:read",
+      "im:message.pins:write_only",
+      "im:message.reactions:read",
+      "im:message.reactions:write_only",
+      "im:message:readonly",
+      "im:message:recall",
+      "im:message:send_as_bot",
+      "im:message:send_multi_users",
+      "im:message:send_sys_msg",
+      "im:message:update",
+      "im:resource",
+      "application:application:self_manage",
+      "cardkit:card:write",
+      "cardkit:card:read"
+    ],
+    "user": [
+      "contact:user.employee_id:readonly",
+      "offline_access",
+      "base:app:copy",
+      "base:field:create",
+      "base:field:delete",
+      "base:field:read",
+      "base:field:update",
+      "base:record:create",
+      "base:record:delete",
+      "base:record:retrieve",
+      "base:record:update",
+      "base:table:create",
+      "base:table:delete",
+      "base:table:read",
+      "base:table:update",
+      "base:view:read",
+      "base:view:write_only",
+      "base:app:create",
+      "base:app:update",
+      "base:app:read",
+      "board:whiteboard:node:create",
+      "board:whiteboard:node:read",
+      "calendar:calendar:read",
+      "calendar:calendar.event:create",
+      "calendar:calendar.event:delete",
+      "calendar:calendar.event:read",
+      "calendar:calendar.event:reply",
+      "calendar:calendar.event:update",
+      "calendar:calendar.free_busy:read",
+      "contact:contact.base:readonly",
+      "contact:user.base:readonly",
+      "contact:user:search",
+      "docs:document.comment:create",
+      "docs:document.comment:read",
+      "docs:document.comment:update",
+      "docs:document.media:download",
+      "docs:document:copy",
+      "docx:document:create",
+      "docx:document:readonly",
+      "docx:document:write_only",
+      "drive:drive.metadata:readonly",
+      "drive:file:download",
+      "drive:file:upload",
+      "im:chat.members:read",
+      "im:chat:read",
+      "im:message",
+      "im:message.group_msg:get_as_user",
+      "im:message.p2p_msg:get_as_user",
+      "im:message:readonly",
+      "search:docs:read",
+      "search:message",
+      "space:document:delete",
+      "space:document:move",
+      "space:document:retrieve",
+      "task:comment:read",
+      "task:comment:write",
+      "task:task:read",
+      "task:task:write",
+      "task:task:writeonly",
+      "task:tasklist:read",
+      "task:tasklist:write",
+      "wiki:node:copy",
+      "wiki:node:create",
+      "wiki:node:move",
+      "wiki:node:read",
+      "wiki:node:retrieve",
+      "wiki:space:read",
+      "wiki:space:retrieve",
+      "wiki:space:write_only"
+    ]
+  }
+}</code></pre>
+<img src="./media/feishu/image6.png" alt="确认新增权限">
+<p>点击「下一步，确认新增权限」后，进入如下页面，然后点击「申请开通」。</p>
+<img src="./media/feishu/image7.png" alt="申请开通">
+<p>等待几秒钟，页面会显示权限已成功添加，然后点击确认即可。</p>
+<img src="./media/feishu/image8.png" alt="权限添加成功">
+<h2>第三步：获取应用凭证</h2>
+<p>在应用详情页左侧菜单中，点击「凭证与基础信息」。</p>
+<p>在页面中，您会看到两个重要的凭证信息：</p>
+<ul>
+<li><strong>App ID</strong>：应用的唯一标识</li>
+<li><strong>App Secret</strong>：应用的密钥（点击查看）</li>
+</ul>
+<blockquote><strong>重要：</strong> 请务必妥善保管 App Secret，不要泄露给他人！</blockquote>
+<img src="./media/feishu/image9.png" alt="凭证与基础信息">
+<h2>第四步：在 WarrenQ 中配置飞书</h2>
+<p>现在，我们需要将凭证配置到 WarrenQ 中，让它能够与飞书通信。</p>
+<p>在 WarrenQ 中，点击左上角的个人头像，选择「配置中心 → 综合助手集成 → 飞书集成」，开始配置。</p>
+<img src="./media/feishu/image10.png" alt="WarrenQ 飞书集成入口">
+<p>将刚才获取的 App ID 和 App Secret 填入对应的输入框：</p>
+<img src="./media/feishu/image11.png" alt="填写 App ID 与 App Secret">
+<p>点击「注册」按钮完成配置，配置成功后显示「已连接」，即成功配置。</p>
+<h2>第五步：发布应用</h2>
+<p>应用必须发布后才能在飞书中使用。</p>
+<h3>创建版本</h3>
+<p>点击页面上方的「创建版本」按钮。</p>
+<img src="./media/feishu/image12.png" alt="创建版本">
+<p>在弹出的窗口中填写：</p>
+<table>
+<thead><tr><th>配置项</th><th>示例</th></tr></thead>
+<tbody>
+<tr><td>版本号</td><td>1.0.0</td></tr>
+<tr><td>版本描述</td><td>首次发布，集成 WarrenQ</td></tr>
+</tbody>
+</table>
+<p>点击「确定」创建版本。</p>
+<img src="./media/feishu/image13.png" alt="填写版本信息">
+<h3>发布版本</h3>
+<p>创建成功后，点击版本右侧的「发布」按钮。</p>
+<p>如果您是企业管理员，应用通常会自动审批通过。如果需要审批，请联系您的企业管理员。</p>
+<img src="./media/feishu/image14.png" alt="发布版本">
+<img src="./media/feishu/image15.png" alt="发布成功">
+<h2>第六步：开始使用</h2>
+<h3>找到机器人</h3>
+<p>在飞书的搜索框中，输入刚才创建的机器人名称进行搜索。</p>
+<h3>开始对话</h3>
+<p>点击机器人进入对话窗口，或者点击「打开应用」开始使用。</p>
+<img src="./media/feishu/image16.png" alt="开始对话">
+<h3>发送任务</h3>
+<p>直接发送您的需求，比如「帮我写一个今日盘后分析」。WarrenQ 会在电脑上自动执行任务，并将结果返回给您。</p>
+<p>您已成功将 WarrenQ 接入飞书！现在可以通过飞书随时随地远程控制 WarrenQ，完成各类工作任务。</p>
+</div>
+</body>
+</html>

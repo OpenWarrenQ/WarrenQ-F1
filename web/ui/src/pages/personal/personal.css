@@ -1,0 +1,254 @@
+/* 个人中心绑定页：容器列表 + 状态头 + toast。 */
+.personal-page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  max-width: 960px;
+}
+.personal-page__header h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.personal-page__title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.personal-page__header .muted {
+  color: #4d4e4f;
+  font-size: 12px;
+  line-height: 20px;
+}
+.personal-page__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.personal-page__toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.75);
+  color: #fff;
+  font-size: 12px;
+  padding: 8px 12px;
+  border-radius: 4px;
+  z-index: 1100;
+}
+.personal-page__toast--error {
+  background: rgba(180, 20, 20, 0.9);
+}
+
+/* personal 子路由壳：对标源 personal-center 容器语义（React 重写，样式原样简化）。 */
+.personal-standalone {
+  min-height: 100vh;
+  background: #f5f7fa;
+}
+.personal-center {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: #f5f7fa;
+  box-sizing: border-box;
+}
+.personal-center__header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px 12px;
+}
+.personal-center__title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: #1e1f1f;
+}
+.personal-center__subtitle {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: #8e9091;
+}
+.personal-center__spacer {
+  flex: 1;
+}
+.personal-center__content {
+  display: flex;
+  flex: 1;
+  width: 75%;
+  min-width: 960px;
+  margin: 0 auto;
+  padding-bottom: 12px;
+  overflow-y: auto;
+  gap: 0;
+}
+.personal-center__sidebar {
+  width: 180px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  background: #fff;
+  border: 1px solid #e6e8eb;
+  border-right: none;
+  border-radius: 4px 0 0 4px;
+}
+.personal-center__sidebar-item {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding: 8px;
+  border-radius: 4px;
+  color: #1e1f1f;
+  text-decoration: none;
+  cursor: pointer;
+  overflow: hidden;
+}
+.personal-center__sidebar-item:hover {
+  background: #d6ebff;
+}
+.personal-center__sidebar-item.active {
+  font-weight: 600;
+  color: #0080ff !important;
+  background: #d6ebff;
+}
+.personal-center__sidebar-text {
+  font-size: 14px;
+  white-space: nowrap;
+}
+.personal-center__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid #e6e8eb;
+  border-radius: 0 4px 4px 0;
+  overflow-y: auto;
+}
+.personal-sub__title {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+.personal-sub .muted {
+  color: #4d4e4f;
+  font-size: 12px;
+  line-height: 20px;
+}
+.personal-sub__note {
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #f5f7fa;
+  color: #4d4e4f;
+  font-size: 12px;
+  line-height: 20px;
+}
+
+/* 真页通用：行列表/卡片/表格/表单（React 重写，样式对标源 personal-center）。 */
+.personal-sub {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.personal-sub__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 560px;
+}
+.personal-sub__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 4px;
+  background: #f5f7fa;
+  font-size: 13px;
+  color: #1e1f1f;
+}
+.personal-sub__cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.personal-sub__card {
+  padding: 12px;
+  border-radius: 8px;
+  background: #f5f7fa;
+  font-size: 13px;
+  color: #1e1f1f;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.personal-sub__tabs {
+  display: flex;
+  gap: 8px;
+}
+.personal-sub__tab {
+  padding: 6px 12px;
+  border-radius: 16px;
+  border: 1px solid #e6e8eb;
+  background: #fff;
+  cursor: pointer;
+  font-size: 12px;
+}
+.personal-sub__tab.active {
+  border-color: #0080ff;
+  color: #0080ff;
+  background: #d6ebff;
+}
+.personal-sub__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.personal-sub__table th,
+.personal-sub__table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid #e6e8eb;
+  text-align: left;
+}
+.personal-sub__pager {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.personal-sub__label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  max-width: 560px;
+}
+.personal-sub__label textarea,
+.personal-sub__label input {
+  padding: 8px 12px;
+  border: 1px solid #e6e8eb;
+  border-radius: 4px;
+  font-size: 13px;
+}
+.personal-sub__error {
+  color: #cf1322;
+  font-size: 12px;
+}
+.personal-sub__thumbs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.personal-sub__thumb {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  padding: 8px;
+  border: 1px solid #e6e8eb;
+  border-radius: 4px;
+}

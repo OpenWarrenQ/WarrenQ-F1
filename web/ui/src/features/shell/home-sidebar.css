@@ -1,0 +1,1283 @@
+/* ========== Home 工作台 - Figma 设计（5153:79885 左侧栏 / 5162:188301 收起按钮） ========== */
+
+/* 自定义元素渲染到 light DOM，wrapper 需配合布局链（flex / 高度） */
+home-page {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+home-sidebar {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+home-sidebar > .home-sidebar {
+  flex: 1;
+  min-height: 0;
+}
+
+home-conversation-list {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+home-conversation-list > .home-conv {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+home-content {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.home-shell {
+  display: flex;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background: #ffffff;
+  position: relative;
+}
+
+/* ---- 窄屏工具栏（Figma 5162:182252 16,8 h24 左侧栏 16×16 / 5162:182259 新建任务 12×12）悬浮不占位 ---- */
+.home-narrow-bar {
+  position: absolute;
+  left: 16px;
+  top: 32px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.home-narrow-bar__btn {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  border: 1px solid #e6e8eb;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #1e1f1f;
+  font-family: "PingFang SC", sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 20px;
+  text-align: center;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 4px 24px 0 rgba(0, 25, 50, 0.12);
+}
+
+.home-narrow-bar__btn:hover {
+  background: #f5f7fa;
+  border-color: #d1d5db;
+}
+
+.home-narrow-bar__btn:active {
+  background: #e6e8eb;
+}
+
+.home-narrow-bar__btn:focus-visible {
+  outline: 2px solid #2a79ee;
+  outline-offset: 1px;
+}
+
+.home-narrow-bar__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.home-narrow-bar__icon--sidebar {
+  width: 16px;
+  height: 16px;
+}
+
+.home-narrow-bar__icon--sidebar svg {
+  width: 16px;
+  height: 16px;
+}
+
+.home-narrow-bar__icon--new {
+  width: 12px;
+  height: 12px;
+}
+
+.home-narrow-bar__icon--new svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* ---- 窄屏抽屉与遮罩（<800 整栏收起为抽屉，Figma 5162:181880/5385:63786） ---- */
+.home-drawer-backdrop {
+  position: fixed;
+  top: var(--app-header-h, 36px);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  cursor: default;
+}
+
+/* ---- 左侧栏 ---- */
+
+.home-sidebar {
+  display: flex;
+  flex-direction: column;
+  width: var(--home-sidebar-width, 240px);
+  flex-shrink: 0;
+  box-sizing: border-box;
+  padding: 8px;
+  gap: 8px;
+  background: #f5f7fa;
+  border-right: 1px solid #e6e8eb;
+  overflow: hidden;
+}
+
+/* 侧栏收起态：侧栏隐藏，主内容占满 */
+.home-shell--sidebar-collapsed .home-sidebar {
+  display: none;
+}
+
+/* 拖拽中禁用选择 */
+.home-shell--resizing {
+  user-select: none;
+  cursor: col-resize;
+}
+.home-shell--resizing .home-sidebar-resizer {
+  cursor: col-resize;
+}
+
+/* 胶囊把手 + 分割线（Figma 6198:85426/85181） */
+.home-sidebar-resizer {
+  position: absolute;
+  left: var(--home-sidebar-width, 240px);
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 8px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+  cursor: col-resize;
+}
+
+/* 视觉竖线：hover 线或按钮时才显示（Figma 6198:85181 悬浮态 2px #0080FF） */
+.home-sidebar-resizer::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  transform: translateX(-50%);
+  background: #0080ff;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.home-sidebar-resizer:hover::before,
+.home-sidebar-resizer__btn:hover::before,
+.home-shell--resizing .home-sidebar-resizer::before {
+  opacity: 1;
+}
+
+.home-sidebar-resizer__btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  height: 48px;
+  padding: 0;
+  box-sizing: border-box;
+  border: 1px solid #e6e8eb;
+  border-radius: 9999px;
+  background: #ffffff;
+  color: #1e1f1f;
+  cursor: pointer;
+  flex-shrink: 0;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 120ms ease, background 120ms ease;
+}
+
+.home-sidebar-resizer:hover .home-sidebar-resizer__btn,
+.home-sidebar-resizer__btn:hover,
+.home-shell--resizing .home-sidebar-resizer__btn {
+  opacity: 1;
+}
+
+.home-sidebar-resizer__btn:hover {
+  background: #f5f7fa;
+}
+
+.home-sidebar-resizer__btn svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+  flex: none;
+}
+
+/* 收起后展开按钮（桌面） */
+.home-sidebar-expand-wrap {
+  position: absolute;
+  left: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  display: inline-flex;
+}
+
+.home-sidebar-expand-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  height: 48px;
+  padding: 0;
+  box-sizing: border-box;
+  border: 1px solid #e6e8eb;
+  border-radius: 9999px;
+  background: #ffffff;
+  color: #1e1f1f;
+  cursor: pointer;
+}
+.home-sidebar-expand-btn:hover {
+  background: #f5f7fa;
+}
+.home-sidebar-expand-btn svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.home-sidebar__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+/* Agent 工作区选择器（迁移自 chat 会话侧栏顶部） — 下方分隔线见 home-sidebar__divider（Figma 5132:67067 / 5132:67411） */
+.home-sidebar__agent {
+  display: flex;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.home-sidebar__agent-select {
+  display: flex;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.home-sidebar__agent-select-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #8e9091;
+  font-size: 14px;
+  font-family: var(--font-body);
+  box-sizing: border-box;
+}
+
+.home-sidebar__agent-dropdown {
+  width: 100%;
+}
+
+.home-sidebar__agent-dropdown .dropdown-select__panel {
+  background: #ffffff;
+  border-radius: 4px;
+  box-shadow: 0px 4px 24px 0px rgba(0, 25, 50, 0.12);
+  min-width: 0;
+}
+
+.home-sidebar__agent-dropdown .dropdown-select__item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  height: 28px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  gap: 8px;
+}
+
+.home-sidebar__agent-dropdown .dropdown-select__item-icon {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.home-sidebar__agent-dropdown .dropdown-select__item-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.home-sidebar__agent-dropdown .dropdown-select__item-label {
+  flex: 1;
+  font-size: 14px;
+  font-family: var(--font-body);
+  font-weight: 400;
+  color: #1e1f1f;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 新建 Agent 对话框表单（home 简化版） */
+.home-create-agent {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 0;
+}
+
+.home-create-agent__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.home-create-agent__label {
+  font-size: 13px;
+  color: #1e1f1f;
+}
+
+.home-create-agent__required {
+  margin-left: 2px;
+  color: #f53f3f;
+}
+
+.home-create-agent__input {
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid #e6e8eb;
+  border-radius: 4px;
+  background: #fff;
+  color: #1e1f1f;
+  font-family: inherit;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.home-create-agent__input:focus {
+  border-color: #0080ff;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(0, 128, 255, 0.12);
+}
+
+.home-create-agent__input--error {
+  border-color: #ef4444;
+}
+
+.home-create-agent__input--clickable {
+  cursor: pointer;
+  background: #fff;
+  user-select: none;
+}
+
+.home-create-agent__input--clickable:hover {
+  border-color: #bfc3c9;
+}
+
+.home-create-agent__input--clickable:focus {
+  border-color: #0080ff;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(0, 128, 255, 0.12);
+}
+
+.home-create-agent__error {
+  font-size: 12px;
+  color: #ef4444;
+}
+
+.home-create-agent__loading {
+  font-size: 12px;
+  color: #8e9091;
+}
+
+.home-workspace {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  min-width: 0;
+  padding: 0 8px;
+  box-sizing: border-box;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #1e1f1f;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 22px;
+  text-align: left;
+  flex: 1;
+}
+
+.home-workspace:hover {
+  background: rgba(230, 232, 235, 0.6);
+}
+
+.home-workspace__icon,
+.home-menu__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: inherit;
+}
+
+.home-workspace__icon {
+  width: 16px;
+  height: 16px;
+}
+
+.home-workspace__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-workspace__caret {
+  display: inline-flex;
+  align-items: center;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.home-sidebar__collapse {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #1e1f1f;
+  cursor: pointer;
+}
+
+.home-sidebar__collapse:hover {
+  background: #e6e8eb;
+}
+
+.home-sidebar__collapse svg {
+  width: 16px;
+  height: 16px;
+  min-width: 16px;
+  min-height: 16px;
+  max-width: 16px;
+  max-height: 16px;
+  display: block;
+  flex: none;
+}
+
+.home-menu__row > tooltip-popup,
+.home-menu--icons > tooltip-popup {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+.home-menu__row > tooltip-popup .home-sidebar__collapse,
+.home-menu--icons > tooltip-popup .home-sidebar__collapse {
+  flex-shrink: 0;
+}
+
+.home-sidebar__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: 0;
+}
+
+.home-sidebar__divider {
+  height: 1px;
+  min-height: 1px;
+  align-self: stretch;
+  background: #e6e8eb;
+  flex-shrink: 0;
+}
+
+/* ---- 扩展菜单（Figma 5132:67068 高度 192 = 6×32，无纵向 gap） ---- */
+
+.home-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* 展开态首行：「新建任务」行 + 右侧收起按钮（Figma 5132:66890） */
+.home-menu__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-height: 32px;
+}
+
+.home-menu__row .home-menu__item {
+  flex: 1;
+  width: auto;
+}
+
+/* 收起态：扩展菜单整体变为一行水平图标（Figma 5132:67412 padding 8 gap 12 / 5132:67402 侧栏间距） */
+.home-menu--icons {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 32px;
+  padding: 4px 0px 4px 8px;
+  box-sizing: border-box;
+  border-radius: 4px;
+}
+
+.home-menu__icons-row {
+  display: flex;
+  align-items: center;
+  gap: 4px; /* 按钮 24px 含 4px 内边距，gap 4px 时图标视觉间距 12px（Figma 5132:67413 gap 12px）且 6 图标不溢出 240px 侧栏 */
+}
+
+.home-menu__icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  padding: 4px;
+  box-sizing: border-box;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #1e1f1f;
+  cursor: pointer;
+}
+
+.home-menu__icon-btn:hover {
+  background: #e6e8eb;
+}
+
+.home-menu__icon-btn--active {
+  background: #e6e8eb;
+}
+
+.home-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #1e1f1f;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 22px;
+  text-align: left;
+  width: 100%;
+}
+
+.home-menu__item:hover {
+  background: rgba(230, 232, 235, 0.6);
+}
+
+.home-menu__item--active {
+  background: #e6e8eb;
+  font-weight: 600;
+}
+
+.home-menu__text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- 任务列表 ---- */
+
+.home-conv {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.home-conv__header {
+  padding: 4px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.home-conv__title {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+  color: #8e9091;
+}
+
+/* 任务列表-来源 Tab（正常对话 / 渠道对话），沿用列表 12px 灰字 + 胶囊选中态 */
+.home-conv__tabs {
+  display: flex;
+  gap: 4px;
+  padding: 2px;
+  background: #f3f4f5;
+  border-radius: 6px;
+}
+
+.home-conv__tab {
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 4px 8px;
+  font-size: 12px;
+  line-height: 20px;
+  font-family: inherit;
+  color: #8e9091;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.home-conv__tab:hover {
+  color: #1e1f1f;
+}
+
+.home-conv__tab--active {
+  background: #ffffff;
+  color: #1e1f1f;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+/* 渠道行 chatId 小字（标题下，时间上） */
+.home-conv__item-sub {
+  font-size: 12px;
+  line-height: 20px;
+  color: #8e9091;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-conv__search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 4px;
+  height: 32px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 1px solid #e6e8eb;
+  border-radius: 4px;
+}
+
+.home-conv__search:focus-within {
+  border-color: #0080ff;
+  box-shadow: 0 0 0 2px rgba(0, 128, 255, 0.12);
+}
+
+.home-conv__search-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #8e9091;
+}
+
+.home-conv__search-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #1e1f1f;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.home-conv__search-input::placeholder {
+  color: #8e9091;
+}
+
+.home-conv__list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 0;
+}
+
+.home-conv__empty {
+  padding: 12px 8px;
+  font-size: 12px;
+  line-height: 20px;
+  color: #8e9091;
+}
+
+.home-conv__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 4px 4px 4px 8px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+}
+
+.home-conv__item:hover {
+  background: rgba(230, 232, 235, 0.6);
+}
+
+.home-conv__item:focus-visible {
+  outline: 2px solid #0080ff;
+  outline-offset: -2px;
+}
+
+.home-conv__item--active {
+  background: #e6e8eb;
+}
+
+.home-conv__item--active .home-conv__item-title {
+  font-weight: 600;
+}
+
+.home-conv__item-title {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 22px;
+  color: #1e1f1f;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-conv__item-time {
+  font-size: 12px;
+  line-height: 20px;
+  color: #8e9091;
+}
+
+/* ---- 任务列表-状态图标（顺序与 chat 会话侧栏一致；视觉沿用 home 列表） ---- */
+
+.home-conv__item-title-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  height: 24px;
+  min-height: 24px;
+  box-sizing: border-box;
+}
+
+.home-conv__item-title-row .home-conv__item-title {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 来源徽标（定时任务创建的对话：`threadSource === "cron"`），紧跟标题不参与 ellipsis */
+.home-conv__item-badge {
+  flex: 0 0 auto;
+  padding: 0 4px;
+  height: 16px;
+  line-height: 16px;
+  border-radius: 3px;
+  background: #eaf2fe;
+  color: #2a79ee;
+  font-size: 11px;
+  font-weight: 400;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.home-conv__item-unread-dot {
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #0080ff;
+  flex-shrink: 0;
+}
+
+.home-conv__item-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.home-conv__item-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 4px;
+  box-sizing: border-box;
+  border-radius: 4px;
+  color: #8e9091;
+  flex-shrink: 0;
+}
+
+.home-conv__item-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+@keyframes home-conv-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.home-conv__item-icon--loading svg {
+  animation: home-conv-spin 1s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-conv__item-icon--loading svg {
+    animation: none;
+  }
+}
+
+/* 搜索命中高亮（Figma ts1 #0080FF，与 chat 会话侧栏一致） */
+.home-conv__item-title-highlight {
+  color: #0080ff;
+}
+
+.home-conv__search-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #8e9091;
+  cursor: pointer;
+}
+
+.home-conv__search-clear svg {
+  width: 16px;
+  height: 16px;
+}
+
+.home-conv__search-clear:hover {
+  color: #1e1f1f;
+}
+
+/* 任务列表-行操作菜单：仅 hover 时显示，标题行固定高度避免列表跳动 */
+.home-conv__item-more {
+  display: none;
+  flex: none;
+}
+
+.home-conv__item:hover .home-conv__item-more,
+.home-conv__item:focus-within .home-conv__item-more {
+  display: inline-flex;
+}
+
+/* ---- 任务列表-空状态（Figma 5132:67177 暂无任务 / 5145:72632 暂无数据） ---- */
+.home-conv__empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px; /* Figma I5132:67178 / I5145:72633 gap 8（图标 72 与文字区） */
+  flex: 1;
+  min-height: 0;
+  padding: 0 8px 120px; /* Figma 5132:67177 / 5145:72632 0 8 120，居中但底部留 120 */
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.home-conv__empty-state-icon {
+  display: inline-flex;
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+}
+
+.home-conv__empty-state-title {
+  font-family: "PingFang SC", sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 24px;
+  color: #1e1f1f;
+  text-align: center;
+}
+
+.home-conv__empty-state-desc {
+  font-family: "PingFang SC", sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 22px;
+  color: #8e9091;
+  text-align: center;
+}
+
+.home-conv__empty-state-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px; /* Figma 文本 gap 4（标题 14/24 与描述之间） */
+}
+
+/* 搜索无结果（暂无数据）次要文字按 Figma 5145:72632 为 14px/22px，居中 */
+.home-conv__empty-state--search .home-conv__empty-state-desc {
+  font-size: 14px;
+  line-height: 22px;
+}
+
+/* ---- 右侧展示区 ---- */
+
+.home-main {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  overflow: auto;
+  background: #ffffff;
+  position: relative;
+  box-sizing: border-box;
+}
+
+/* 嵌入真实页面（skills/expert-center/cron）或新建任务页时：容器接管高度，
+   由嵌入页自身管理内部滚动，避免 .home-main 的 overflow:auto 与其冲突。 */
+.home-main:has(.home-view-embed),
+.home-main:has(home-task-page) {
+  overflow: hidden;
+}
+
+.home-view-embed {
+  height: 100%;
+  min-height: 0;
+  /* overflow: hidden; */
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+/* cron 独立页假设占满视口（.cron-manage { height:100vh }），
+   嵌入面板时改为撑满容器，内部滚动区照常工作。 */
+.home-view-embed .cron-manage {
+  height: 100%;
+}
+
+.home-panel {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 48px 24px;
+}
+
+.home-panel__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.home-panel__title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+  color: #1e1f1f;
+}
+
+.home-panel__badge {
+  padding: 1px 8px;
+  border-radius: 4px;
+  background: #f5f7fa;
+  border: 1px solid #e6e8eb;
+  font-size: 12px;
+  line-height: 18px;
+  color: #8e9091;
+}
+
+.home-panel__desc {
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 22px;
+  color: #55575a;
+}
+
+.home-panel__placeholder {
+  padding: 16px;
+  border: 1px dashed #e6e8eb;
+  border-radius: 4px;
+  background: #fafbfc;
+  font-size: 14px;
+  line-height: 22px;
+  color: #8e9091;
+}
+
+.home-panel__placeholder p {
+  margin: 0;
+}
+
+.home-panel__action {
+  height: 32px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 4px;
+  background: #1e1f1f;
+  color: #ffffff;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.home-panel__action:hover {
+  background: #333437;
+}
+
+.home-panel__note {
+  margin-top: 12px;
+  font-size: 12px;
+  line-height: 20px;
+  color: #8e9091;
+}
+
+/* ---- 响应式：宽度 < 800px 整栏抽屉（抽屉模式，桌面目录折叠独立）
+        Figma 5162:181880 窄屏工具栏悬浮 16,8
+        Figma 5385:63786 展开为 240 宽浮层卡片 16,36 白底+阴影，高度随视口自适应底部留 10px ---- */
+
+@media (max-width: 799px) {
+  .home-sidebar-resizer,
+  .home-sidebar-expand-wrap,
+  .home-sidebar-expand-btn {
+    display: none !important;
+  }
+
+  .home-shell--narrow .home-sidebar {
+    position: absolute;
+    left: 16px;
+    top: 36px;
+    bottom: 10px;
+    width: 240px;
+    height: auto;
+    max-height: none;
+    z-index: 161;
+    background: #ffffff;
+    border: none;
+    border-radius: 4px;
+    box-shadow: 0px 4px 24px 0px rgba(0, 25, 50, 0.12);
+    overflow-y: auto;
+    overflow-x: hidden;
+    transform: translateX(-8px) scale(0.98);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      transform 180ms ease,
+      opacity 180ms ease,
+      visibility 180ms ease;
+    will-change: transform, opacity;
+  }
+
+  .home-shell--narrow.home-shell--drawer-open .home-sidebar {
+    transform: translateX(0) scale(1);
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  /* 窄屏时主内容占满，工具栏悬浮不占位 */
+  .home-shell--narrow .home-main {
+    min-width: 0;
+    width: 100%;
+    position: relative;
+    overflow: auto;
+  }
+
+  /* 抽屉内滚动容器保持原有样式 */
+  .home-shell--narrow .home-sidebar .home-conv__list {
+    max-height: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-shell--narrow .home-sidebar {
+    transition: none;
+  }
+}
+
+/* ---- React port patches (no lit custom elements; classes/DOM kept identical) ---- */
+.home-menu__row > .tooltip-popup-trigger,
+.home-menu--icons > .tooltip-popup-trigger {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+}
+.home-menu__row > .tooltip-popup-trigger .home-sidebar__collapse,
+.home-menu--icons > .tooltip-popup-trigger .home-sidebar__collapse {
+  flex-shrink: 0;
+}
+.home-sidebar__agent-select .dropdown-select,
+.home-sidebar__agent-select .dropdown-select.is-fullwidth {
+  width: 100%;
+}
+.home-sidebar__agent-select .dropdown-select__trigger {
+  width: 100%;
+}
+.home-menu__icon > span {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+}
+.home-conv__search-icon > svg,
+.home-conv__search-clear > svg {
+  display: block;
+}
+/* more-expand (source ui/components/more-expand.ts static styles, ported verbatim) */
+.more-expand {
+  position: relative;
+  display: inline-block;
+}
+.more-expand__trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #1e1f1f;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+  user-select: none;
+}
+.more-expand__trigger:hover:not(:disabled) {
+  background: #e6e8eb;
+}
+.more-expand__trigger.open {
+  background: #e6e8eb;
+}
+.more-expand__trigger:focus-visible {
+  outline: 2px solid #2a79ee;
+  outline-offset: 1px;
+}
+.more-expand__trigger svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+.more-expand__panel {
+  position: fixed;
+  z-index: 1000;
+  padding: 8px;
+  background: white;
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  min-width: 120px;
+}
+.more-expand__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #1e1f1f;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: left;
+  transition: background-color 120ms ease;
+  user-select: none;
+}
+.more-expand__item:hover:not(:disabled) {
+  background: #f5f8fc;
+}
+.more-expand__item:focus-visible {
+  outline: 2px solid #2a79ee;
+  outline-offset: 1px;
+}
+.more-expand__item:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.more-expand__item-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: currentColor;
+}
+.more-expand__item-icon svg {
+  width: 16px;
+  height: 16px;
+}
+.more-expand__item-label {
+  flex: 1;
+  white-space: nowrap;
+}

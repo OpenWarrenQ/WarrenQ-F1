@@ -1,0 +1,525 @@
+/* 共用聊天输入框（features/composer）：白底 + 135deg AI 渐变描边 + 8px 圆角 + 12px 内边距。
+   样式不再限定在 .home-task 下，Home / Chat 共用同一套视觉。 */
+.app-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.app-composer .agent-chat__input {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+  padding: 12px;
+  gap: 8px;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(#ffffff, #ffffff) padding-box,
+    linear-gradient(135deg, rgba(137, 62, 250, 1) 0%, rgba(58, 55, 237, 1) 50%, rgba(89, 172, 255, 1) 100%) border-box;
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+.app-composer .agent-chat__input:focus-within { box-shadow: none; }
+.app-composer .agent-chat__composer { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+
+/* Quill 编辑区：去边框透明底，对齐源 quill-editor（48~150px，14px/22px）。
+   注意：mount 节点本身即 .ql-container.ql-snow（同元素），需同元素选择器覆盖 snow 主题边框。 */
+.app-composer .app-composer__editor .ql-toolbar.ql-snow { display: none; }
+.app-composer .app-composer__editor,
+.app-composer .app-composer__editor.ql-container,
+.app-composer .app-composer__editor.ql-container.ql-snow,
+.app-composer .app-composer__editor .ql-container.ql-snow,
+.app-composer .app-composer__editor .ql-container {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  font-family: inherit;
+}
+
+.app-composer .app-composer__editor .ql-editor {
+  min-height: 48px;
+  max-height: 150px;
+  overflow-y: auto;
+  padding: 0;
+  color: #1e1f1f;
+  font-size: 14px;
+  line-height: 22px;
+  font-family: inherit;
+  caret-color: #1e1f1f;
+}
+
+.app-composer .app-composer__editor .ql-editor p { margin: 0; }
+.app-composer .app-composer__editor .ql-editor.ql-blank::before {
+  content: attr(data-placeholder);
+  color: #8e9091;
+  font-style: normal;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+
+/* 工具条：左胶囊组 + 右圆形按钮组（源 input-area.css 口径）。 */
+.app-composer .agent-chat__toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: none !important;
+  border-top: none !important;
+  flex-wrap: wrap;
+}
+
+.app-composer .agent-chat__toolbar-left,
+.app-composer .agent-chat__toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  position: relative;
+}
+
+/* 工具条左侧胶囊：ui-kit DropdownSelect trigger。 */
+.app-composer .agent-chat__toolbar-left .dropdown-select {
+  display: inline-flex;
+}
+
+.app-composer .agent-chat__toolbar-left .dropdown-select__trigger {
+  height: 28px;
+  padding: 0 8px;
+  gap: 4px;
+  border: 1px solid #e6e8eb;
+  border-radius: 9999px;
+  background: #fff;
+  font-size: 12px;
+  line-height: 22px;
+  font-weight: 400;
+  color: #1e1f1f;
+  box-shadow: none;
+  white-space: nowrap;
+}
+
+.app-composer .agent-chat__toolbar-left .dropdown-select__trigger:hover {
+  background: #f5f8fc !important;
+}
+
+.app-composer .agent-chat__toolbar-left .dropdown-select__trigger:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.app-composer .agent-chat__toolbar-left .dropdown-select__trigger-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.app-composer .agent-chat__toolbar-left .dropdown-select__trigger-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 140px;
+}
+
+.app-composer .agent-chat__toolbar-left .dropdown-select__chevron { color: #8e9091; }
+.app-composer .agent-chat__toolbar-left .dropdown-select__chevron svg {
+  width: 12px;
+  height: 12px;
+  display: block;
+}
+
+.app-composer .chat-attach-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid #e6e8eb;
+  border-radius: 9999px;
+  background: #fff;
+  color: #1c1f21;
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 0;
+  transition: background 0.15s ease;
+}
+
+.app-composer .chat-attach-btn:hover:not(:disabled) { background: #f5f8fc; }
+.app-composer .chat-attach-btn:active:not(:disabled) { background: #eef2f8; }
+.app-composer .chat-attach-btn:disabled { cursor: not-allowed; opacity: 0.5; }
+.app-composer .chat-attach-btn svg { width: 16px; height: 16px; display: block; }
+
+/* 附件悬停菜单（Tooltip 面板 portal 到 body，规则保持全局）。 */
+.composer-attach-menu { padding: 4px 0; }
+.composer-attach-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 16px;
+  box-sizing: border-box;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #1e1f1f;
+  font-size: 13px;
+  font-family: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  text-align: left;
+}
+.composer-attach-menu__item:hover { background: #f5f5f5; }
+.composer-attach-menu__item svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+.app-composer .chat-send-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 9999px;
+  background: #0080ff;
+  color: #fff;
+  box-shadow: none;
+  cursor: pointer;
+  transition: background 0.15s ease;
+  line-height: 0;
+  flex-shrink: 0;
+}
+.app-composer .chat-send-btn svg { display: block; width: 16px; height: 16px; flex-shrink: 0; }
+.app-composer .chat-send-btn:disabled { background: #add6ff; opacity: 1; cursor: not-allowed; }
+.app-composer .chat-send-btn:hover:not(:disabled) { background: #59acff; }
+.app-composer .chat-send-btn:active:not(:disabled) { background: #0069d2; }
+.app-composer .chat-send-btn.is-stop { background: #1e1f1f; color: #fff; }
+.app-composer .chat-send-btn.is-stop:hover:not(:disabled) { background: #3a3d3f; }
+.app-composer .chat-send-btn.is-stop:active:not(:disabled) { background: #000; }
+
+/* ---- `@`/`/` 弹窗（body portal，类名对齐源 quill-editor.css） ---- */
+.ql-popup-portal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+}
+
+.ql-popup-portal .ql-skill-popup,
+.ql-popup-portal .ql-file-popup {
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  width: 480px;
+  min-width: 480px;
+  max-width: calc(100vw - 16px);
+  height: 380px;
+  overflow: hidden;
+  border: 1px solid #e6e8eb;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 4px 24px 0 rgba(0, 25, 50, 0.12);
+  pointer-events: auto;
+}
+
+.ql-popup-portal .ql-popup-body {
+  flex: 1 1 auto;
+  overflow: auto;
+  padding: 8px;
+}
+
+.ql-popup-portal .ql-skill-popup-tabs {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 16px;
+  padding: 8px 8px 0;
+  border-bottom: 1px solid #e6e8eb;
+}
+
+.ql-popup-portal .ql-skill-popup-tab {
+  padding: 4px 8px 8px;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  color: #8e9091;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ql-popup-portal .ql-skill-popup-tab.active {
+  color: #1e1f1f;
+  font-weight: 500;
+  border-bottom-color: #1e1f1f;
+}
+
+.ql-popup-portal .ql-skill-popup-group-title {
+  margin: 8px 10px 4px;
+  color: #8e9091;
+  font-size: 12px;
+}
+
+.ql-popup-portal .ql-skill-popup-group-more {
+  display: flex;
+  align-items: center;
+  margin: 4px 10px 8px;
+  color: #0067cc;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.ql-popup-portal .ql-skill-popup-item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas:
+    "icon name"
+    "icon desc";
+  gap: 2px 8px;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+
+.ql-popup-portal .ql-skill-popup-item-icon,
+.ql-popup-portal .ql-skill-popup-item-initial {
+  grid-area: icon;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+}
+
+.ql-popup-portal .ql-skill-popup-item-initial {
+  border-radius: 4px;
+  background-color: #d19d4e;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.ql-popup-portal .ql-skill-popup-item-avatar {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.ql-popup-portal .ql-skill-popup-item-name {
+  grid-area: name;
+  min-width: 0;
+  overflow: hidden;
+  color: #1e1f1f;
+  font-size: 13px;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ql-popup-portal .ql-skill-popup-item-desc {
+  grid-area: desc;
+  min-width: 0;
+  overflow: hidden;
+  color: #8e9091;
+  font-size: 12px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ql-popup-portal .ql-file-popup-item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas:
+    "icon name"
+    "icon path";
+  align-items: start;
+  gap: 2px 8px;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+
+.ql-popup-portal .ql-file-popup-item-icon {
+  grid-area: icon;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+}
+
+.ql-popup-portal .ql-file-popup-item-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ql-popup-portal .ql-file-popup-item-name {
+  grid-area: name;
+  min-width: 0;
+  overflow: hidden;
+  color: #1e1f1f;
+  font-size: 13px;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ql-popup-portal .ql-file-popup-item-path {
+  grid-area: path;
+  min-width: 0;
+  overflow: hidden;
+  color: #8e9091;
+  font-size: 12px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ql-popup-portal .ql-skill-popup-item:hover,
+.ql-popup-portal .ql-skill-popup-item--selected,
+.ql-popup-portal .ql-file-popup-item:hover,
+.ql-popup-portal .ql-file-popup-item--selected {
+  background: #f5f7fa;
+}
+
+.ql-popup-portal .ql-skill-popup-empty,
+.ql-popup-portal .ql-file-popup-empty {
+  padding: 40px 10px;
+  color: #8e9091;
+  font-size: 13px;
+  line-height: 18px;
+  text-align: center;
+}
+
+.ql-popup-portal .ql-popup-footer {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 16px;
+  border-radius: 0 0 4px 4px;
+  background: #f5f7fa;
+  color: #8e9091;
+  font-size: 12px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.ql-popup-portal .ql-popup-footer-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---- Quill embed：技能 chip / 文件卡片 / 专家 chip ---- */
+.app-composer .ql-skill-chip-content,
+.app-composer .ql-file-card-content {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  overflow: hidden;
+  margin: 0 2px;
+  padding: 0 4px;
+  border-radius: 4px;
+  color: #1e1f1f;
+  font-size: 13px;
+  line-height: 22px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  vertical-align: top;
+}
+
+.app-composer .ql-skill-chip-content {
+  background: #f1e2fa;
+}
+
+.app-composer .ql-file-card-content {
+  background: #e8f3ff;
+}
+
+.app-composer .ql-file-card-content:hover {
+  background: #d6ebff;
+}
+
+.app-composer .ql-skill-chip--missing .ql-skill-chip-content {
+  background: #f2f3f5;
+}
+
+.app-composer .ql-skill-chip--missing .ql-skill-chip-label {
+  color: #86909c;
+}
+
+.app-composer .ql-skill-chip-icon,
+.app-composer .ql-file-card-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  margin-right: 4px;
+  vertical-align: sub;
+}
+
+.app-composer .ql-file-card-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.app-composer .ql-skill-chip-icon svg,
+.app-composer .ql-file-card-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.app-composer .ql-skill-chip-icon svg {
+  /* 源 SVG 是纯 fill，隔离全局 stroke 继承。 */
+  stroke: none;
+}
+
+.app-composer .ql-skill-chip-label,
+.app-composer .ql-file-card-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-composer .ql-expert-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 2px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: #f7eddb;
+  font-size: 13px;
+  line-height: 22px;
+  vertical-align: top;
+  user-select: all;
+}
+
+.app-composer .ql-expert-chip-avatar {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.app-composer .ql-expert-chip-label {
+  max-width: 120px;
+  overflow: hidden;
+  color: #1e1f1f;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

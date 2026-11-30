@@ -1,0 +1,594 @@
+/* 对标源 mcpConfigStyle（style.ts:1691-2193），Lit css`` 转纯 CSS，类名/DOM 不变。 */
+
+	/* MCP服务配置组件样式 */
+	.mcp-config {
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+		min-width: 0;
+		max-width: 100%;
+		box-sizing: border-box;
+		overflow-x: clip;
+		background-color: var(
+			--regular-color-dui-container-color-color-container,
+			white
+		);
+	}
+
+	.mcp-config__header-container {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 8px 12px;
+		min-width: 0;
+		max-width: 100%;
+		box-sizing: border-box;
+		padding: 4px 0 8px 0;
+		margin-bottom: 8px;
+	}
+
+	.mcp-config__header-left {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		height: 24px;
+	}
+
+	.mcp-config__title {
+		font-family: var(--font-body);
+		font-weight: 600;
+		font-size: 16px;
+		color: var(--regular-color-dui-text-color-color-text-primary, #1e1f1f);
+		margin: 0;
+		line-height: 24px;
+	}
+
+	.mcp-config__info-icon {
+		width: 16px;
+		height: 16px;
+		color: var(--regular-color-dui-text-color-color-text-tertiary, #8e9091);
+		cursor: pointer;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.mcp-config__info-icon:hover {
+		color: var(--regular-color-dui-text-color-color-text-secondary, #4d4e4f);
+	}
+
+	.mcp-config__search-box {
+		display: flex;
+		align-items: center;
+		flex-wrap: nowrap;
+		flex: 0 1 auto;
+		min-width: 0;
+		max-width: 100%;
+		gap: 12px;
+		margin-left: auto;
+		flex-shrink: 0;
+	}
+
+	.mcp-config__services-list {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		max-width: 100%;
+		gap: 8px;
+	}
+
+	.mcp-config__service-item {
+		display: flex;
+		min-width: 0;
+		max-width: 100%;
+		box-sizing: border-box;
+		padding: var(--dui-spacing-tight, 8px) var(--dui-spacing-tight, 8px)
+			var(--dui-spacing-tight, 8px) var(--dui-spacing-extra-tight, 4px);
+		flex-direction: column;
+		gap: var(--dui-spacing-tight, 8px);
+		border-radius: var(--dui-border-radius-medium, 4px);
+		border: 1px solid var(--dui-color-border-default, #e6e8eb);
+		background: var(--dui-color-container, #FFF);
+	}
+
+	.mcp-config__service-item:hover {
+		background-color: var(--regular-color-dui-container-color-color-container-slider, #f5f7fa);
+	}
+
+	.mcp-config__service-item.expanded {
+		background-color: var(--regular-color-dui-container-color-color-container-slider, #f5f7fa);
+	}
+
+	.mcp-config__service-header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+		min-width: 0;
+		max-width: 100%;
+		cursor: pointer;
+		user-select: none;
+	}
+
+	.mcp-config__service-header-left {
+		display: flex;
+		min-width: 0;
+		max-width: 100%;
+		gap: 4px;
+		flex: 1;
+	}
+
+	.mcp-config__expand-icon {
+		width: 24px;
+		height: 24px;
+		color: var(--regular-color-dui-text-color-color-text-secondary, #4d4e4f);
+		flex-shrink: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.mcp-config__expand-icon svg {
+		width: 16px;
+		height: 16px;
+	}
+
+	.mcp-config__service-info {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		flex: 1;
+		min-width: 0;
+	}
+
+	.mcp-config__service-name-wrapper {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		flex-wrap: wrap;
+	}
+
+	.mcp-config__service-avatar {
+		width: 28px;
+		height: 28px;
+		border-radius: 4px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-size: 14px;
+		font-weight: 600;
+		color: white;
+		flex-shrink: 0;
+	}
+
+	.mcp-config__service-avatar--orange {
+		background-color: #fa8c16;
+	}
+
+	.mcp-config__service-avatar--blue {
+		background-color: #0080ff;
+	}
+
+	.mcp-config__service-avatar--green {
+		background-color: #00b96b;
+	}
+
+	.mcp-config__service-avatar--purple {
+		background-color: #7c3aed;
+	}
+
+	.mcp-config__service-name {
+		font-family: var(--font-body);
+		font-weight: 500;
+		font-size: 14px;
+		color: var(--regular-color-dui-text-color-color-text-primary, #1e1f1f);
+		margin: 0;
+		flex-shrink: 0;
+	}
+
+	.mcp-config__service-stats {
+		display: flex;
+		align-items: center;
+	}
+
+	.mcp-config__service-count {
+		font-family: var(--font-body);
+		font-size: 12px;
+		color: var(--regular-color-dui-text-color-color-text-secondary, #4d4e4f);
+		margin-left: 36px;
+	}
+
+	.mcp-config__service-tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px;
+	}
+
+	.mcp-config__tag {
+		padding: 2px 6px;
+		border-radius: 2px;
+		font-size: 12px;
+		background-color: rgba(0, 128, 255, 0.1);
+		color: var(--dui-green-4, #00b42a);
+		background: var(--dui-coms-tag-green, #e4f5e8);
+		font-weight: 500;
+	}
+
+	.mcp-config__service-actions {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		flex-shrink: 0;
+	}
+
+	.mcp-config__action-button {
+		width: 24px;
+		height: 24px;
+		padding: 0;
+		background: none;
+		border: none;
+		cursor: pointer;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		border-radius: 4px;
+		transition: all 0.2s ease;
+		color: var(--regular-color-dui-text-color-color-text-tertiary, #8e9091);
+	}
+
+	.mcp-config__action-button:hover {
+		background-color: rgba(0, 0, 0, 0.04);
+		color: var(--regular-color-dui-text-color-color-text-primary, #1e1f1f);
+	}
+
+	.mcp-config__action-button--delete:hover {
+		color: #f5222d;
+	}
+
+	.mcp-config__action-button svg {
+		width: 16px;
+		height: 16px;
+	}
+
+	.mcp-config__service-switch {
+		flex-shrink: 0;
+	}
+
+	.mcp-config__service-content {
+		max-height: 0;
+		overflow: hidden;
+		transition: max-height 0.3s ease-out;
+		background-color: var(
+			--regular-color-dui-container-color-color-container,
+			white
+		);
+	}
+
+	.mcp-config__service-item.expanded .mcp-config__service-content {
+		max-height: 500px;
+	}
+
+	.mcp-config__data-sources {
+		display: flex;
+		gap: 4px;
+		padding-left: 8px;
+		flex-wrap: wrap;
+	}
+
+	.mcp-config__data-sources-header {
+		display: flex;
+		align-items: center;
+		padding: 0 28px;
+		height: 20px;
+		margin-bottom: 8px;
+	}
+
+	.mcp-config__data-sources-item {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 4px 28px 4px 28px;
+		background-color: var(
+			--regular-color-dui-container-color-color-container,
+			white
+		);
+	}
+
+	.mcp-config__data-source-name {
+		border-radius: var(--dui-border-radius-medium, 4px);
+		border: 1px solid var(--dui-hawkseye-2, #e5e9f5);
+		background: var(--dui-color-container, #fff);
+		display: flex;
+		padding: 0 4px;
+		align-items: center;
+		gap: 4px;
+		color: var(--dui-hawkseye-6, #7f8bb7);
+		font-size: 12px;
+		font-style: normal;
+		font-weight: 400;
+		line-height: 20px; /* 166.667% */
+	}
+
+	.mcp-config__empty {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		padding: 80px 0;
+		gap: 8px;
+		height: 100%;
+	}
+
+	.mcp-config__empty-icon {
+		/* width: 80px; */
+		/* height: 80px; */
+		opacity: 0.5;
+	}
+	.mcp-config__empty-title {
+	  color: var(--dui-color-text-primary, #1E1F1F);
+		text-align: center;
+		font-family: "PingFang SC";
+		font-size: var(--dui-font-size-header-6, 16px);
+		font-style: normal;
+		font-weight: var(--dui-font-weight-bold, 600);
+		line-height: var(--dui-line-height-header-4, 28px); /* 175% */
+	}
+	.mcp-config__empty-text {
+		font-family: var(--font-body);
+		font-size: 14px;
+		color: var(--regular-color-dui-text-color-color-text-tertiary, #8e9091);
+		margin: 0;
+	}
+
+	.mcp-config__loading {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		padding: 0;
+	}
+
+	.mcp-config__json-editor {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		max-width: 100%;
+		gap: 12px;
+		max-height: 400px;
+	}
+
+	.mcp-config__json-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+	}
+
+	.mcp-config__json-title {
+		font-family: var(--font-body);
+		font-weight: 600;
+		font-size: 14px;
+		color: var(--regular-color-dui-text-color-color-text-primary, #1e1f1f);
+		margin: 0;
+	}
+
+	.mcp-config__json-hint {
+		font-family: var(--font-body);
+		font-size: 12px;
+		color: var(--regular-color-dui-text-color-color-text-tertiary, #8e9091);
+	}
+
+	.mcp-config__json-textarea-wrapper {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		max-width: 100%;
+		gap: 8px;
+	}
+
+	.mcp-config__json-textarea {
+		width: 100%;
+		max-width: 100%;
+		min-width: 0;
+		min-height: 300px;
+		max-height: 400px;
+		padding: 12px;
+		font-family: var(--font-body);
+		font-size: 13px;
+		line-height: 1.6;
+		color: var(--regular-color-dui-text-color-color-text-primary, #1e1f1f);
+		background-color: var(
+			--regular-color-dui-container-color-color-container-slider,
+			#f5f7fa
+		);
+		border: 1px solid
+			var(--regular-color-dui-stroke-color-color-border-default, #e6e8eb);
+		border-radius: var(--border-radius-dui-border-radius-medium, 4px);
+		resize: vertical;
+		box-sizing: border-box;
+		outline: none;
+	}
+
+	.mcp-config__json-textarea:focus {
+		border-color: var(
+			--feature-color-dui-primary-color-color-primary-default,
+			#0080ff
+		);
+	}
+
+	.mcp-config__json-textarea--error {
+		border-color: #f53f3f;
+	}
+
+	.mcp-config__json-textarea::placeholder {
+		color: var(--regular-color-dui-text-color-color-text-tertiary, #8e9091);
+	}
+
+	.mcp-config__json-error {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		padding: 8px 12px;
+		background-color: rgba(245, 63, 63, 0.1);
+		border: 1px solid rgba(245, 63, 63, 0.2);
+		border-radius: var(--border-radius-dui-border-radius-medium, 4px);
+	}
+
+	.mcp-config__json-error svg {
+		flex-shrink: 0;
+	}
+
+	.mcp-config__json-error span {
+		font-family: var(--font-body);
+		font-size: 12px;
+		color: #f53f3f;
+	}
+
+	.mcp-config__status-tag {
+		display: inline-flex;
+		align-items: center;
+		padding: 2px 6px;
+		border-radius: 2px;
+		font-size: 12px;
+		font-weight: 500;
+		line-height: 20px;
+		flex-shrink: 0;
+	}
+
+	.mcp-config__status-tag--connected {
+		background-color: #e8f8ee;
+		color: #1ba345;
+	}
+
+	.mcp-config__status-tag--disconnected {
+		background-color: #fff1f0;
+		color: #f53f3f;
+	}
+
+	.mcp-config__status-tag--disabled {
+		background-color: #f2f3f5;
+		color: #86909c;
+	}
+
+	.mcp-config__action-button--spinning {
+		animation: mcp-spin 1s linear infinite;
+	}
+
+	@keyframes mcp-spin {
+		from {
+			transform: rotate(0deg);
+		}
+		to {
+			transform: rotate(360deg);
+		}
+	}
+
+	.mcp-config__refresh-message {
+		text-align: center;
+		padding: 8px 12px;
+		font-size: 13px;
+		border-radius: 4px;
+		margin-top: 8px;
+	}
+
+	.mcp-config__refresh-message--success {
+		background-color: #e8f8ee;
+		color: #1ba345;
+	}
+
+	.mcp-config__refresh-message--error {
+		background-color: #fff1f0;
+		color: #f53f3f;
+	}
+
+	.mcp-config__path-info {
+		display: flex;
+		align-items: center;
+		min-width: 0;
+		max-width: 100%;
+		box-sizing: border-box;
+		gap: 4px;
+		padding: 8px 12px;
+		background-color: #f7f8fa;
+		border-radius: 4px;
+		font-size: 12px;
+		color: #86909c;
+		overflow-wrap: anywhere;
+		word-break: break-all;
+	}
+
+	.mcp-config__path-label {
+		flex-shrink: 0;
+		color: #4e5969;
+	}
+
+	.mcp-config__path-value {
+		color: #86909c;
+		font-family: var(--font-body);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+	/* 删除确认弹窗样式 */
+	.mcp-config__delete-text {
+		font-size: 14px;
+		color: #4e5969;
+		text-align: left;
+		margin: 0;
+		line-height: 22px;
+	}
+
+
+/* 对标源：搜索框内 dui-input 宽度 + 新增按钮不换行（Input 的 className 直接落在 wrapper 上，须用同元素选择器提权覆盖 width:100%） */
+.mcp-config__search-input { width: 200px; flex: 1 1 auto; min-width: 140px; max-width: 240px; flex-shrink: 1; }
+.dui-input-wrapper.mcp-config__search-input { width: 200px; min-width: 140px; max-width: 240px; flex: 1 1 auto; flex-shrink: 1; }
+.mcp-config__add-btn { flex-shrink: 0; white-space: nowrap; }
+@media (max-width: 560px) {
+	.mcp-config__header-container { align-items: stretch; }
+	.mcp-config__search-box { width: 100%; }
+	.dui-input-wrapper.mcp-config__search-input { flex: 1 1 auto; width: auto; }
+}
+
+/* 对标源：展开详情（源 service-detail 内三 span，无独立样式，补最小排版） */
+.mcp-config__service-detail {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
+  gap: 4px;
+  padding-left: 32px;
+  font-size: 12px;
+  color: #4e5969;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+.mcp-config__service-type,
+.mcp-config__service-url,
+.mcp-config__service-command {
+  font-size: 12px;
+  line-height: 20px;
+  color: #4e5969;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+/* toast：对标源 notifyText 顶部 + 复用 model-config 口径（底部居中深色） */
+.mcp-config__toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #222;
+  color: #fff;
+  padding: 8px 14px;
+  border-radius: 6px;
+  z-index: 1100;
+  font-size: 13px;
+  white-space: pre-line;
+  max-width: 80vw;
+}
+
+/* 空态图标：源 128 SVG 居中 */
+.mcp-config__empty-icon svg { display: block; width: 128px; height: 128px; }

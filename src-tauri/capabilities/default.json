@@ -1,0 +1,23 @@
+{
+  "identifier": "default",
+  "description": "主窗口：自定义标题栏（拖拽 + 最小化/最大化/关闭）+ 外链新开浏览器。远端页面是同源本地服务：网关（prod / dev 代理前门，默认 :21956）与 Vite dev :5173（web-dev-tauri.bat 直连以启用原生 HMR）；网关端口在启动前做占用预检、被占用时会动态换端口，故 url pattern 按「任意本机端口」放开（仍是 127.0.0.1/localhost 本地回环，不放外网）。仅放开窗口控制、外链白名单、目录点选与「读剪贴板文件列表」（粘贴文件取真实路径），不给文件系统读写/进程/Shell 权限。",
+  "windows": ["main"],
+  "remote": {
+    "urls": ["http://127.0.0.1:*/*", "http://localhost:*/*"]
+  },
+  "permissions": [
+    "core:default",
+    "core:window:allow-start-dragging",
+    "core:window:allow-minimize",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-close",
+    "core:window:allow-show",
+    "core:window:allow-set-focus",
+    "dialog:allow-open",
+    "allow-read-clipboard-files",
+    "allow-read-paths-info",
+    "allow-save-clipboard-image",
+    "allow-set-main-window-mode",
+    "opener:default"
+  ]
+}

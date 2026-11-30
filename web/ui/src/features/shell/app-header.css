@@ -1,0 +1,254 @@
+/* 公共 Web 头部（顶部 44px 工具条）+ App 级纵向骨架。
+ *
+ * - `.app-root` 为 App 最外层（`app/App.tsx` 装配）：纵向 = 头部 + `.app-body`（路由出口）。
+ * - `.app-body` 吃掉剩余高度；内部 home / personal 页原本按 `100vh` 铺满，
+ *   这里用「更高特异性」把它们改成 `100%` 链式铺满，不改 index.css / home-sidebar.css /
+ *   personal.css 原文件（登录页无头部，仍是满视口 `100vh`）。
+ * - 高度基准统一用 `--app-header-h`：桌面模式若改头部高度只改这一处。
+ * - 桌面（Tauri）模式同一份 DOM 兼作自定义标题栏：`data-tauri-drag-region` 提供拖拽，
+ *   右侧窗口控制按钮只在 `isDesktopShell()` 为真时渲染；浏览器模式两者都不存在。
+ */
+
+:root {
+  --app-header-h: 36px; /* 全系统浮层统一避让基准：所有 fixed 全屏遮罩/抽屉 top 取此变量，不直接写 0/inset:0 */
+}
+
+.app-root {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background: #ffffff;
+}
+.app-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ---- 高度基准修正（原页面按 100vh 写死，现在头部占了 --app-header-h） ---- */
+.app-body > .home-shell {
+  flex: 1;
+  height: 100%;
+  min-height: 0;
+}
+/* personal 是整页滚动语义（原 min-height:100vh 让 body 滚），这里保留滚动能力：
+   外层吃掉剩余高度并自己滚，内层仍按 min-height 撑满。 */
+.app-body > .personal-standalone {
+  flex: 1;
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+}
+.app-body .personal-center {
+  height: auto;
+  min-height: 100%;
+}
+/* 技能详情弹窗 Tab 内容原本按「满视口 - 200px」算高度，减去头部高度避免超出窗口 */
+.app-root .skill-detail-dialog__tab-content {
+  height: calc(100vh - var(--app-header-h) - 200px);
+}
+
+/* ---- 头部本体 ---- */
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  height: var(--app-header-h);
+  padding: 0 12px 0 16px;
+  background: #ffffff;
+  border-bottom: 1px solid #e6e8eb;
+  box-sizing: border-box;
+  user-select: none;
+  z-index: 20;
+}
+.app-header__spacer {
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
+}
+.app-header__user {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  background: transparent;
+  color: #1e1f1f;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+.app-header__user:hover {
+  background: #f5f7fa;
+}
+.app-header__user.is-active {
+  background: #e6f2ff;
+  color: #0080ff;
+}
+.app-header__user:focus-visible {
+  outline: 2px solid #0080ff;
+  outline-offset: 1px;
+}
+/* Tooltip 触发器默认 inline-block（index.css），在 flex 头部里需按行内 flex 对齐 */
+.app-header .tooltip-popup-trigger {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+
+/* ---- 用户入口 hover 下拉（个人中心 / 退出登录） ---- */
+/* wrapper：hover 判定挂这里，按钮和菜单同属一个悬停区域，鼠标移动途中菜单不闪没 */
+.app-header__user-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+/* 菜单本体：默认隐藏，hover / 键盘聚焦时展开；pt-1 属于自身 padding，补住与按钮的缝隙 */
+.app-header__user-menu {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  display: none;
+  /* 间距用 padding 而非 margin：padding 属于元素自身，鼠标从按钮移到菜单
+     途中不会离开 hover 热区，菜单不会闪没（与源个人中心气泡同口径）。 */
+  padding-top: 4px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  z-index: 30;
+}
+.app-header__user-wrap:hover .app-header__user-menu,
+.app-header__user-wrap.is-open .app-header__user-menu,
+.app-header__user-wrap:focus-within .app-header__user-menu {
+  display: block;
+}
+/* 内层卡片：白底圆角阴影（外层 .app-header__user-menu 是透明热区层） */
+.app-header__user-menu-card {
+  width: 132px;
+  padding: 6px;
+  background: #ffffff;
+  border: 1px solid #e6e8eb;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(30, 31, 31, 0.1);
+  box-sizing: border-box;
+}
+.app-header__user-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #1e1f1f;
+  font-size: 13px;
+  line-height: 18px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.app-header__user-menu-item svg {
+  flex: none;
+  color: #8e9091;
+  transition: color 120ms ease;
+}
+.app-header__user-menu-item:hover {
+  background: #f5f7fa;
+  color: #0080ff;
+}
+.app-header__user-menu-item:hover svg {
+  color: #0080ff;
+}
+.app-header__user-menu-item--danger {
+  color: #f53f3f;
+}
+.app-header__user-menu-item--danger svg {
+  color: #f53f3f;
+}
+.app-header__user-menu-item--danger:hover {
+  background: #fef1f1;
+  color: #f53f3f;
+}
+.app-header__user-menu-item--danger:hover svg {
+  color: #f53f3f;
+}
+.app-header__user-menu-item:focus-visible {
+  outline: 2px solid #0080ff;
+  outline-offset: -2px;
+}
+
+/* ---- 窗口控制（仅桌面模式渲染） ---- */
+.app-header__win {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 4px;
+}
+.app-header__win-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+.app-header__win-btn:hover {
+  background: #f5f7fa;
+}
+.app-header__win-btn--close:hover {
+  background: #f53f3f;
+}
+.app-header__win-btn--close:hover svg path {
+  stroke: #ffffff;
+}
+.app-header__win-btn:focus-visible {
+  outline: 2px solid #0080ff;
+  outline-offset: 1px;
+}
+
+/* 窄屏抽屉遮罩原为 fixed 全屏，加了头部后会连头部一起盖住（点用户 icon 无效）；
+   限定在 home-shell 内（home-shell 自身 position:relative，absolute 即「头部以下」）。 */
+.app-root .home-drawer-backdrop {
+  position: absolute;
+}
+
+/* ---- 登录页在桌面壳内（App.tsx 极简标题栏 + .app-body 出口） ---- */
+/* 登录页根节点原本按 `100vh` 铺满；进壳后改为 `100%` 链式铺满并自己滚动，头部 36px 不再撑出外层滚动条。 */
+.app-body > .gl-login-page,
+.app-body .gl-login-page {
+  height: 100%;
+  min-height: 100%;
+  overflow-y: auto;
+}
+.app-body > .login-page,
+.app-body .login-page {
+  height: 100%;
+  min-height: 100%;
+  overflow-y: auto;
+}
+/* 极简标题栏：登录页专用（无用户 icon，只有拖拽区 + 窗口控制），其余与公共头部一致。 */
+.app-header--minimal {
+  justify-content: flex-end;
+}
+
+@media (max-width: 799px) {
+  .app-header {
+    padding: 0 8px;
+  }
+}

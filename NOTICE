@@ -1,0 +1,78 @@
+NOTICE
+WarrenQ F1 开源版 (WarrenQ F1 Open-source Edition)
+Copyright 2026 Shanghai JuYuan Data Service Co., Ltd.
+This product includes software developed at Shanghai JuYuan Data Service Co., Ltd.
+This product is licensed under the Apache License, Version 2.0 (the "License"). You may obtain a copy of the License at:
+http://www.apache.org/licenses/LICENSE-2.0
+Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.
+
+Part 1: Scope of Open-source Release (开源范围说明)
+This repository contains the WarrenQ F1 workbench UI, the Codex-based agent runtime, WarrenQ sign-in and registration interfaces, MCP integrations, and clients for Gildata services. It includes native Gildata financial query tools and built-in skills including html-design. Experts can be installed on demand from the WarrenQ expert catalog.
+
+The html-design skill was developed by Shanghai JuYuan Data Service Co., Ltd. See its LICENSE under codex-rs/skills/src/assets/samples/html-design for the terms applicable to first-party content. Third-party components retain their own licenses and notices.
+
+Access to WarrenQ accounts, Gildata data and hosted models, and other hosted services depends on the account and deployment. The service implementations and licensed datasets are provided separately.
+
+Part 2: Third-Party Software Notices (第三方软件声明)
+This part identifies third-party software included in this repository. The Skill-related notices below cover only the general-purpose built-in Skills and associated assets distributed with the repository.
+
+The third-party built-in Skills and assets retain their respective licenses and attribution notices. The Apache-2.0 license for this project does not replace the individual licenses identified below. Applicable copyright notices, license texts and upstream NOTICE files must be retained with redistributed copies as required by the relevant license.
+
+This product includes third-party software components. The following is a list of these components and their respective copyright notices. We express our gratitude to the open-source community.
+
+1. Core Agent Base
+   Component:  openai/codex
+   Copyright: Copyright 2025 OpenAI
+   License: Apache License 2.0
+   Source: https://github.com/openai/codex
+   Notice: This product includes software developed at OpenAI.
+   The original Codex CLI is licensed under the Apache License, Version 2.0.
+   A copy of the Apache License 2.0 is included in the LICENSE file of this repository.
+   WarrenQ F1 includes modifications developed by Shanghai JuYuan Data Service Co., Ltd.
+
+2. Third-Party General-Purpose Built-in Skills and Associated Assets (第三方通用内置技能与随附组件)
+OpenAI system skills (Apache-2.0).  The imagegen, openai-docs and skill-creator skills carry their Apache-2.0 license texts. The review-agent skill is from OpenAI Codex and is covered by its Apache-2.0 license.
+https://github.com/openai/skills/tree/main/skills/.system
+https://github.com/openai/codex
+
+Vercel find-skills (MIT).  Adapted from Vercel's find-skills. Copyright (c) 2026 Vercel, Inc. Redistributed copies must retain the applicable MIT copyright notice and full license text.
+https://github.com/vercel-labs/skills/blob/d6b37f62ae23/LICENSE
+The full MIT license text and copyright notice are included in the find-skills/LICENSE file distributed with this Skill.
+
+Markdown Converter 1.0.0 (MIT-0 on ClawHub).  Based on Peter Steinberger's ClawHub release. The license is declared as MIT-0 by the publisher. Note: ClawHub is a community skill marketplace operated by OpenClaw; the original source repository for this skill is not explicitly lined. The local copy adds a front-matter setting. Users should independently verify the skill’s security posture before deployment.
+https://clawhub.ai/steipete/skills/markdown-converter
+
+Apache ECharts 6.1.0 (Apache-2.0).  Bundled with html-design. Copyright 2017-2026 The Apache Software Foundation. The distribution retains the upstream license and attribution notice alongside the asset.
+https://github.com/apache/echarts/blob/6.1.0/NOTICE
+
+Anthropic document skills: docx, pdf, pptx and xlsx (Apache-2.0). These skills are distributed with their respective LICENSE.txt files containing the Apache License, Version 2.0. The individual license files are retained.
+Sources:
+https://github.com/anthropics/skills/tree/main/skills/docx
+https://github.com/anthropics/skills/tree/main/skills/pdf
+https://github.com/anthropics/skills/tree/main/skills/pptx
+https://github.com/anthropics/skills/tree/main/skills/xlsx
+
+Marked 18.0.14 (MIT; additional third-party notices are included in its LICENSE file). A dependency of html-design. Copyright (c) 2018+, MarkedJS (https://github.com/markedjs/). Copyright (c) 2011-2018, Christopher Jeffrey (https://github.com/chjj/). When installed, the complete LICENSE file, including its Markdown third-party notices, is in html-design/node_modules/marked/LICENSE. Retain it when redistributing the dependency.
+Source: https://github.com/markedjs/marked
+
+Parse5 7.2.1 (MIT). A dependency of html-design. Copyright (c) 2013-2019 Ivan Nikulin (ifaaan@gmail.com, https://github.com/inikulin). The installed dependency provides its copyright notice and license text at html-design/node_modules/parse5/LICENSE.
+Source: https://github.com/inikulin/parse5
+
+Entities 4.5.0 (BSD-2-Clause). A dependency of parse5. Copyright (c) Felix Böhm. All rights reserved. The installed dependency provides the copyright notice, redistribution conditions and disclaimer at html-design/node_modules/entities/LICENSE.
+Source: https://github.com/fb55/entities
+
+
+Additional component notices are included in third_party/voice/NOTICE.md, third_party/wezterm/LICENSE, and codex-rs/vendor/bubblewrap/COPYING and LICENSE.
+
+Part 3: Historical Source & License Disclosure (历史来源与许可风险披露)
+Part 2 identifies the sources and applicable licenses for the listed components. Historical components still undergoing provenance or licensing review are outside the release scope.
+If you are a copyright owner and believe that any code in this repository infringes upon your rights, or if you have concerns regarding the applicable license of a specific historical component, please contact us immediately at Rights inquiries. Copyright owners may report concerns to hundsun-juyuan@gildata.com. We will review reports and take appropriate actions, including but not limited to modifying the license declaration or removing the disputed code from future releases.
+Downstream use. All downstream users, redistributors, and derivative work developers must independently review, fully understand, and strictly comply with the license terms applicable to each individual third-party component. This including, but is not limited to, meeting all attribution requirements, complying with source code disclosure obligations, and adhering to any redistribution restrictions specified in the corresponding license agreement. Review and comply with the license that applies to each component.
+
+
+Part 4: Trademark Notice (商标声明)
+The Apache License 2.0 does not grant permission to use the trade names, trademarks, service marks, or product names of Shanghai JuYuan Data Service Co., Ltd., except as required for reasonable and customary use in describing the origin of the Work. The names " WarrenQ ", " JuYuan Data", and the A logo are trademarks of Shanghai JuYuan Data Service Co., Ltd. For detailed guidelines, please refer to the TRADEMARK POLICY.
+
+
+Part 5: Privacy & Data Security Disclaimer (隐私与数据安全免责声明)
+WarrenQ F1 can run on your own machine or server. Account and service requests go to the configured WarrenQ services. Model providers receive the inputs required for inference, and configured tools and messaging integrations receive data needed to perform their requests. See PRIVACY.md for details.

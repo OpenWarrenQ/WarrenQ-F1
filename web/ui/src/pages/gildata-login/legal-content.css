@@ -1,0 +1,56 @@
+/*
+ * 法务文本正文的排版样式（服务协议 / 隐私政策页共用）。
+ * 移植自源模块 styles/legal-content.css，token 变量替换为对应色值。
+ */
+
+.legal-content h1 {
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 45px;
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.legal-content h2 {
+  font-weight: 600;
+  margin: 20px 0 8px;
+}
+
+.legal-content h2:first-child {
+  margin-top: 0;
+}
+
+.legal-content p {
+  margin-bottom: 12px;
+}
+
+.legal-content p:last-child {
+  margin-bottom: 0;
+}
+
+/* 原稿内嵌的表格（个人信息收集清单、权益边界等） */
+.legal-content .legal-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0 16px;
+}
+
+.legal-content .legal-table th,
+.legal-content .legal-table td {
+  border: 1px solid #e6e8eb;
+  padding: 8px 12px;
+  text-align: left;
+  vertical-align: top;
+  line-height: 22px;
+  word-break: break-word;
+}
+
+.legal-content .legal-table th {
+  background-color: #f5f7fa;
+  font-weight: 600;
+}
+
+.legal-content .legal-table th:first-child,
+.legal-content .legal-table td:first-child {
+  white-space: nowrap;
+}

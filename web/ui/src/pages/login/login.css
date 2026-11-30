@@ -1,0 +1,231 @@
+/* 登录页样式：正式 login 常驻路由，随主包下发。 */
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 16px;
+  background:
+    radial-gradient(1200px 600px at 20% -10%, rgba(64, 120, 255, 0.22), transparent 60%),
+    radial-gradient(1000px 500px at 90% 110%, rgba(46, 204, 160, 0.16), transparent 60%),
+    linear-gradient(180deg, #0d1117 0%, #0b0e14 100%);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  background: rgba(22, 27, 38, 0.92);
+  border: 1px solid #2a3346;
+  border-radius: 16px;
+  padding: 28px 28px 24px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(8px);
+}
+
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.login-logo {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #4078ff, #2ecca0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 800;
+  font-size: 18px;
+}
+
+.login-brand-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: #e6e6e6;
+}
+
+.login-title {
+  margin: 12px 0 4px;
+  font-size: 24px;
+  line-height: 1.25;
+  color: #fff;
+}
+
+.login-subtitle {
+  margin: 0 0 20px;
+  font-size: 13px;
+  color: #9aa4b5;
+}
+
+.login-ucf-tip {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  background: rgba(46, 204, 160, 0.1);
+  border: 1px solid rgba(46, 204, 160, 0.35);
+  color: #7de3bb;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.login-error {
+  background: rgba(255, 92, 92, 0.1);
+  border: 1px solid rgba(255, 92, 92, 0.4);
+  color: #ff9d9d;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+.login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.login-field label {
+  font-size: 13px;
+  color: #9aa4b5;
+}
+
+.login-field input {
+  background: #0f1420;
+  border: 1px solid #343b49;
+  color: #e6e6e6;
+  border-radius: 10px;
+  padding: 11px 12px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.login-field input:focus {
+  border-color: #4078ff;
+}
+
+.login-field input:disabled {
+  opacity: 0.6;
+}
+
+.login-password-wrap {
+  position: relative;
+}
+
+.login-password-wrap input {
+  width: 100%;
+  box-sizing: border-box;
+  padding-right: 64px;
+}
+
+.login-password-toggle {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: #9aa4b5;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 6px 8px;
+}
+
+.login-password-toggle:hover {
+  color: #e6e6e6;
+}
+
+.login-submit {
+  width: 100%;
+  margin-top: 6px;
+  background: linear-gradient(135deg, #4078ff, #2f5fe0);
+  border: none;
+  color: #fff;
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 0.15s, transform 0.05s;
+}
+
+.login-submit:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.login-submit:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.login-submit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.login-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.login-ghost-btn {
+  flex: 1;
+  background: #1a2232;
+  border: 1px solid #343b49;
+  color: #cfd6e2;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.login-ghost-btn:hover:not(:disabled) {
+  background: #232c42;
+}
+
+.login-meta {
+  margin-top: 16px;
+  font-size: 12px;
+  color: #6b7689;
+  line-height: 1.6;
+}
+
+.login-success {
+  text-align: left;
+}
+
+.login-success-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(46, 204, 160, 0.12);
+  border: 1px solid rgba(46, 204, 160, 0.4);
+  color: #7de3bb;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+.login-user {
+  background: #0f1420;
+  border: 1px solid #2a3346;
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 13px;
+  color: #cfd6e2;
+  line-height: 1.8;
+  margin-bottom: 12px;
+  word-break: break-all;
+}
+
+.login-user b {
+  color: #fff;
+}

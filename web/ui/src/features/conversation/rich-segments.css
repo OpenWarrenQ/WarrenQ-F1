@@ -1,0 +1,96 @@
+/* 富分段 chip 样式：复用 Composer `ql-skill-chip` 结构，作用域换成 .rich-segments。 */
+.rich-segments {
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+.rich-segments__text {
+  white-space: pre-wrap;
+}
+/* 技能 chip（对标 .app-composer .ql-skill-chip-content 紫底 + 图标 + 名称）。 */
+.rich-segments .ql-skill-chip {
+  display: inline-block;
+  vertical-align: middle;
+  user-select: all;
+  max-width: 100%;
+}
+.rich-segments .ql-skill-chip-content,
+.rich-segments .ql-file-card-content {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  overflow: hidden;
+  margin: 0 2px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  color: #1e1f1f;
+  font-size: 13px;
+  line-height: 20px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+.rich-segments .ql-skill-chip-content {
+  background: #f1e2fa;
+}
+.rich-segments .ql-file-card-content {
+  background: none;
+  border: 1px solid #e6e8eb;
+}
+.rich-segments .ql-skill-chip-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  margin-right: 4px;
+  vertical-align: sub;
+}
+.rich-segments .ql-file-card-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-right: 4px;
+  vertical-align: sub;
+}
+.rich-segments .ql-file-card-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  stroke: none;
+}
+.rich-segments .ql-skill-chip-label,
+.rich-segments .ql-file-card-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rich-segments .ql-expert-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 2px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #f7eddb;
+  font-size: 13px;
+  line-height: 20px;
+  vertical-align: middle;
+  user-select: all;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.rich-segments .ql-expert-chip-avatar {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  object-fit: cover;
+}

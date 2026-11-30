@@ -1,0 +1,278 @@
+/* home/task 气泡样式（源 `styles/chat-standalone/chat-bubbles.css:1-86` + `styles/chat/grouped.css:15-56` 收/发复刻）。 */
+/* 只复刻收/发气泡本体 + footer 对齐 + 删除红hover，不含 tool/plan/share-round/连续32px（目标用 gap:18px）。 */
+
+/* 源 chat-bubbles.css:15-17 `.chat-bubble { background: transparent; }`：气泡底默认透明，发送蓝泡再覆盖。 */
+.chat-msg .chat-bubble {
+  background: transparent;
+}
+
+/* user 蓝泡：圆角8px + #d6ebff；长文本限高200px隐滚动条（源 .user-chat-text）。 */
+.chat-msg--user .chat-group-messages {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+.chat-msg--user .chat-bubble.user-chat-text {
+  width: fit-content;
+  max-width: min(80%, 760px);
+  min-width: 0;
+  padding: 10px 14px;
+  border: none;
+  border-radius: 8px;
+  background: #d6ebff;
+  font-size: 14px;
+  line-height: 1.7;
+  box-shadow: none;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+.chat-bubble.user-chat-text {
+  max-height: 200px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.chat-bubble.user-chat-text::-webkit-scrollbar {
+  display: none;
+}
+
+/* assistant 透明无头像（源 .chat-group.assistant .bubble）。 */
+.chat-msg--agent .chat-group-messages {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+.chat-msg--agent .chat-bubble.fade-in {
+  padding: 2px 0 2px 1px;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* 源 grouped.css:35-37 user footer 右对齐；48-50 assistant footer 占满行。 */
+.chat-msg--user .chat-group-footer {
+  justify-content: flex-end;
+}
+.chat-msg--agent .chat-group-footer {
+  width: 100%;
+}
+
+/* footer 条：发送者 + 时间 + 复制 + TTS（源 grouped-render.ts:411-456；分享按钮已按需求隐藏）。 */
+.chat-group-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 10px 0 0;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.chat-sender-name {
+  font-size: 12px;
+  line-height: 18px;
+  color: #1e1f1f;
+  font-weight: 500;
+}
+.chat-group-timestamp {
+  font-size: 12px;
+  line-height: 18px;
+  color: #8e9091;
+}
+.divider-line {
+  width: 1px;
+  height: 12px;
+  background: #e6e8eb;
+  flex-shrink: 0;
+}
+.btn.btn--xs.chat-copy-btn,
+.btn.btn--xs.chat-tts-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px;
+  height: 24px;
+  border: none;
+  background: transparent;
+  color: #55575a;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: 4px;
+}
+.btn.btn--xs.chat-copy-btn:hover,
+.btn.btn--xs.chat-tts-btn:hover {
+  background: #f2f4f6;
+  color: #1e1f1f;
+}
+.btn.btn--xs.chat-tts-btn--active {
+  color: #0080ff;
+}
+.chat-copy-btn__icon,
+.chat-tts-btn svg {
+  display: inline-flex;
+}
+.chat-copy-btn__label {
+  font-size: 12px;
+}
+.chat-group-delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 6px;
+  height: 24px;
+  border: none;
+  background: transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  color: #1e1f1f;
+  font-size: 12px;
+}
+.chat-group-delete:hover {
+  background: #fef2f2;
+}
+/* 源 chat-bubbles.css:40-45 删除 hover 红图标（源 stroke #F53F3F），只复刻颜色不改尺寸/布局。 */
+.chat-group-delete:hover svg path {
+  stroke: #f53f3f !important;
+}
+.chat-group-delete svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* markdown 正文（assistant 气泡用，user 保持 <pre> 原文）。 */
+.md-content {
+  font-size: 14px;
+  line-height: 1.7;
+  color: #1e1f1f;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.md-content > *:first-child { margin-top: 0; }
+.md-content > *:last-child { margin-bottom: 0; }
+.md-p { margin: 0 0 8px; }
+.md-h1 { font-size: 18px; line-height: 1.4; margin: 12px 0 8px; font-weight: 700; }
+.md-h2 { font-size: 16px; line-height: 1.4; margin: 12px 0 8px; font-weight: 700; }
+.md-h3 { font-size: 15px; line-height: 1.5; margin: 10px 0 6px; font-weight: 600; }
+.md-h4 { font-size: 14px; line-height: 1.5; margin: 10px 0 6px; font-weight: 600; }
+.md-ul, .md-ol { margin: 0 0 8px; padding-left: 20px; }
+.md-li { margin: 2px 0; }
+.md-task-check { margin-right: 6px; }
+.md-link { color: #0b6bff; text-decoration: none; }
+.md-link:hover { text-decoration: underline; }
+.md-strong { font-weight: 700; }
+.md-em { font-style: italic; }
+.md-del { text-decoration: line-through; color: #55575a; }
+.md-quote {
+  margin: 0 0 8px;
+  padding: 6px 10px;
+  border-left: 3px solid #d6ebff;
+  background: #f6f9ff;
+  color: #333638;
+  border-radius: 0 6px 6px 0;
+}
+.md-hr { border: none; border-top: 1px solid #e6e8eb; margin: 10px 0; }
+.md-inline-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  background: #f2f4f6;
+  border: 1px solid #e6e8eb;
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+.md-pre {
+  margin: 0 0 8px;
+  padding: 10px 12px;
+  background: #f6f8fa;
+  border: 1px solid #e6e8eb;
+  border-radius: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  min-width: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.6;
+  white-space: pre;
+  overscroll-behavior-x: contain;
+}
+.md-codeblock-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  min-width: 0;
+}
+.md-codeblock-lang {
+  display: inline-block;
+  font-size: 11px;
+  line-height: 16px;
+  color: #55575a;
+  background: #eef1f4;
+  border: 1px solid #e6e8eb;
+  border-radius: 4px;
+  padding: 0 6px;
+}
+.md-codeblock-copy {
+  margin-left: auto;
+  flex-shrink: 0;
+  padding: 0 8px;
+  height: 22px;
+  border: 1px solid #e6e8eb;
+  border-radius: 6px;
+  background: #fff;
+  color: #6b7280;
+  font-size: 12px;
+  line-height: 20px;
+  cursor: pointer;
+}
+.md-codeblock-copy:hover {
+  background: #f2f4f6;
+  color: #1e1f1f;
+}
+.md-codeblock-code {
+  display: block;
+  font-family: inherit;
+  white-space: pre;
+  min-width: 0;
+}
+.md-table-wrap { overflow-x: auto; margin: 0 0 8px; max-width: 100%; overscroll-behavior-x: contain; }
+.md-table { border-collapse: collapse; width: 100%; min-width: 480px; font-size: 13px; }
+.md-th, .md-td { border: 1px solid #e6e8eb; padding: 6px 10px; text-align: left; }
+.md-th { background: #f2f4f6; font-weight: 600; }
+.md-img-link { display: inline-block; max-width: 100%; }
+.md-img {
+  display: block;
+  max-width: min(100%, 480px);
+  height: auto;
+  border-radius: 8px;
+  border: 1px solid #e6e8eb;
+  background: #f6f8fa;
+}
+.chat-cron-run {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 20px;
+  color: #666b74;
+}
+
+.chat-monitor-result {
+  margin: 0 0 6px;
+  color: #4b5362;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.chat-monitor-result[data-result="hit"] {
+  color: #8b4f0f;
+}

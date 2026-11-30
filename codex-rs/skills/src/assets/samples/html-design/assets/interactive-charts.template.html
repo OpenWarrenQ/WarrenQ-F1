@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>运营指标 · 交互图表示例</title>
+<style>
+:root{--header-bg: #17324D;--header-text: #FFFFFF;--header-muted: #DCE7F2;--header-link: #DCE7F2;--header-edge: #4E8DC1;--ink:#20272c;--muted:#59636e;--line:#dce1e5;--blue:#245ec7;--red:#a33445;--green:#21704d;--amber:#875b13;--paper:#f5f7fa;--font-body:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:1rem;line-height:1.75;letter-spacing:0}
+main,nav{max-width:1200px;margin:auto;padding:24px}h1{font-size:1.875rem;line-height:1.35;margin:12px 0;font-weight:700}h2{font-size:1.375rem;line-height:1.4;margin:0 0 16px}h3{font-size:1.125rem;line-height:1.5;margin:20px 0 8px}p{margin:12px 0;overflow-wrap:break-word}.muted,small{color:var(--muted)}small,.source{font-size:.8125rem;line-height:1.6}
+nav{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px 24px;padding-block:12px;z-index:2;font-size:.875rem}a{color:var(--blue);text-decoration:underline;text-underline-offset:3px}nav a{text-decoration:none}a:hover,nav a[aria-current]{text-decoration:underline}a:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:4px}section{padding:36px 0}
+.tag{display:inline-block;padding:3px 8px;font-size:.8125rem;border-radius:4px;background:#e8edf2;color:#43505c;line-height:1.6;vertical-align:middle}.good{background:#e2f1e8;color:var(--green)}.warn{background:#fff0d3;color:var(--amber)}.risk{background:#f8e4e7;color:var(--red)}.tag--inverse{background:#253847;color:#edf2f7}
+.table-scroll{overflow:auto;background:#fff;border-block:1px solid var(--line)}table{border-collapse:collapse;width:100%;font-size:.875rem;line-height:1.5}th,td{padding:14px 16px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:700;color:var(--ink);background:#eef2f6}tbody tr:hover{background:#f0f5fc}.num{text-align:right;font-variant-numeric:tabular-nums}summary{cursor:pointer;color:var(--blue);font-size:.875rem}details{margin:16px 0}.source{border-top:1px solid var(--line);padding-top:20px}.citation{font-size:.75em}footer{margin-top:24px}
+@media(max-width:680px){main,nav{padding-inline:16px}h1{font-size:1.5rem}section{padding-block:28px}nav{gap:8px 16px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+@media print{nav{position:static}.table-scroll{overflow:visible}table{min-width:0;table-layout:fixed}th,td{padding:6px;overflow-wrap:break-word}}
+
+main,nav{max-width:1120px}.chart-block{min-width:0}.chart{height:320px;width:100%;background:#fff;outline-offset:3px}.chart:focus-visible{outline:2px solid var(--blue)}section{border-bottom:1px solid var(--line)}
+@media(max-width:600px){.chart{height:280px}}@media print{.chart-block{break-inside:avoid}}
+.report-header {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 28px 32px;
+  border-radius: 6px;
+  border-bottom: 3px solid var(--header-edge);
+  background: var(--header-bg);
+  color: var(--header-text);
+  overflow-wrap: break-word;
+}
+.report-header h1 { color: var(--header-text); }
+.report-header .muted, .report-header small { color: var(--header-muted); }
+.report-header a { color: var(--header-link); text-decoration: underline; }
+.report-header a:focus { outline: 2px solid var(--header-link); outline-offset: 3px; }
+.report-header .tag--inverse { color: #EDF2F7; background: #253847; }
+.report-header--soft {
+  --header-bg: #EAF1FA;
+  --header-text: #163651;
+  --header-muted: #425E79;
+  --header-link: #245EC7;
+  --header-edge: #245EC7;
+}
+@media (max-width: 680px) {
+  .report-header { padding: 20px 16px; }
+}
+@media print {
+  .report-header, .report-header--soft {
+    --header-bg: #FFFFFF;
+    --header-text: #20272C;
+    --header-muted: #43505C;
+    --header-link: #245EC7;
+    --header-edge: #DCE1E5;
+  }
+  .report-header .tag--inverse { color: #43505C; background: #E8EDF2; }
+}
+
+/* Navigation owns its container; no-JS keeps native links in normal flow. */
+.report-layout{--report-sticky-top:0px;--report-anchor-offset:16px;max-width:1360px;margin:auto;padding:24px;min-width:0}
+.report-layout>main{min-width:0;max-width:none;margin:0;padding:0}
+.report-nav{margin:0 0 24px;padding:0;background:#fff;border:1px solid var(--line);border-radius:5px;font-size:.875rem}
+.report-nav>summary{padding:12px 16px;color:var(--ink);overflow-wrap:break-word}
+.report-nav .nav-current{display:inline-block;max-width:calc(100% - 5em);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom;font-weight:400;color:var(--muted);margin-left:8px}
+.report-nav .chapter-links{position:static;max-width:none;margin:0;padding:12px;display:flex;flex-wrap:wrap;gap:4px 12px;border:0;overflow:auto}
+.report-nav .chapter-links a{padding:6px 8px;min-width:0;overflow-wrap:anywhere;line-height:1.6}
+.report-nav a[aria-current]{font-weight:700;text-decoration:underline;background:#eaf0fc}
+.report-layout [id]{scroll-margin-top:var(--report-anchor-offset)}
+.report-layout[data-nav-mode]>.report-nav{position:sticky;top:var(--report-sticky-top);z-index:3}
+.report-layout[data-nav-mode="side"]{display:grid;grid-template-columns:var(--report-toc-width,192px) minmax(0,1fr);gap:24px}
+[data-nav-mode="side"]>.report-nav{align-self:start;margin:0}
+[data-nav-mode="side"] .chapter-links{display:block;max-height:var(--report-list-height,60vh)}
+[data-nav-mode="side"] .chapter-links a{display:block}
+[data-nav-mode="side"]>.report-nav>summary{display:block;cursor:default;list-style:none}
+[data-nav-mode="side"]>.report-nav>summary::-webkit-details-marker{display:none}
+[data-nav-mode="side"] .nav-current{display:none}
+[data-nav-mode="bar"]>.report-nav>summary{display:none}
+[data-nav-mode="compact"]>.report-nav>summary{display:list-item;cursor:pointer;margin:0;white-space:nowrap}
+[data-nav-mode="compact"]>.report-nav[open] .chapter-links{position:absolute;top:100%;left:-1px;right:-1px;display:block;background:#fff;border:1px solid var(--line);max-height:var(--report-list-height,45vh)}
+[data-nav-mode="compact"] .chapter-links a{display:block}
+.report-layout[data-nav-static]>.report-nav{position:relative;top:auto}
+.report-layout[data-nav-static][data-nav-mode="compact"]>.report-nav[open] .chapter-links{position:static;border-width:1px 0 0}
+@media(max-width:680px){.report-layout{padding:16px}}
+@media print{.report-layout,.report-layout[data-nav-mode="side"]{display:block;padding:0;max-width:none;--report-anchor-offset:0px!important}.report-layout>.report-nav{display:none}.report-layout [id]{scroll-margin-top:0}}
+</style></head><body><div class="report-layout" data-report-layout data-content-min="720" data-toc-width="192"><details class="report-nav" open><summary>目录 <span class="nav-current"></span></summary><nav class="chapter-links" aria-label="章节"><a href="#section-trend">响应趋势</a><a href="#section-bars">工单比较</a><a href="#section-heat">每日分布</a></nav></details><main>
+<header class="report-header"><small>示例数据 · 非真实业务</small><h1>服务运营指标</h1><p>9 月 19 日至 23 日。响应时间逐步下降，支付服务仍高于账户服务。<sup class="citation"><a id="cite-1" href="#source-1" aria-label="来源 1">[1]</a></sup></p></header>
+<section id="section-trend"><h2>响应时间趋势</h2><small>单位：ms · 来源：示例数据</small><div class="chart-block"><div id="trend" class="chart"></div></div><details data-print-expand><summary>数值明细</summary><div class="table-scroll" tabindex="0" role="region" aria-label="数值明细，可横向滚动"><table><thead><tr><th>日期</th><th>支付服务</th><th>账户服务</th></tr></thead><tbody><tr><td>09-19</td><td>310</td><td>151</td></tr><tr><td>09-20</td><td>295</td><td>155</td></tr><tr><td>09-21</td><td>290</td><td>146</td></tr><tr><td>09-22</td><td>275</td><td>141</td></tr><tr><td>09-23</td><td>260</td><td>135</td></tr></tbody></table></div></details></section>
+<section id="section-bars"><h2>待处理工单</h2><small>单位：件 · 9 月 23 日 · 来源：示例数据</small><div class="chart-block"><div id="bars" class="chart"></div></div><p>支付服务 22 件，账户服务 10 件，检索服务 6 件。</p></section>
+<section id="section-heat"><h2>服务与日期分布</h2><small>每日新增工单，单位：件 · 来源：示例数据</small><div class="chart-block"><div id="heat" class="chart"></div></div><details data-print-expand><summary>数值明细</summary><div class="table-scroll" tabindex="0" role="region" aria-label="数值明细，可横向滚动"><table><thead><tr><th>服务</th><th>09-21</th><th>09-22</th><th>09-23</th></tr></thead><tbody><tr><td>支付</td><td>8</td><td>6</td><td>4</td></tr><tr><td>账户</td><td>4</td><td>3</td><td>2</td></tr></tbody></table></div></details></section>
+<footer id="source-1" class="source">[1] 本页为虚构运营数据的交互示例，所有图表明细保留在各节中，不代表真实业务。 <a href="#cite-1">返回引用</a></footer></main></div>
+<script type="application/json" data-report-chart>{"id":"trend","label":"两项服务响应时间趋势","unit":"ms","option":{"xAxis":{"type":"category","data":["09-19","09-20","09-21","09-22","09-23"]},"yAxis":{"type":"value","name":"ms"},"series":[{"name":"支付服务","type":"line","data":[310,295,290,275,260]},{"name":"账户服务","type":"line","data":[151,155,146,141,135]}]}}</script>
+<script type="application/json" data-report-chart>{"id":"bars","label":"待处理工单比较","unit":"件","option":{"xAxis":{"type":"category","data":["支付服务","账户服务","检索服务"]},"yAxis":{"type":"value","name":"件"},"series":[{"name":"待处理","type":"bar","data":[22,10,6],"barMaxWidth":48}]}}</script>
+<script type="application/json" data-report-chart>{"id":"heat","label":"服务每日新增工单","unit":"件","option":{"grid":{"left":55,"right":20,"top":25,"bottom":70},"xAxis":{"type":"category","data":["09-21","09-22","09-23"],"splitArea":{"show":true}},"yAxis":{"type":"category","data":["支付","账户"]},"visualMap":{"min":0,"max":8,"orient":"horizontal","left":"center","bottom":0,"inRange":{"color":["#eaf0fc","#245ec7"]}},"series":[{"type":"heatmap","data":[[0,0,8],[1,0,6],[2,0,4],[0,1,4],[1,1,3],[2,1,2]],"label":{"show":true}}]}}</script>
+<script>
+
+
+// Adaptive directory: scoped container, native links, optional observer enhancement.
+(function(){
+  document.querySelectorAll('[data-report-layout]').forEach(function(shell){
+    const menu=shell.querySelector('.report-nav'), list=menu.querySelector('.chapter-links');
+    const summary=menu.querySelector('summary'), label=menu.querySelector('.nav-current');
+    const main=shell.querySelector('main'), root=shell.closest('[data-report-scroll]');
+    const owner=root||window, observed=typeof ResizeObserver==='function';
+    let links=[], targets=[], queued=false, needsLayout=false, offset=16, current=null, lastOpen=menu.open;
+    const rootTop=()=>root?root.getBoundingClientRect().top+root.clientTop:0;
+    const rootHeight=()=>root?root.clientHeight:window.innerHeight;
+    const scrollTop=()=>root?root.scrollTop:window.scrollY;
+    function sync(){
+      let active=links[0];
+      targets.forEach((target,i)=>{if(target&&target.getBoundingClientRect().top<=rootTop()+offset+1)active=links[i];});
+      if(scrollTop()>0&&main.getBoundingClientRect().bottom<=rootTop()+rootHeight()+2)active=links[links.length-1];
+      links.forEach(a=>{if(a===active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});
+      if(current!==active){current=active;label.textContent=active?'· '+active.textContent.trim():'';}
+    }
+    function layout(){
+      const width=shell.clientWidth;
+      if(!width)return;
+      const style=getComputedStyle(shell), pad=parseFloat(style.paddingLeft)+parseFloat(style.paddingRight);
+      const top=parseFloat(style.getPropertyValue('--report-sticky-top'))||0;
+      const height=Math.max(0,rootHeight()-top), toc=Number(shell.dataset.tocWidth)||192;
+      const content=Number(shell.dataset.contentMin)||720;
+      const old=shell.dataset.navMode, opened=menu.open, position=scrollTop();
+      const anchor=position>2&&old?[...main.querySelectorAll('h1,h2,h3,p,table')].find(el=>el.getBoundingClientRect().bottom>rootTop()+offset):null;
+      const before=anchor?anchor.getBoundingClientRect().top:0;
+      links=[...list.querySelectorAll('a[href^="#"]')];
+      targets=links.map(a=>{try{return document.getElementById(decodeURIComponent(a.hash.slice(1)));}catch{return null;}});
+      shell.style.setProperty('--report-toc-width',toc+'px');
+      shell.dataset.navMode='bar';menu.open=true;
+      const line=parseFloat(getComputedStyle(list).lineHeight)||22;
+      const fits=list.scrollWidth<=list.clientWidth+1&&list.getBoundingClientRect().height<=Math.min(line*2+48,height*.24);
+      const side=observed&&links.length>3&&width-pad>=content+toc+24&&height>=360;
+      const mode=side?'side':observed&&fits?'bar':'compact';
+      shell.dataset.navMode=mode;
+      menu.open=mode!=='compact'||old==='compact'&&opened;
+      summary.tabIndex=mode==='compact'?0:-1;
+      if(mode==='compact'&&!menu.open&&list.contains(document.activeElement))summary.focus({preventScroll:true});
+      if(mode!=='compact'&&document.activeElement===summary&&links[0])links[0].focus({preventScroll:true});
+      shell.toggleAttribute('data-nav-static',height<200||!observed);
+      shell.style.setProperty('--report-list-height',Math.max(64,side?height-summary.offsetHeight-24:height*.45)+'px');
+      const sticky=getComputedStyle(menu).position==='sticky';
+      offset=top+(sticky&&mode!=='side'?(summary.offsetHeight||menu.offsetHeight):0)+12;
+      shell.style.setProperty('--report-anchor-offset',offset+'px');
+      if(anchor&&old!==mode){const delta=anchor.getBoundingClientRect().top-before;if(root)root.scrollTop+=delta;else window.scrollBy(0,delta);}
+      if(old!==mode&&window.ReportChartsResize)window.ReportChartsResize();
+      lastOpen=menu.open;sync();
+    }
+    function schedule(resize){needsLayout=needsLayout||resize;if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;const run=needsLayout;needsLayout=false;if(run)layout();else sync();});}
+    owner.addEventListener('scroll',()=>schedule(false),{passive:true});
+    window.addEventListener('resize',()=>schedule(true));
+    window.addEventListener('hashchange',()=>schedule(false));
+    window.addEventListener('pageshow',()=>schedule(true));
+    menu.addEventListener('toggle',()=>{if(menu.open!==lastOpen){lastOpen=menu.open;schedule(true);}});
+    summary.addEventListener('click',event=>{if(shell.dataset.navMode!=='compact')event.preventDefault();});
+    menu.addEventListener('keydown',event=>{if(event.key==='Escape'&&shell.dataset.navMode==='compact'&&menu.open){menu.open=false;summary.focus({preventScroll:true});}});
+    list.addEventListener('click',event=>{
+      const a=event.target.closest('a[href^="#"]');
+      if(!a||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+      if(shell.dataset.navMode==='compact')menu.open=false;
+      const target=targets[links.indexOf(a)];
+      if(target)requestAnimationFrame(()=>{if(!target.hasAttribute('tabindex'))target.tabIndex=-1;target.focus({preventScroll:true});sync();});
+    });
+    layout();
+    if(observed){const ro=new ResizeObserver(()=>schedule(true));ro.observe(shell);ro.observe(menu);if(root)ro.observe(root);}
+    if(typeof MutationObserver==='function')new MutationObserver(()=>schedule(true)).observe(list,{childList:true,subtree:true,characterData:true});
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>schedule(true));
+    if(location.hash)requestAnimationFrame(()=>{let target;try{target=document.getElementById(decodeURIComponent(location.hash.slice(1)));}catch{}if(target&&main.contains(target))target.scrollIntoView();sync();});
+  });
+})();
+
+// Print expands exact-value fallbacks and restores the reader's disclosure state.
+(function(){
+  let opened=[];
+  addEventListener('beforeprint',()=>{
+    document.querySelectorAll('details[data-print-expand]:not([open])').forEach(el=>{opened.push(el);el.open=true;});
+  });
+  addEventListener('afterprint',()=>{opened.forEach(el=>{el.open=false;});opened=[];});
+})();
+</script>
+<script data-report-charts></script>
+</body></html>

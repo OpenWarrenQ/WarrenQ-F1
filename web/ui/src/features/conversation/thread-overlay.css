@@ -1,0 +1,280 @@
+/* 子代理运行过程覆盖层：只盖「消息区 + 输入卡」，顶部会话栏与左侧任务列表保持可见可操作。
+ * 定位基准 .chat-page__shell（position: relative），top 取顶部会话栏高度（40px，见 chat-page.css
+ * `.chat-page__head` min-height），bottom 贴页面底部（连输入卡一起盖掉，只读视图不给输入）。
+ * z-index 高于 .chat-page__dock（6），低于全局 Modal/审批弹窗，避免挡住阻断式交互。
+ *
+ * 导航口径：不设独立「返回/关闭」按钮，返回全部由面包屑承担 ——
+ * 面包屑首项（‹ 主会话）= 退出覆盖层，前序层 = 回跳该层，末项 = 当前层不可点。
+ * 视觉上向主会话头部看齐：36px 高、13px 字、无重描边、hover 才出底色。 */
+
+.thread-overlay {
+  position: absolute;
+  top: 40px;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: #fff;
+  box-sizing: border-box;
+}
+
+/* ---------- 顶部面包屑条（唯一导航） ---------- */
+.thread-overlay__bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 12px;
+  background: #fff;
+  border-bottom: 1px solid #f0f2f4;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.thread-overlay__crumb {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+/* 首项：‹ 主会话 —— 唯一「整体退出」入口 */
+.thread-overlay__crumb-root {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 240px;
+  height: 24px;
+  padding: 0 6px 0 4px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: #8e9091;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.thread-overlay__crumb-root:hover {
+  background: #f2f4f6;
+  color: #1e1f1f;
+}
+
+.thread-overlay__crumb-arrow {
+  flex-shrink: 0;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.thread-overlay__crumb-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.thread-overlay__crumb-node {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.thread-overlay__crumb-sep {
+  flex-shrink: 0;
+  padding: 0 4px;
+  color: #c4c7cc;
+  font-size: 12px;
+}
+
+.thread-overlay__crumb-item {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 前序层：可点回跳 */
+.thread-overlay__crumb-btn {
+  max-width: 220px;
+  height: 24px;
+  padding: 0 6px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: #0068d6;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.thread-overlay__crumb-btn:hover {
+  background: rgba(0, 128, 255, 0.08);
+  text-decoration: none;
+}
+
+/* 末项：当前层，加粗不可点 */
+.thread-overlay__crumb-item.is-current {
+  max-width: 320px;
+  padding: 0 6px;
+  color: #1e1f1f;
+  font-weight: 600;
+}
+
+/* 运行中标记：只有跑起来才出现，不占常驻位置 */
+.thread-overlay__tag {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 9999px;
+  background: rgba(0, 128, 255, 0.08);
+  color: #0068d6;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.thread-overlay__dot {
+  display: block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #0080ff;
+  animation: thread-overlay-dot 1.2s ease-in-out infinite;
+}
+
+/* ---------- 只读消息流：与主会话同宽同节奏（复用 .chat-msg/.chat-tool 样式） ---------- */
+.thread-overlay__stream {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-gutter: stable;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.thread-overlay__stream-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  max-width: var(--chat-stream-max, 1000px);
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 12px 64px 24px;
+  box-sizing: border-box;
+}
+
+.thread-overlay__hint {
+  align-self: center;
+  padding: 24px 0;
+  color: #8e9091;
+  font-size: 13px;
+}
+
+.thread-overlay__error {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 8px 12px;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  background: #fff5f5;
+  color: #b91c1c;
+  font-size: 13px;
+}
+
+.thread-overlay__retry {
+  height: 24px;
+  padding: 0 10px;
+  border: 1px solid #fecaca;
+  border-radius: 9999px;
+  background: #fff;
+  color: #b91c1c;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.thread-overlay__retry:hover {
+  background: #fee2e2;
+}
+
+.thread-overlay__typing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 2px 0;
+  color: #8e9091;
+  font-size: 13px;
+  line-height: 22px;
+}
+
+.thread-overlay__typing-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.thread-overlay__typing-dots i {
+  display: block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #0080ff;
+  animation: thread-overlay-dot 1.2s ease-in-out infinite;
+}
+
+.thread-overlay__typing-dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.thread-overlay__typing-dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes thread-overlay-dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+/* 窄屏：与主会话一致收窄内边距，避免气泡被压成一条 */
+@media (max-width: 900px) {
+  .thread-overlay__stream-inner {
+    padding: 8px 16px 24px;
+  }
+
+  .thread-overlay__crumb-root {
+    max-width: 140px;
+  }
+
+  .thread-overlay__crumb-item.is-current {
+    max-width: 150px;
+  }
+
+  .thread-overlay__crumb-btn {
+    max-width: 110px;
+  }
+}

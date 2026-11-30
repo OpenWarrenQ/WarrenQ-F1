@@ -1,0 +1,791 @@
+/* Home 右下角 banner + 效率工具 + 管理弹窗。
+ * 源：`ui/src/ui/views/home/banner/home-banner.css`、`tools/home-tools.css`、
+ * `tools/home-tools-manage.css` 原样合并；仅把 lit 宿主选择器改成 React 包裹类，
+ * 并为 <img> 图标补充尺寸规则（源为内联 SVG）。类名 / DOM 与源一致。 */
+
+/* ========== Home Banner 轮播 — 纯图片模式 ========== */
+.home-banner {
+  position: relative;
+  width: 100%;
+  height: 110px;
+  min-height: 110px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #e6e8eb;
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+  isolation: isolate;
+}
+
+.home-banner__viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.home-banner__track {
+  display: flex;
+  height: 100%;
+  width: 100%;
+  will-change: transform;
+}
+
+.home-banner__track--animate {
+  transition: transform 360ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-banner__track--animate {
+    transition: none;
+  }
+}
+
+.home-banner__slide {
+  flex: 0 0 100%;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #f5f7fa;
+  box-sizing: border-box;
+  display: flex;
+  align-items: stretch;
+}
+
+.home-banner__slide--clickable {
+  cursor: pointer;
+}
+
+.home-banner__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+.home-banner--dragging .home-banner__slide {
+  cursor: grabbing;
+}
+
+.home-banner__dots {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 40px;
+  height: 16px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.home-banner__dot {
+  appearance: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  transition:
+    width 280ms cubic-bezier(0.4, 0, 0.2, 1),
+    background 200ms ease,
+    opacity 200ms ease;
+}
+
+.home-banner__dot--active {
+  width: 16px;
+  height: 6px;
+  background: #ffffff;
+  opacity: 1;
+}
+
+.home-banner__dot:hover {
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.home-banner__dot:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.9);
+  outline-offset: 1px;
+}
+
+.home-banner--single .home-banner__dots {
+  display: none;
+}
+
+.home-banner--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f5f7fa;
+  border: 1px dashed #d5dbe6;
+  color: #8e9091;
+  font-size: 12px;
+}
+
+/* ========== 效率工具卡片 ========== */
+.home-tools {
+  display: block;
+  width: 100%;
+}
+
+.home-tools__card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 12px 16px 16px;
+  gap: 0;
+  box-sizing: border-box;
+  width: 100%;
+  background:
+    linear-gradient(172deg, rgba(255, 132, 7, 0.18) 0%, rgba(255, 132, 7, 0) 30%),
+    #ffffff;
+  border: 1px solid #e6e8eb;
+  border-radius: 8px;
+  min-height: 133px;
+}
+
+.home-tools__header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  min-width: 0;
+}
+
+.home-tools__header-left {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.home-tools__header-icon {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: #1e1f1f;
+}
+
+.home-tools__title {
+  font-family: "PingFang SC", sans-serif;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 24px;
+  color: #1e1f1f;
+  white-space: nowrap;
+}
+
+.home-tools__header-right {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.home-tools__switch {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+}
+
+.home-tools__switch-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #4d4e4f;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.home-tools__switch-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+  pointer-events: none;
+}
+
+.home-tools__switch-btn:focus-visible {
+  outline: 2px solid #0080ff;
+  outline-offset: 1px;
+}
+
+.home-tools__switch-text {
+  font-family: "PingFang SC", sans-serif;
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 20px;
+  color: #4d4e4f;
+  min-width: 24px;
+  text-align: center;
+  user-select: none;
+}
+
+.home-tools__divider {
+  width: 1px;
+  height: 12px;
+  background: #e6e8eb;
+  flex-shrink: 0;
+}
+
+.home-tools__manage {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  color: #4d4e4f;
+  font-family: "PingFang SC", sans-serif;
+  font-size: 12px;
+  line-height: 20px;
+  border-radius: 4px;
+}
+
+.home-tools__manage:focus-visible {
+  outline: 2px solid #0080ff;
+  outline-offset: 1px;
+}
+
+.home-tools__content {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  align-items: start;
+  justify-content: stretch;
+  min-width: 0;
+  width: 100%;
+}
+
+.home-tools__item {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  padding: 4px 8px;
+  box-sizing: border-box;
+  background: #f5f7fa;
+  border-radius: 4px;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+}
+
+.home-tools__item:hover {
+  background: #e6e8eb;
+}
+
+.home-tools__item:focus-visible {
+  outline: 2px solid #0080ff;
+  outline-offset: 1px;
+}
+
+.home-tools__item-icon {
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+.home-tools__item-icon svg,
+.home-tools__item-icon img {
+  width: 20px;
+  height: 20px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.home-tools__item-label {
+  flex: 1;
+  min-width: 0;
+  font-family: "PingFang SC", sans-serif;
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 20px;
+  color: #1e1f1f;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ========== 效率工具管理弹窗 ========== */
+.home-tools-manage__content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.home-tools-manage__content .home-tools-manage__body {
+  height: 460px;
+  min-height: 320px;
+  flex: none;
+}
+
+.home-tools-manage__body {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  flex: 1;
+  min-height: 0;
+  border: 1px solid #e6e8eb;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.home-tools-manage__left {
+  display: flex;
+  flex-direction: column;
+  width: 240px;
+  flex-shrink: 0;
+  background: #f5f7fa;
+  border-right: 1px solid #e6e8eb;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  padding: 8px;
+  box-sizing: border-box;
+  gap: 0;
+}
+
+.home-tools-manage__left-head,
+.home-tools-manage__right-head {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px;
+  height: 28px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.home-tools-manage__left-head {
+  width: 223px;
+}
+
+.home-tools-manage__left-title,
+.home-tools-manage__right-title {
+  font-family: "PingFang SC", sans-serif;
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 20px;
+  color: #1e1f1f;
+}
+
+.home-tools-manage__right-hint {
+  font-family: "PingFang SC", sans-serif;
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 20px;
+  color: #8e9091;
+}
+
+.home-tools-manage__search {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  width: 223px;
+  margin: 0;
+  padding: 8px 12px;
+  height: 32px;
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 1px solid #e6e8eb;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.home-tools-manage__search:focus-within {
+  border-color: #0080ff;
+  box-shadow: 0 0 0 2px rgba(0, 128, 255, 0.12);
+}
+
+.home-tools-manage__search input {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-family: "PingFang SC", sans-serif;
+  font-size: 14px;
+  line-height: 22px;
+  color: #1e1f1f;
+  background: transparent;
+  min-width: 0;
+}
+
+.home-tools-manage__search input::placeholder {
+  color: #8e9091;
+}
+
+.home-tools-manage__left-list {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0;
+  gap: 0;
+  width: 223px;
+  max-width: 100%;
+  scrollbar-width: thin;
+}
+
+.home-tools-manage__group {
+  display: flex;
+  flex-direction: column;
+}
+
+.home-tools-manage__group-head {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 8px;
+  box-sizing: border-box;
+  cursor: pointer;
+  user-select: none;
+  border-radius: 4px;
+}
+
+.home-tools-manage__group-head:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.home-tools-manage__caret {
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #1e1f1f;
+  transition: transform 0.15s;
+}
+
+.home-tools-manage__caret--collapsed {
+  transform: rotate(-90deg);
+}
+
+.home-tools-manage__group-label {
+  flex: 1;
+  min-width: 0;
+  font-family: "PingFang SC", sans-serif;
+  font-size: 14px;
+  line-height: 22px;
+  color: #1e1f1f;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.home-tools-manage__leaf {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 8px 8px 8px 24px;
+  box-sizing: border-box;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.home-tools-manage__leaf:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.home-tools-manage__leaf input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1px solid #c5c7c9;
+  border-radius: 2px;
+  background: #ffffff;
+  display: inline-block;
+  cursor: pointer;
+  flex-shrink: 0;
+  position: relative;
+  box-sizing: border-box;
+}
+
+.home-tools-manage__leaf input[type="checkbox"]:checked {
+  background: #0080ff;
+  border-color: #0080ff;
+}
+
+.home-tools-manage__leaf input[type="checkbox"]:checked::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 5px;
+  height: 9px;
+  border: solid #ffffff;
+  border-width: 0 1.6px 1.6px 0;
+  transform: rotate(45deg);
+  box-sizing: border-box;
+}
+
+.home-tools-manage__leaf input[type="checkbox"]:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.home-tools-manage__leaf input[type="checkbox"]:focus-visible {
+  outline: 2px solid #0080ff;
+  outline-offset: 1px;
+}
+
+.home-tools-manage__leaf-label {
+  flex: 1;
+  min-width: 0;
+  font-family: "PingFang SC", sans-serif;
+  font-size: 14px;
+  line-height: 22px;
+  color: #1e1f1f;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.home-tools-manage__right {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  background: #ffffff;
+  padding: 8px;
+  box-sizing: border-box;
+  gap: 0;
+}
+
+.home-tools-manage__right-list {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0;
+}
+
+.home-tools-manage__row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+  height: 42px;
+  padding: 11px 8px;
+  box-sizing: border-box;
+  border-bottom: 1px solid #e6e8eb;
+  flex-shrink: 0;
+  background: #ffffff;
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    opacity 160ms ease;
+  touch-action: none;
+}
+
+.home-tools-manage__row--dragging {
+  opacity: 0.45;
+  background: #ffffff;
+  border: 1px dashed #c5c7c9;
+  box-shadow: none;
+  transform: none;
+}
+
+.home-tools-manage__row-name {
+  flex: 1;
+  min-width: 0;
+  font-family: "PingFang SC", sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  color: #1e1f1f;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.home-tools-manage__icon-select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 56px;
+  height: 32px;
+  padding: 4px 8px;
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 1px solid #e6e8eb;
+  border-radius: 4px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.home-tools-manage__icon-select > span:first-child {
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.home-tools-manage__icon-select > span:first-child svg,
+.home-tools-manage__icon-select > span:first-child img {
+  width: 24px;
+  height: 24px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.home-tools-manage__icon-select > svg:last-child {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  color: #1e1f1f;
+  display: block;
+}
+
+.home-tools-manage__icon-panel {
+  position: fixed;
+  display: grid;
+  grid-template-columns: repeat(8, 32px);
+  gap: 8px;
+  padding: 16px;
+  background: #ffffff;
+  border-radius: 4px;
+  box-shadow: 0 4px 24px rgba(0, 25, 50, 0.12);
+  z-index: 1100;
+}
+
+.home-tools-manage__icon-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  background: #ffffff;
+  border: 1px solid transparent;
+  cursor: pointer;
+  padding: 4px;
+  box-sizing: border-box;
+}
+
+.home-tools-manage__icon-cell:hover {
+  background: #e6e8eb;
+}
+
+.home-tools-manage__icon-cell--selected {
+  border-color: #0080ff;
+}
+
+.home-tools-manage__icon-cell svg,
+.home-tools-manage__icon-cell img {
+  width: 24px;
+  height: 24px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.home-tools-manage__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  width: 148px;
+  justify-content: flex-end;
+}
+
+.home-tools-manage__action-text {
+  font-family: "PingFang SC", sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.home-tools-manage__action-text--remove {
+  color: #f53f3f;
+}
+
+.home-tools-manage__action-text--remove-disabled {
+  color: #fdc5c5;
+  cursor: default;
+}
+
+.home-tools-manage__icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border: none;
+  background: transparent;
+  color: #1e1f1f;
+  cursor: pointer;
+  border-radius: 2px;
+  padding: 0;
+}
+
+.home-tools-manage__icon-btn:disabled {
+  color: #c5c7c9;
+  opacity: 1;
+  cursor: default;
+  pointer-events: none;
+}
+
+.home-tools-manage__icon-btn--drag {
+  cursor: n-resize;
+}
+
+.home-tools-manage__empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font-family: "PingFang SC", sans-serif;
+  font-size: 14px;
+  color: #8e9091;
+}

@@ -1,0 +1,153 @@
+# deps
+# Node.js dependencies
+node_modules
+.pnpm-store
+.pnpm-debug.log
+
+# Keep pnpm-lock.yaml
+!pnpm-lock.yaml
+
+# build
+dist/
+bazel-*
+user.bazelrc
+build/
+out/
+storybook-static/
+
+# ignore README for publishing
+codex-cli/README.md
+
+# ignore Nix derivation results
+result
+
+# editor
+.vscode/
+.idea/
+.history/
+.zed/
+*.swp
+*~
+
+# cli tools
+CLAUDE.md
+.claude/
+AGENTS.override.md
+
+# caches
+.cache/
+.turbo/
+.parcel-cache/
+.eslintcache
+.nyc_output/
+.jest/
+*.tsbuildinfo
+
+# logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# local dev logs (web-dev/app-server/web-server/vite, cleared on restart)
+log/
+.logs/
+
+# env
+.env*
+!.env.example
+!web/ui/.env.test
+.venv/
+
+# package
+*.tgz
+
+# ci
+.vercel/
+.netlify/
+/.tmp/sdk-ci/
+/upstream-rusty-v8/
+.tmp/
+.local/
+logs/
+/.artifacts/
+/.codex-origin.json
+/.decrypt-tmp/
+/.pack-backups/
+/.tmp-test/
+/.vitest-tmp/
+# patches
+apply_patch/
+
+# coverage
+coverage/
+
+# personal files (repo root only; must not match pages/personal/)
+/personal/
+
+# os
+.DS_Store
+Thumbs.db
+Icon?
+# Frontend icons/ must not be eaten by Icon? (Windows core.ignorecase: Icon? matches `icons`)
+!web/ui/src/features/composer/icons/
+!web/ui/src/features/composer/icons/**
+# Tauri icons/ must not be eaten by Icon? (same reason, otherwise icon.ico never committed)
+!src-tauri/icons/
+!src-tauri/icons/**
+.Spotlight-V100/
+
+# Unwanted package managers
+.yarn/
+yarn.lock
+
+# release
+package.json-e
+session.ts-e
+CHANGELOG.ignore.md
+
+# nix related
+.direnv
+.envrc
+
+# Python bytecode files
+__pycache__/
+*.pyc
+
+# Tauri desktop shell (src-tauri)
+src-tauri/target/
+# sidecar 二进制由 web-build-tauri.bat 从 release 目录硬链接/复制，不入库
+src-tauri/binaries/
+
+# Rust launcher 构建产物（web/launcher/target 下 exe/pdb/指纹等，不入库）
+web/launcher/target/
+
+# 定时任务本地运行时数据：任务表缺文件自动建空，运行日志为 {cron_file}.runs.json
+web-cron.json
+web-cron.json.runs.json
+*.runs.json
+
+dist-runtime/
+.workbuddy/
+
+# Local runtime data is written relative to the server's working directory.
+web-model-providers.json
+web-workspaces.json
+web-channels.json
+web-mcp.json
+web-mcp.tmp
+web-experts.json
+web-experts.tmp-*
+web-experts.bak.*
+web-experts-recent.json
+# Expert packages downloaded at runtime
+/web-experts/
+/web/server/web-experts/*
+!/web/server/web-experts/.gitkeep
+web-weixin-accounts.json
+web-weixin-context-tokens.json
+web-weixin-sync.json
+web-feishu-accounts.json
+web-wecom-accounts.json
+# 桌面壳截图粘贴临时目录（<工作区>/.agent/tmp/paste-<日期>/，壳不自动清理）
+.agent/tmp/

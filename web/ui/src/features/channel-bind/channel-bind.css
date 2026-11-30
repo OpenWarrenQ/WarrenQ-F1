@@ -1,0 +1,165 @@
+/* 渠道绑定卡片样式：对标源 channel-card.ts（灰底 #f5f7fa + 白底描边按钮 + 蓝色指南链接）。 */
+.channel-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 12px 12px;
+  background-color: #f5f7fa;
+  border-radius: 4px;
+}
+.channel-card__row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.channel-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.channel-card__title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.channel-card__title {
+  font-weight: 600;
+  font-size: 14px;
+  color: #1e1f1f;
+  margin: 0;
+  line-height: 22px;
+}
+.channel-card__desc {
+  font-size: 12px;
+  color: #4d4e4f;
+  margin: 0;
+  line-height: 20px;
+}
+.channel-card__right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.channel-card__configure-btn,
+.channel-card__unbind-btn {
+  font-size: 12px;
+  line-height: 20px;
+  color: #1e1f1f;
+  background-color: #fff;
+  border: 1px solid #e6e8eb;
+  border-radius: 4px;
+  padding: 0 8px;
+  height: 24px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.channel-card__configure-btn:hover:not(:disabled),
+.channel-card__unbind-btn:hover {
+  border-color: #0080ff;
+  color: #0080ff;
+}
+.channel-card__configure-btn:disabled {
+  background-color: #f5f7fa;
+  color: #8e9091;
+  border-color: #e6e8eb;
+  cursor: not-allowed;
+}
+.channel-card__guide {
+  font-size: 12px;
+  color: #0080ff;
+  text-decoration: none;
+  line-height: 20px;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+}
+.channel-card__guide:hover {
+  text-decoration: underline;
+}
+.channel-card__connected {
+  font-size: 12px;
+  color: #0a7d2c;
+  line-height: 20px;
+}
+.channel-register-dialog__backdrop {
+  position: fixed;
+  top: var(--app-header-h, 36px);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.channel-register-dialog {
+  background: #fff;
+  border-radius: 8px;
+  padding: 24px;
+  min-width: 480px;
+  max-width: 90vw;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 4px 24px rgba(0, 25, 50, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.channel-register-dialog h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.channel-register-dialog .muted {
+  color: #4d4e4f;
+  font-size: 12px;
+  line-height: 20px;
+}
+.channel-register-dialog label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: #1e1f1f;
+}
+.channel-register-dialog input,
+.channel-register-dialog textarea {
+  border: 1px solid #e6e8eb;
+  border-radius: 4px;
+  padding: 6px 8px;
+  font-size: 13px;
+}
+.channel-register-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.channel-register-dialog__actions button {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 4px;
+  border: 1px solid #e6e8eb;
+  background: #fff;
+  cursor: pointer;
+}
+.channel-register-dialog__actions button.primary {
+  background: #0080ff;
+  border-color: #0080ff;
+  color: #fff;
+}
+.channel-register-dialog__reply {
+  background: #f5f7fa;
+  border-radius: 4px;
+  padding: 8px;
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}

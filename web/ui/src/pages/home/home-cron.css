@@ -1,0 +1,734 @@
+/* Home 定时任务面板（对标源 ui/src/ui/views/home/cron/）。
+ * 源 home-cron-list.css + home-cron-empty.css 原样合并，仅字体变量替换；
+ * lit 宿主选择器（home-cron-list/home-cron-empty 元素名）保留无害（React 无此元素）；
+ * 展示层 React 重写，类名/DOM 与源一致。React 补丁见文件末尾。
+ */
+/* ========== 首页定时任务有任务态（Figma 5126:45120 简略 / 5162:114199 详细 / 5126:45629 浮窗） ========== */
+home-cron-list {
+  display: block;
+  width: 100%;
+}
+
+.home-cron-list {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 12px 16px 16px;
+  gap: 0;
+  box-sizing: border-box;
+  background:
+    linear-gradient(174deg, rgba(0, 128, 255, 0.18) 0%, rgba(0, 128, 255, 0) 14%),
+    #ffffff;
+  border: 1px solid #e6e8eb;
+  border-radius: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 263px;
+}
+
+/* header */
+.home-cron-list__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px 8px;
+  gap: 8px;
+  min-height: 32px;
+  box-sizing: border-box;
+}
+.home-cron-list__header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+.home-cron-list__header-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: #1e1f1f;
+}
+.home-cron-list__header-icon svg { width: 16px; height: 16px; }
+.home-cron-list__title {
+  font-family: var(--font-body, "PingFang SC", sans-serif);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  color: #1e1f1f;
+  white-space: nowrap;
+}
+.home-cron-list__stats {
+  font-family: var(--font-body, "PingFang SC", sans-serif);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 20px;
+  color: #8e9091;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.home-cron-list__stats b { color: #0080ff; font-weight: 400; }
+.home-cron-list__stats b.fail { color: #f53f3f; }
+.home-cron-list__header-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.home-cron-list__more {
+  font-size: 12px;
+  line-height: 20px;
+  color: #4d4e4f;
+}
+.home-cron-list__more-icon { display: inline-flex; width: 12px; height: 12px; }
+.home-cron-list__more-icon svg { width: 12px; height: 12px; }
+
+/* ——— 简略卡片网格（≥3 任务，一排最多 2 张） ——— */
+.home-cron-simple-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+}
+.home-cron-simple-card-wrap {
+  position: relative;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.home-cron-simple-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 12px;
+  box-sizing: border-box;
+  background: #f5f7fa;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.15s;
+  min-width: 0;
+}
+.home-cron-simple-card:hover { background: #eef2f7; }
+.home-cron-simple-card__title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 22px;
+  color: #1e1f1f;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.home-cron-simple-card__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 20px;
+}
+.home-cron-simple-card__schedule {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 20px;
+  color: #8e9091;
+  min-width: 0;
+  overflow: hidden;
+}
+.home-cron-simple-card__schedule span[aria-hidden],
+.home-cron-simple-card__meta span[aria-hidden] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+}
+.home-cron-simple-card__schedule svg,
+.home-cron-simple-card__meta svg { display: block; width: 16px; height: 16px; flex-shrink: 0; }
+.home-cron-simple-card__status {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  line-height: 20px;
+  color: #8e9091;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ——— 详细卡片行（≤2 任务） ——— */
+.home-cron-detail-row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+}
+.home-cron-detail-card-wrap { flex: 1 1 0; min-width: 0; }
+.home-cron-detail-row--single .home-cron-detail-card { flex: 1 1 0; height: 202px; }
+.home-cron-detail-card {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 8px 12px;
+  box-sizing: border-box;
+  background: #f5f7fa;
+  border-radius: 4px;
+  height: 202px;
+  overflow: hidden;
+}
+.home-cron-detail-card__header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+}
+.home-cron-detail-card__title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 22px;
+  color: #1e1f1f;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.home-cron-detail-card__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-height: 20px;
+}
+.home-cron-detail-card__schedule {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 20px;
+  color: #8e9091;
+}
+.home-cron-detail-card__schedule span[aria-hidden],
+.home-cron-detail-card__meta span[aria-hidden] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+}
+.home-cron-detail-card__schedule svg,
+.home-cron-detail-card__meta svg {
+  display: block;
+}
+.home-cron-detail-card__entries {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.home-cron-detail-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px;
+  background: #ffffff;
+  border: 0;
+  border-radius: 4px;
+  min-height: 32px;
+  box-sizing: border-box;
+  cursor: pointer;
+  text-align: left;
+}
+.home-cron-detail-item:hover { background: #f0f3f8; }
+.home-cron-detail-item--files > .cron-run-files {
+  flex: 1;
+}
+.home-cron-detail-item--files .cron-run-files__list {
+  flex-direction: row;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.home-cron-detail-item--files .cron-run-files__button {
+  flex-shrink: 0;
+  max-width: 100%;
+  padding: 0 6px;
+}
+.home-cron-detail-item__left {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+.home-cron-detail-item__icon { display: inline-flex; width: 16px; height: 16px; flex-shrink: 0; }
+.home-cron-detail-item__icon svg { width: 16px; height: 16px; }
+.home-cron-detail-item__name {
+  font-size: 12px;
+  line-height: 20px;
+  color: #1e1f1f;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.home-cron-detail-item__name--error { color: #f53f3f; }
+.home-cron-detail-item__tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 4px;
+  border-radius: 2px;
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.home-cron-detail-item__tag--ok { background: #eaf2fd; color: #2a79ee; }
+.home-cron-detail-item__tag--error { background: #fdedeb; color: #ef4e34; }
+.home-cron-detail-item--error {
+  background: #ffeded;
+  cursor:default;
+}
+.home-cron-detail-item--error:hover { background: #ffeded; }
+.home-cron-detail-item--error .home-cron-detail-item__name { color: #f53f3f; }
+
+/* 空态 — 占据剩余空间并垂直居中 */
+.home-cron-detail-item--empty {
+  flex: 1;
+  background: #ffffff;
+  justify-content: center;
+  align-items: center;
+  color: #8e9091;
+  font-size: 12px;
+  cursor: default;
+}
+
+.home-cron-detail-item--empty:hover {
+  background: #ffffff;
+}
+
+/* ——— 定时任务卡片的运行日志浮窗 ——— */
+.home-cron-popover {
+  position: fixed;
+  z-index: 20;
+  width: 360px;
+  max-width: 360px;
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 4px 24px rgba(0, 25, 50, 0.12);
+  padding: 12px 16px 8px 12px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+/* 桥接 8px 空隙，避免经过空隙时失焦 */
+.home-cron-popover--bottom::before,
+.home-cron-popover--top::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 8px;
+}
+.home-cron-popover--bottom::before { top: -8px; }
+.home-cron-popover--top::before { bottom: -8px; }
+.home-cron-popover__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.home-cron-popover__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.home-cron-popover__jobname {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 22px;
+  color: #1e1f1f;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.home-cron-popover__count {
+  font-size: 12px;
+  line-height: 20px;
+  color: #8e9091;
+  white-space: nowrap;
+}
+.home-cron-popover__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 20px;
+  color: #4d4e4f;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.home-cron-popover__more:hover { color: #1e1f1f; }
+.home-cron-popover__more svg { width: 12px; height: 12px; }
+
+.home-cron-popover__timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.home-cron-popover__node {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.home-cron-popover__node-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 24px;
+}
+.home-cron-popover__dot {
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.home-cron-popover__dot::before {
+  content: "";
+  width: 7.2px;
+  height: 7.2px;
+  border-radius: 50%;
+  border: 1.35px solid #4d4e4f;
+  background: #fff;
+  display: block;
+  box-sizing: border-box;
+}
+.home-cron-popover__tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 4px;
+  border-radius: 2px;
+  font-size: 12px;
+  line-height: 18px;
+}
+.home-cron-popover__tag--ok { background: #eaf2fd; color: #2a79ee; }
+.home-cron-popover__tag--error { background: #fdedeb; color: #ef4e34; }
+.home-cron-popover__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 20px;
+  color: #8e9091;
+}
+.home-cron-popover__body {
+  display: flex;
+  gap: 8px;
+  padding: 4px 0 12px 12px;
+  position: relative;
+}
+.home-cron-popover__line {
+  width: 7px;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  position: relative;
+}
+
+.home-cron-popover__line::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  bottom: -10px;
+  left: -4px;
+  border-left: 1px solid #e6e8eb;
+}
+
+.home-cron-popover__node:last-child .home-cron-popover__line::before { display: none; }
+
+.home-cron-popover__content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 4px;
+}
+.home-cron-popover__summary {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-size: 12px;
+  line-height: 18px;
+  color: #4d4e4f;
+  text-align: left;
+  cursor: pointer;
+}
+.home-cron-popover__summary:hover { color: #0080ff; }
+.home-cron-popover__empty {
+  font-size: 12px;
+  line-height: 20px;
+  color: #8e9091;
+  padding: 8px;
+  text-align: center;
+}
+
+/* 响应式：详细卡窄屏布局 */
+@media (max-width: 640px) {
+  .home-cron-detail-row { flex-direction: column; }
+  .home-cron-detail-card { height: auto; min-height: 202px; }
+}
+
+/* ========== 定时任务空状态（Figma 5126:44845） ========== */
+home-cron-empty {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.home-cron-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 12px 16px 16px;
+  gap: 1px;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  background:
+    linear-gradient(174deg, rgba(0, 128, 255, 0.18) 0%, rgba(0, 128, 255, 0) 31%),
+    #ffffff;
+  border: 1px solid #e6e8eb;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* 头部：16 icon + 16 semibold + 12 desc + 右侧更多 */
+.home-cron-empty__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px 8px;
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+}
+
+.home-cron-empty__icon {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+.home-cron-empty__title {
+  font-family: "PingFang SC", sans-serif;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 24px;
+  color: #1e1f1f;
+  white-space: nowrap;
+}
+
+.home-cron-empty__subtitle {
+  font-family: "PingFang SC", sans-serif;
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 20px;
+  color: #8e9091;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.home-cron-empty__more {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 4px;
+  height: 20px;
+  box-sizing: border-box;
+  border: none;
+  background: transparent;
+  color: #4d4e4f;
+  font-family: "PingFang SC", sans-serif;
+  font-size: 12px;
+  line-height: 20px;
+  cursor: pointer;
+  border-radius: 4px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.home-cron-empty__more:hover {
+  color: #1e1f1f;
+  background: #f5f7fa;
+}
+
+.home-cron-empty__more:focus-visible {
+  outline: 2px solid #2a79ee;
+  outline-offset: 1px;
+}
+
+.home-cron-empty__more-icon {
+  display: inline-flex;
+  width: 12px;
+  height: 12px;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* 卡片区：常规一排两个，无横向滚动；卡片非固定宽度，仅最小宽度约束 */
+.home-cron-empty__cards {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  overflow: visible;
+}
+
+/* 单卡：弹性宽度 + 最小宽度，一排两个（gap 8），背景图标固定右侧不参与 flex 布局 */
+.home-cron-empty__card {
+  position: relative;
+  display: block;
+  flex: 1 1 calc(50% - 4px);
+  min-width: 180px;
+  max-width: 100%;
+  height: 97px;
+  padding: 12px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+  transition: background 160ms ease;
+}
+
+.home-cron-empty__card:hover {
+  background: var(--card-bg-hover) !important;
+}
+
+.home-cron-empty__card:focus-visible {
+  outline: 2px solid #2a79ee;
+  outline-offset: 1px;
+}
+
+.home-cron-empty__card-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.home-cron-empty__card-title {
+  font-family: "PingFang SC", sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 22px;
+  color: #1e1f1f;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.home-cron-empty__card-desc {
+  font-family: "PingFang SC", sans-serif;
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 20px;
+  color: #4d4e4f;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.home-cron-empty__card-tags {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+  min-width: 0;
+  padding-top: 2px;
+}
+
+.home-cron-empty__tag {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  border-radius: 4px;
+  background: #f2f3f8;
+  color: #7f8bb7;
+  font-family: "PingFang SC", sans-serif;
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* 背景图标：固定右侧，不占 flex 空间，可被 body 叠放 */
+.home-cron-empty__card-icon {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  width: 72px;
+  height: 72px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.home-cron-empty__card-icon svg {
+  width: 72px;
+  height: 72px;
+  display: block;
+}
+
+
+/* ========== React 补丁（源为内联 SVG，React 用 <svg> 同构 + 空态图标用 <img>） ========== */
+.home-cron-list__header-right { background: transparent; border: none; padding: 0 4px; border-radius: 4px; font: inherit; }
+.home-cron-list__header-right:hover { color: #1e1f1f; background: #f5f7fa; }
+.home-cron-list__header-right:focus-visible { outline: 2px solid #2a79ee; outline-offset: 1px; }
+.home-cron-empty__card-icon img { width: 48px; height: 48px; object-fit: contain; display: block; }
+.home-cron-list__error { display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 20px; color: #f53f3f; padding: 0 8px 8px; }
+.home-cron-list__error button { border: 1px solid #e6e8eb; background: #fff; border-radius: 4px; font-size: 12px; line-height: 20px; padding: 0 8px; cursor: pointer; color: #1e1f1f; }
+.home-cron-list__loading { padding: 0 8px 8px; font-size: 12px; line-height: 20px; color: #8e9091; }

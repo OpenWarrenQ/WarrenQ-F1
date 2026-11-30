@@ -1,0 +1,2706 @@
+﻿/* 技能广场样式：源 skills-page.css + skills-detail.css + home-banner.css 原样合并（仅 var(--font-body) 替换为本地字体栈）。类名/DOM 与源一致，React 只重写展示层。最后一段为 xiaoq 桥接。*/
+/* ========== Home Banner 轮播 — 纯图片模式 ========== */
+
+home-banner {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+home-banner > .home-banner {
+  width: 100%;
+}
+
+.home-banner {
+  position: relative;
+  width: 100%;
+  height: 110px;
+  min-height: 110px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #e6e8eb;
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+  isolation: isolate;
+}
+
+.home-banner__viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.home-banner__track {
+  display: flex;
+  height: 100%;
+  width: 100%;
+  will-change: transform;
+}
+
+.home-banner__track--animate {
+  transition: transform 360ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-banner__track--animate {
+    transition: none;
+  }
+}
+
+.home-banner__slide {
+  flex: 0 0 100%;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #f5f7fa;
+  box-sizing: border-box;
+  display: flex;
+  align-items: stretch;
+}
+
+/* 仅配置了跳转（titleMain+menuCode / href / onClick）的 slide 才显示小手 */
+.home-banner__slide--clickable {
+  cursor: pointer;
+}
+
+/* 纯图片：铺满 slide */
+.home-banner__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+/* ---- 滑动时跟手：禁止点击穿透 ---- */
+.home-banner--dragging .home-banner__slide {
+  cursor: grabbing;
+}
+
+/* ---- 走马灯指示器（72×16 圆角 pill，黑 20% 底） ---- */
+.home-banner__dots {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 40px;
+  height: 16px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.home-banner__dot {
+  appearance: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  transition:
+    width 280ms cubic-bezier(0.4, 0, 0.2, 1),
+    background 200ms ease,
+    opacity 200ms ease;
+}
+
+.home-banner__dot--active {
+  width: 16px;
+  height: 6px;
+  background: #ffffff;
+  opacity: 1;
+}
+
+.home-banner__dot:hover {
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.home-banner__dot:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.9);
+  outline-offset: 1px;
+}
+
+/* 单张时隐藏指示器 */
+.home-banner--single .home-banner__dots {
+  display: none;
+}
+
+/* ---- 空态 ---- */
+.home-banner--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f5f7fa;
+  border: 1px dashed #d5dbe6;
+  color: #8e9091;
+  font-size: 12px;
+}
+
+/* ========== 技能管理页面 ========== */
+
+.skills-page-container {
+  width: 100%;
+  height: 100%;
+  background-color: #fff;
+  overflow-y: scroll;
+  overflow-x: hidden;
+}
+
+.skills-page {
+  width: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+  /* Target Figma content frame is 1200px wide, centered inside the page shell. */
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 12px;
+  /* 页面最小高度撑满滚动容器，内容不足一屏时底部不留白 */
+  min-height: 100%;
+  /* flex 列布局：让 skills-page__content 用 flex:1 撑满剩余高度。
+     不能用百分比高度链——skills-page 自身 height 是 auto（仅 min-height: 100%），
+     子节点 calc(100% - 250px) 按 CSS 规范会被解析为 0 而不生效 */
+  display: flex;
+  flex-direction: column;
+}
+
+/* 内容区：flex:1 撑满 banner/header/分类栏之后的剩余高度（约 100% - 264px，
+   与设计的 100% - 250px 一致）；flex 列布局让内容区撑满，空态在剩余空间内居中。
+   min-height: calc(100% - 250px) 保留作为显式下限（浏览器能解析时生效） */
+.skills-page__content {
+  min-height: calc(100% - 250px);
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+/* 无限滚动触发器：不占视觉空间，仅作为接近列表尾部的观察目标。 */
+.skills-load-more-sentinel {
+  width: 100%;
+  height: 1px;
+  flex-shrink: 0;
+}
+
+/* .skills-empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f5f7fa;
+}
+
+.skills-empty__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 40px;
+  width: 280px;
+}
+
+.skills-empty__illustration {
+  width: 128px;
+  height: 128px;
+  flex-shrink: 0;
+}
+
+.skills-empty__illustration svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.skills-empty__text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  width: 220px;
+}
+
+.skills-empty__title {
+  font-family: "PingFang SC", system-ui, -apple-system, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 28px;
+  color: #1e1f1f;
+  letter-spacing: 1px;
+  margin: 0;
+  text-align: center;
+  width: 100%;
+}
+
+.skills-empty__subtitle {
+  font-family: "PingFang SC", system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 22px;
+  color: #8e9091;
+  margin: 0;
+  text-align: center;
+  width: 100%;
+}
+
+.skills-empty__actions {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.skills-empty__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 4px;
+  background: #0080ff;
+  color: #fff;
+  font-family: "PingFang SC", system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.skills-empty__action:hover {
+  background: #0067cc;
+}
+
+.skills-empty__action-icon {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+}
+
+.skills-empty__action-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.skills-empty__action-arrow {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+}
+
+.skills-empty__action-arrow svg {
+  width: 12px;
+  height: 12px;
+} */
+
+.skills-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 40px;
+  flex-shrink: 0;
+  background: #fff;
+  /* 吸顶：滚动时固定在滚动容器顶部；z-index 需高于 skills-categories，
+     保证「添加」下拉菜单不被下方吸顶的分类栏遮挡 */
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.skills-header__left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 100%;
+}
+
+.skills-header__tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  cursor: pointer;
+  position: relative;
+}
+
+.skills-header__tab-text {
+  font-family: "PingFang SC", system-ui, -apple-system, sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+  color: #1e1f1f;
+  padding: 4px 0;
+  white-space: nowrap;
+}
+
+.skills-header__tab--active .skills-header__tab-text {
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.skills-header__tab--active::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 3px;
+  background: #0080ff;
+  border-radius: 1px;
+}
+
+.skills-header__right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.skills-header__search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 0%;
+  min-width: 120px;
+  height: 28px;
+  padding: 8px;
+  border: 1px solid #e6e8eb;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.skills-header__search:focus-within {
+  border-color: #0080ff;
+}
+
+.skills-header__search-icon {
+  position: relative;
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+  color: #8e9091;
+  pointer-events: none;
+  margin-right: 8px;
+  flex-shrink: 0;
+}
+
+.skills-header__search-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.skills-header__search input {
+  flex: 1 1 0%;
+  height: auto;
+  border: none;
+  background: transparent;
+  color: #1e1f1f;
+  font-family: "PingFang SC", system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 22px;
+  outline: none;
+  padding: 0;
+  box-shadow: none;
+}
+
+.skills-header__search input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.skills-header__search input:focus {
+  outline: none;
+  border: none;
+}
+
+.skills-header__search input::placeholder {
+  color: #8e9091;
+  font-size: 14px;
+  line-height: 22px;
+  font-family: "PingFang SC", system-ui, -apple-system, sans-serif;
+}
+
+.skills-header__search-clear {
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #8e9091;
+  cursor: pointer;
+}
+
+.skills-header__search-clear:hover {
+  color: #4d4e4f;
+}
+
+.skills-header__search-clear svg {
+  width: 16px;
+  height: 16px;
+}
+
+.skills-header__add-wrap {
+  position: relative;
+}
+
+.skills-header__add-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 4px;
+  background: #0080ff;
+  color: #fff;
+  font-size: 14px;
+  line-height: 20px;
+  cursor: pointer;
+  box-sizing: border-box;
+  font-family: "PingFang SC", system-ui, -apple-system, sans-serif;
+}
+
+.skills-header__add-btn:hover {
+  background: #0067cc;
+}
+
+.skills-header__add-icon,
+.skills-header__add-arrow {
+  display: inline-flex;
+  align-items: center;
+  width: 16px;
+  height: 16px;
+}
+
+.skills-header__add-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.skills-header__add-arrow svg {
+  width: 8px;
+  height: 6px;
+}
+
+.skills-header__add-text {
+  white-space: nowrap;
+}
+
+.skills-header__add-backdrop {
+  position: fixed;
+  top: var(--app-header-h, 36px);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 200;
+}
+
+.skills-header__dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  width: 160px;
+  background: #fff;
+  border-radius: 4px;
+  box-shadow: 0 4px 24px rgba(0, 25, 50, 0.12);
+  padding: 8px;
+  z-index: 201;
+}
+
+.skills-header__dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 4px;
+  font-size: 14px;
+  line-height: 22px;
+  color: #1e1f1f;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.skills-header__dropdown-item:hover {
+  background: #f0f1f3;
+}
+
+.skills-header__dropdown-icon {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+  color: #1e1f1f;
+}
+
+.skills-header__dropdown-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ========== 技能卡片网格 ========== */
+
+.skills-grid {
+  display: grid;
+  /* 固定 4 列一行（桌面端）；窄屏 @media 降为 1 列。
+     minmax(0,1fr) 替代 1fr，避免卡片内长文本把 track 撑大导致列宽不均 */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  align-items: start;
+}
+
+/* 市场页卡片网格：与「我的技能」一致，固定 4 列一行 */
+.skills-grid--market {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 720px) {
+  .skills-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .file-browser {
+    grid-template-columns: 1fr;
+  }
+
+  .changelog {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 市场页卡片网格响应式：与 expert-center__grid 一致——
+   默认 4 个一行，视口收窄依次 3 个、2 个一行（不随普通 skills-grid 降到 1 列）；
+   置于 720px 规则之后，保证 ≤768px 时 2 列优先于 1 列 */
+@media (max-width: 1200px) {
+  .skills-grid--market {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 897px) {
+  .skills-grid--market {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.skill-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #e6e8eb;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: none;
+  cursor: default;
+  min-width: 0;
+  /* overflow 不裁剪：more 菜单展开时会超出卡片底部，
+      overflow:hidden 会把菜单最后一项裁掉；name/desc 均有 ellipsis/line-clamp、footer 定高，
+      内容不会溢出，圆角由 background 自身裁剪、图标由 __icon--image 独立裁剪 */
+  transition:
+    box-shadow 0.15s ease,
+    background 0.15s ease;
+}
+
+.skill-card:hover {
+  /* Figma 169:15339 技能卡片-hover：背景 fill_153f001f #F5F7FA + 鼠标悬停投影效应 */
+  background: #f5f7fa;
+}
+
+.skill-card--disabled .skill-card__name {
+  color: #8e9091;
+}
+
+.skill-card--disabled .skill-card__icon {
+  background: #c5c7c9 !important;
+}
+
+.skill-card__header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.skill-card__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.skill-card__icon-char {
+  font-family: "PingFang SC", system-ui, -apple-system, sans-serif;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 32px;
+  color: #fff;
+}
+
+.skill-card__icon--image {
+  background: #fff;
+  overflow: hidden;
+}
+
+.skill-card__icon--image img {
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.skill-card__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: "PingFang SC", system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 22px;
+  color: #1e1f1f;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+button.skill-card__status {
+  border: 0;
+  background: transparent;
+  font: inherit;
+}
+
+.skill-card__status {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0;
+  border-radius: 2px;
+}
+
+.skill-card__status-icon {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+  color: #0080ff;
+}
+
+.skill-card__status-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.skill-card__status-icon--spin svg {
+  animation: skill-card-spin 1s linear infinite;
+}
+
+@keyframes skill-card-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.skill-card__status-text {
+  font-family: "PingFang SC", system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  line-height: 20px;
+  color: #0080ff;
+  white-space: nowrap;
+}
+
+.skill-card__status--unavailable {
+  color: #999;
+  background: #f5f5f5;
+}
+
+.skill-card__status--unavailable .skill-card__status-text {
+  color: #999;
+}
+
+.skill-card__status--clickable {
+  cursor: pointer;
+  border-radius: 2px;
+  transition: background 0.15s ease;
+}
+
+.skill-card__status--clickable:hover {
+  background: rgba(0, 128, 255, 0.08);
+}
+
+.skill-card__divider {
+  width: 1px;
+  height: 12px;
+  background: #e6e8eb;
+  flex-shrink: 0;
+}
+
+button.skill-card__toggle {
+  border: 0;
+  padding: 0;
+  font: inherit;
+}
+
+.skill-card__toggle {
+  position: relative;
+  width: 32px;
+  height: 16px;
+  border-radius: 8px;
+  background: #e6e8eb;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  flex-shrink: 0;
+}
+
+.skill-card__toggle--disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.skill-card__toggle--on {
+  background: #0080ff;
+}
+
+.skill-card__toggle-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  transition: left 0.2s ease;
+}
+
+.skill-card__toggle--on .skill-card__toggle-thumb {
+  left: 18px;
+}
+
+.skill-card__desc {
+  padding-bottom: 0;
+  /* min-height 与 actions 高度一致（40px = 2 行 × 20px）：
+     短描述卡片 hover 切换时不改变占位高度，避免 grid 重排抖动。 */
+  min-height: 40px;
+  font-family: "PingFang SC", system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  line-height: 20px;
+  color: #8e9091;
+}
+
+.skill-card__desc > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.skill-card__tags {
+  display: flex;
+  gap: 8px;
+  padding-top: 0;
+  flex-wrap: wrap;
+}
+
+.skill-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 4px;
+  background: #f2f3f8;
+  border-radius: 2px;
+  font-family: "PingFang SC", system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  line-height: 20px;
+  color: #7f8bb7;
+  white-space: nowrap;
+}
+
+/* ===== 我创建的卡片重构（Figma 169:7195）：title-block 嵌套 + 日期 + more 菜单 ===== */
+.skill-card--mine {
+  position: relative;
+}
+
+.skill-card__title-block {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.skill-card__title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.skill-card__date {
+  font-family: "PingFang SC", system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  line-height: 20px;
+  color: #8e9091;
+}
+
+.skill-card__more-wrap {
+  flex-shrink: 0;
+}
+
+.skill-card__more-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: none;
+  background: transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  color: #8e9091;
+}
+
+.skill-card__more-btn:hover {
+  background: #f2f3f5;
+}
+
+.skill-card__more-backdrop {
+  position: fixed;
+  top: var(--app-header-h, 36px);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9;
+}
+
+.skill-card__more-menu {
+  position: absolute;
+  /* 水平以整张卡片为基准，纵向沿用触发按钮下方的静态位置。 */
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 4px;
+  min-width: 180px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+  z-index: 10;
+  overflow: hidden;
+  padding: 4px;
+}
+
+.skill-card__more-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 4px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  font-family: "PingFang SC", system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  color: #1e1f1f;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.skill-card__more-menu-icon {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.skill-card__more-menu-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.skill-card__more-menu-item:hover {
+  background: #f2f6ff;
+}
+
+.skill-card__more-menu-item--danger {
+  color: #f53f3f;
+}
+
+.skill-card__more-menu-item--danger:hover {
+  background: #fff1f0;
+}
+
+/* ===== 批量管理（Figma 169:7119）：卡片 checkbox + 操作栏 ===== */
+.skill-card__checkbox {
+  width: 16px;
+  height: 16px;
+  border: 1px solid #c5c7c9;
+  border-radius: 3px;
+  background: #fff;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* z-index: 2; */
+}
+
+.skill-card__checkbox--checked {
+  background: #0080ff;
+  border-color: #0080ff;
+}
+
+/* 批量模式下已安装卡片灰选：不可点，视觉提示禁用 */
+.skill-card__checkbox--disabled {
+  background: #f2f3f5;
+  border-color: #e6e8eb;
+  cursor: not-allowed;
+}
+
+.skill-card__checkbox--checked::after {
+  content: "";
+  width: 8px;
+  height: 4px;
+  border-left: 1.5px solid #fff;
+  border-bottom: 1.5px solid #fff;
+  transform: rotate(-45deg) translateY(-1px);
+}
+
+.skill-card--batch {
+  position: relative;
+  cursor: pointer;
+}
+
+/* 市场卡片标题行 checkbox（Figma 169:8859 多选 icon，16×16 inline，名称右侧） */
+.skill-card__check {
+  width: 16px;
+  height: 16px;
+  border: 1px solid #c5c7c9;
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+  flex-shrink: 0;
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.skill-card__check:hover:not(.skill-card__check--disabled) {
+  border-color: #0080ff;
+}
+
+.skill-card__check--checked {
+  background: #0080ff;
+  border-color: #0080ff;
+}
+
+.skill-card__check--checked::after {
+  content: "";
+  width: 8px;
+  height: 4px;
+  border-left: 1.5px solid #fff;
+  border-bottom: 1.5px solid #fff;
+  transform: rotate(-45deg) translateY(-1px);
+}
+
+.skill-card__check--disabled {
+  background: #fff;
+  border-color: #e6e8eb;
+  cursor: not-allowed;
+}
+
+/* 选中卡片：蓝描边 + 投影（Figma 169:8859 EL-a4e0c811） */
+.skill-card--market.skill-card--selected {
+  border: 1px solid #0080ff;
+  box-shadow: 0 4px 24px 0 rgba(0, 25, 50, 0.12);
+}
+
+/* 我的技能卡片批量选中态：同蓝描边 + 投影 */
+.skill-card--mine.skill-card--selected {
+  border: 1px solid #0080ff;
+  box-shadow: 0 4px 24px 0 rgba(0, 25, 50, 0.12);
+}
+
+/* 批量模式：header 勾选框与图标间距 */
+.skill-card--mine.skill-card--batch .skill-card__checkbox {
+  margin-right: 4px;
+}
+
+/* 蓝描边线框按钮（Figma 169:8869 立即安装 primary outline） */
+.skill-card__btn--outline-primary {
+  background: #fff;
+  border: 1px solid #0080ff;
+  color: #0080ff;
+}
+
+.skill-card__btn--outline-primary:hover {
+  background: #f2f9ff;
+}
+
+.skill-card__btn--outline-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.skills-batch-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+  margin-bottom: 4px;
+  background: #fff;
+  /* 吸顶：滚动时固定在视口顶部 0px（盖过 header，但批量栏高度 <40px，不盖分类栏，
+     分类栏 right 的「取消」按钮仍可退出批量模式） */
+  position: sticky;
+  top: 0;
+  z-index: 110;
+}
+
+.skills-batch-bar__left,
+.skills-batch-bar__right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.skills-batch-bar__count {
+  font-family: "PingFang SC", system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  line-height: 20px;
+  color: #1e1f1f;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.skills-batch-bar__link {
+  font-family: "PingFang SC", system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  line-height: 20px;
+  color: #0080ff;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.skills-batch-bar__btn {
+  height: 24px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e6e8eb;
+  border-radius: 4px;
+  background: #fff;
+  font-family: "PingFang SC", system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  line-height: 20px;
+  color: #1e1f1f;
+  cursor: pointer;
+}
+
+.skills-batch-bar__btn:hover {
+  background: #f2f3f5;
+}
+
+.skills-batch-bar__btn--danger {
+  color: #f53f3f;
+  border-color: #f53f3f;
+}
+
+.skills-batch-bar__btn--danger:hover {
+  background: #fff1f0;
+}
+
+/* 立即安装按钮（市场批量模式操作行，蓝描边 outline） */
+.skills-batch-bar__btn--install {
+  background: #fff;
+  border-color: #0080ff;
+  color: #0080ff;
+}
+
+.skills-batch-bar__btn--install:hover:not(:disabled) {
+  background: #f2f9ff;
+}
+
+/* 市场批量操作行：位于分类栏与内容区之间，不吸顶（分类栏自身已吸顶） */
+.skills-batch-bar--market {
+  position: static;
+  z-index: auto;
+  padding: 4px 0;
+}
+
+.skills-batch-bar__btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.skills-batch-bar__btn:disabled:hover {
+  background: #fff;
+}
+
+.skills-batch-bar__btn--danger:disabled:hover {
+  background: #fff;
+}
+
+.skill-card__name--muted {
+  color: #8e9091 !important;
+}
+
+.skill-card__installed-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  min-width: 48px;
+  padding: 0 8px;
+  background: #fff;
+  border: 1px solid #add6ff;
+  border-radius: 4px;
+  font-family: "PingFang SC", system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  line-height: 20px;
+  color: #add6ff;
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.skill-card--market {
+  position: relative;
+}
+
+.skill-card__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 18px;
+  min-width: 32px;
+  padding: 0 4px;
+  border-radius: 2px;
+  font-family: "PingFang SC", system-ui, -apple-system, sans-serif;
+  font-size: 11px;
+  line-height: 16px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.skill-card__badge--recommended {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+
+.skill-card__badge--featured {
+  background: #fff3e0;
+  color: #e65100;
+}
+
+/* ===== 市场卡片标题列（Figma EL-c2bfa606：名称行 + 标签行嵌套）===== */
+.skill-card__title-col {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* 市场卡片标题行：图标与标题列垂直居中（Figma 169:8859 EL-19d4f710 alignItems center） */
+.skill-card--market .skill-card__header {
+  align-items: center;
+}
+
+/* 市场卡片标题列：名称行顶/标签行底，撑满图标 48 高（Figma EL-3c3d67de justifyContent space-between） */
+.skill-card--market .skill-card__title-col {
+  justify-content: space-between;
+  min-height: 48px;
+}
+
+/* ===== 市场卡片底部操作区（Figma 169:9450 普通卡片无按钮 / 169:8462 hover 出按钮组）===== */
+/* 高度固定 40px，与 desc（-webkit-line-clamp:2，行高20px）严格对齐：
+   hover 时 desc↔actions 切换 display，二者占位完全一致，卡片高度不抖、按钮不跳。
+   原先用 margin-top:16px + height:24px 的组合，在 flex gap:8px 上叠加偏移 16px，
+   且对短 desc（仅 1 行 20px）的卡片会导致 hover 瞬间卡片高度突变，引起 grid 重排抖动。 */
+.skill-card__actions {
+  display: none;
+  align-items: self-end;
+  gap: 12px;
+  height: 40px;
+  justify-content: center;
+  /* 默认隐藏，hover 浮出（Figma 169:9450 普通卡片无按钮，169:8462 hover 出按钮组） */
+}
+
+.skill-card--market:not(.skill-card--batch):hover .skill-card__actions {
+  display: flex;
+}
+
+.skill-card--market:not(.skill-card--batch):hover .skill-card__desc {
+  display: none;
+}
+
+/* 我的技能卡片 hover：描述切换为「查看详情 + 立即使用」按钮（对齐市场卡片交互范式，
+   Figma 169:8462 hover 出按钮组；批量管理态由 skill-card--batch 排除不展示） */
+.skill-card:not(.skill-card--batch):hover .skill-card__actions {
+  display: flex;
+}
+
+.skill-card:not(.skill-card--batch):hover .skill-card__desc {
+  display: none;
+}
+
+.skill-card__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  /* Figma layout_25fa933e height:28 */
+  padding: 0 12px;
+  border-radius: 4px;
+  font-family: "PingFang SC", system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  /* Figma 14px */
+  line-height: 20px;
+  cursor: pointer;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+
+.skill-card__btn--ghost {
+  background: #fff;
+  border: 1px solid #e6e8eb;
+  /* Figma 线框按钮/灰色 */
+  color: #1e1f1f;
+}
+
+.skill-card__btn--ghost:hover {
+  background: #f2f3f5;
+}
+
+.skill-card__btn--primary {
+  background: #0080ff;
+  /* Figma 填充按钮 primary */
+  border: 1px solid #0080ff;
+  color: #fff;
+}
+
+.skill-card__btn--primary:hover {
+  background: #0070e0;
+  border-color: #0070e0;
+}
+
+.skill-card--market.skill-card--market-installed {
+  opacity: 0.6;
+}
+
+.skills-categories {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  /* 左分类 / 右角色下拉+批量管理 */
+  gap: 8px;
+  padding: 8px 0;
+  /* overflow-x 移到 __left，避免裁剪右侧角色下拉菜单 */
+  overflow: visible;
+  /* 吸顶：滚动时固定在 skills-header（40px）正下方；
+     z-index 低于 header（100），避免遮挡 header 的「添加」下拉菜单 */
+  position: sticky;
+  top: 40px;
+  z-index: 90;
+  background: #fff;
+  /* 白底防止吸顶时内容从 padding 间隙透出 */
+}
+
+.skills-categories::-webkit-scrollbar {
+  display: none;
+}
+
+.skills-categories__left {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-right:1px;
+}
+
+.skills-categories__left::-webkit-scrollbar {
+  display: none;
+}
+
+/* 分类栏右侧区域（角色下拉 + 批量管理按钮） */
+.skills-categories__right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* 批量管理按钮：24h 线框 + 设置图标（Figma #169:9530 layout componentId=3:385） */
+.skills-category--batch {
+  height: 24px;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+/* 批量模式激活态：蓝描边高亮（复用 --active 语义；完成按钮已去除，仅保留批量管理按钮） */
+
+.skills-category__icon {
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+}
+
+.skills-category__icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.skills-category {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  /* Figma 1:126/1:132 类型标签 height:24 */
+  padding: 0 12px;
+  /* Figma layout_a56170b1 padding:0 12px */
+  background: #fff;
+  border: 1px solid #e6e8eb;
+  border-radius: 4px;
+  font-family: "PingFang SC", system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  /* Figma 12px 常规/Semibold */
+  line-height: 20px;
+  color: #1e1f1f;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.skills-category:hover {
+  border-color: #0080ff;
+}
+
+/* 批量管理按钮 disabled：安装中不可点击切换批量模式（含 hover 不变色） */
+.skills-category:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.skills-category:disabled:hover {
+  border-color: #e6e8eb;
+}
+
+.skills-category--active {
+  border-color: #0080ff;
+  color: #0080ff;
+  font-weight: 600;
+}
+
+/* 批量模式激活态：设置图标同步变蓝（图标 stroke 为硬编码 #1E1F1F，CSS 优先级高于 SVG presentation attribute） */
+.skills-category--batch.skills-category--active .skills-category__icon svg path {
+  stroke: #0080ff;
+}
+
+.skill-highlight {
+  background: transparent;
+  color: #0080ff;
+  font-weight: 600;
+  padding: 0;
+}
+
+.skills-offline-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 32px;
+  background: #fff3e0;
+  font-family: "PingFang SC", system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+  line-height: 20px;
+  color: #e67e22;
+  flex-shrink: 0;
+}
+
+.skills-offline-banner__icon {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+}
+
+.skills-offline-banner__icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.skills-error-toast {
+  position: fixed;
+  top: calc(var(--app-header-h, 36px) + 12px);
+  left: 50%;
+  z-index: 2000;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 32px);
+  min-height: 40px;
+  box-sizing: border-box;
+  padding: 8px 14px;
+  border: 1px solid #ffe1a8;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(30, 31, 31, 0.16);
+  font-family: "PingFang SC", system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 22px;
+  color: #4d4e4f;
+  transform: translateX(-50%);
+  animation: skills-error-toast-enter 0.2s ease-out;
+  pointer-events: none;
+}
+
+.skills-error-toast__icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  color: #f7a600;
+}
+
+.skills-error-toast__icon svg {
+  width: 100%;
+  height: 100%;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+@keyframes skills-error-toast-enter {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(-50%);
+  }
+}
+
+/* 批量安装完成 tips（顶部居中浮层，3s 后 JS 清除 + CSS 淡出）：
+   fadeOut keyframes 定义于 skills-detail.css，全局生效 */
+/* 批量安装结果提示（Figma 1044:35481 全部成功 / 1044:35662 失败 n 个）：
+   白底 40px Alert 全局提示 + 气泡卡片投影；成功绿色 ✓ 图标 / 失败红色 ✕ 图标，
+   文本用主色 #1e1f1f；3s 后随 fadeOut 动画消失 */
+.skills-batch-toast {
+  position: fixed;
+  top: calc(var(--app-header-h, 36px) + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  background: #fff;
+  border-radius: 4px;
+  box-shadow: 0 4px 24px rgba(0, 25, 50, 0.12);
+  font-family: "PingFang SC", system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  color: #1e1f1f;
+  white-space: nowrap;
+}
+
+/* 完成态（成功/失败）3s 后淡出；安装中提示（busy，无修饰类）保持常驻直至完成 */
+.skills-batch-toast--success,
+.skills-batch-toast--error {
+  animation: fadeOut 3s forwards;
+}
+
+.skills-batch-toast__icon {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.skills-batch-toast__icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* 安装进行中 loading 弧线（Figma 1051:35967 Loading-four）：16×16 蓝色弧线，沿复用
+   skill-card-spin 旋转动画形成加载指示 */
+.skills-batch-toast__spinner {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  animation: skill-card-spin 1s linear infinite;
+}
+
+/* 「去试试」按钮（更新成功 toast，Figma 169:7744）：蓝色文字按钮，点击执行该技能的立即使用 */
+.skills-update-toast__try {
+  border: none;
+  background: none;
+  padding: 0;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  color: #0080ff;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.skills-update-toast__try:hover {
+  opacity: 0.85;
+}
+
+.skill-card__file-warning {
+  display: inline-flex;
+  align-items: center;
+  width: 16px;
+  height: 16px;
+  color: #e67e22;
+  flex-shrink: 0;
+}
+
+.skill-card__file-warning svg {
+  width: 16px;
+  height: 16px;
+}
+
+.skill-card--file-missing {
+  border-color: #f0d0a0;
+}
+
+.skills-load-more {
+  display: block;
+  width: 100%;
+  height: 36px;
+  margin-top: 8px;
+  border: 1px solid #e6e8eb;
+  border-radius: 4px;
+  background: #fff;
+  font-family: "PingFang SC", system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 22px;
+  color: #0080ff;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.skills-load-more:hover {
+  background: #f5f7fa;
+}
+
+/* ===== 头部 banner（Figma 440:30658：渐变标题 + 人物图）=====
+ * banner 高固定 160、宽 fill 响应式；bg 铺底，content 内文字与人物图同一图层，
+ * 普通流 flex 居中排布（不用绝对定位）；内容展示不下时（max-width 1130px）隐藏右侧人物图。 */
+.skills-banner {
+  position: relative;
+  margin-bottom: 8px;
+  height: 160px;
+  background: #fff;
+  border-radius: 4px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.skills-banner__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* z-index:1 保证与 bg 分层（bg 是绝对定位，无 z-index 时压过普通流内容） */
+.skills-banner__content {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.skills-banner__text {
+  display: block;
+  height: 76px;
+  margin-left: 12px;
+}
+
+/* 人物图 Figma 440:30670 320×180 scaleMode FILL(cover)：与文字同层 flex，距离顶部 3px 展示
+   （align-self 覆盖容器的垂直居中，对齐 Figma 440:30670 top:3px），窄屏隐藏 */
+.skills-banner__character {
+  width: 320px;
+  height: 180px;
+  object-fit: cover;
+  flex-shrink: 0;
+  align-self: flex-start;
+  margin-top: 3px;
+}
+
+/* 内容展示不下（文字图约 760px + 人物图 320px + gap 超可用宽度）时直接隐藏右侧人物图 */
+@media (max-width: 1200px) {
+  .skills-banner__character {
+    display: none;
+  }
+}
+
+/* skills-banner 运营图（整图轮播模式，skills-banner-carousel.ts）：
+ * 默认宽屏展示宽版运营图（2400×320），小屏（<=1200px，与上方人物图隐藏断点一致）切换窄版图（1216×320）。
+ * 两张图同处一个 slide，未命中的一张 display:none 不占位。 */
+.skills-banner__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+.skills-banner__image--mobile {
+  display: none;
+}
+
+@media (max-width: 1200px) {
+  .skills-banner__image--desktop {
+    display: none;
+  }
+  .skills-banner__image--mobile {
+    display: block;
+  }
+}
+
+/* ===== 「全部」标签分类多分区（Figma 169:9450）===== */
+/* column 方向：分区标题在上，技能网格在下并横向填满；
+   若用默认 row，标题与网格同行，grid 作为 flex item 宽度被标题文字挤压，
+   导致卡片列数随标题字数/卡片数量漂移（基金 3 列右侧留白、宏观/研报 2 列）。*/
+.skills-section {
+  display: flex;
+  flex-direction: column;
+  padding-top: 4px;
+  margin-bottom: 12px;
+}
+
+.skills-section__title {
+  font-family: "PingFang SC", system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 22px;
+  color: #1e1f1f;
+  padding: 8px 0 8px 0;
+}
+
+/* 「全部」tab 下的分区标题：可点击跳转对应分类（悬停变蓝 + 手型，Figma 交互） */
+.skills-section__title--jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.skills-section__title--jump svg {
+  stroke: #1e1f1f;
+}
+
+.skills-section__title--jump:hover {
+  color: #0080ff;
+}
+
+.skills-section__title--jump:hover svg {
+  stroke: #0080ff;
+}
+
+/* .skills-section__title-arrow {
+  font-size: 14px;
+  line-height: 22px;
+  color: #0080ff;
+} */
+
+/* ===== 批量动作栏子元素（Figma 169:8863 顶部内容流，白底无边框）===== */
+.skills-batch-bar__summary {
+  font-family: "PingFang SC", system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  line-height: 20px;
+  color: #1e1f1f;
+}
+
+/* 左侧「全选」checkbox 三态（Figma 19:15130 默认 / 19:15140 半选 / 19:15136 全选） */
+.skills-batch-bar__check {
+  width: 16px;
+  height: 16px;
+  border: 1px solid #c5c7c9;
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.skills-batch-bar__check:hover:not(:disabled) {
+  border-color: #0080ff;
+}
+
+.skills-batch-bar__check:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.skills-batch-bar__check--partial {
+  background: #fff;
+  border-color: #c5c7c9;
+}
+
+.skills-batch-bar__check--partial::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 1px;
+  background: #0080ff;
+}
+
+.skills-batch-bar__check--all {
+  background: #0080ff;
+  border-color: #0080ff;
+}
+
+.skills-batch-bar__check--all::after {
+  content: "";
+  width: 8px;
+  height: 4px;
+  border-left: 1.5px solid #fff;
+  border-bottom: 1.5px solid #fff;
+  transform: rotate(-45deg) translateY(-1px);
+}
+
+.skills-batch-bar__check--none:disabled {
+  border-color: #e6e8eb;
+  opacity: 1;
+}
+
+.skills-batch-bar__check--partial:disabled {
+  opacity: 1;
+}
+
+.skills-batch-bar__check--partial:disabled::after {
+  background: #c5c7c9;
+}
+
+.skills-batch-bar__check--all:disabled {
+  border-color: #c5c7c9;
+  background: #f5f7fa;
+  opacity: 1;
+}
+
+.skills-batch-bar__check--all:disabled::after {
+  border-color: #c5c7c9;
+}
+
+.skills-batch-bar__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.skills-batch-bar__failed {
+  color: #e5484d;
+}
+
+/* ========== 通用空态（我的技能等复用） ========== */
+.discover-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 0;
+  gap: 8px;
+  flex: 1;
+}
+
+.discover-empty__text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.discover-empty__text .title{
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 28px;
+}
+
+.discover-empty__text .desc{
+  color: #8E9091;
+  line-height: 22px;
+}
+
+/* ========== 技能详情页 ========== */
+
+.skill-detail-dialog__panel {
+  max-width: 720px;
+  width: 90vw;
+  max-height: 85vh;
+}
+
+.skill-detail-dialog__loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px;
+  color: #8e9091;
+}
+
+.skill-detail-dialog__loading svg {
+  width: 24px;
+  height: 24px;
+  animation: skill-card-spin 1s linear infinite;
+}
+
+.skill-detail-dialog__error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 24px;
+}
+
+.skill-detail-dialog__header {
+  gap: 12px;
+  border-bottom: none;
+  padding: 16px 16px 8px;
+}
+
+/* 标题技能名对齐 Figma 169:7088（16px 加粗，覆盖 md-preview-dialog__title 默认 13px） */
+.skill-detail-dialog__header .md-preview-dialog__title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.md-preview-dialog__title--container{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* 标题头像与「我创建的」列表一致（renderSkillIcon 同构，48px×48px 对齐列表卡片）：
+   有头像显示头像图片 / 无头像显示技能名首字 + iconColor 兜底色；
+   与标题区间距 12px（Figma 169:7414 标题，spacing-base-tight） */
+.skill-detail-dialog__title-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+/* 名称：16px Semibold / line-height 24px / #1e1f1f（Figma 标题「盘后报告」，
+   font-size-header-6 / color-text-primary） */
+.skill-detail-dialog__title-name {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  color: #1e1f1f;
+}
+
+.skill-detail-dialog__title-icon--image {
+  background: #fff;
+  overflow: hidden;
+}
+
+.skill-detail-dialog__title-icon--image img {
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.skill-detail-dialog__title-icon-char {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 32px;
+  color: #fff;
+}
+
+.skill-detail-dialog-header--content{
+  display: flex;
+  align-items: center;
+}
+
+/* 标题第二行「更新于 yyyy-MM-dd」：12px Regular / line-height 20px / #8e9091
+   （Figma 标题第二行时间，font-size-small / color-text-tertiary），
+   左缩进 60px 对齐名称列（头像 48px + 间距 12px） */
+.skill-detail-dialog__title-updated {
+  font-family: "PingFang SC", system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 20px;
+  color: #8e9091;
+}
+
+.close-btn {
+  padding: 0;
+  border: none;
+  background-color: transparent !important;
+}
+
+.skill-detail-dialog {
+  overflow-y: auto;
+}
+
+.skill-detail-dialog__version {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--dui-hawkseye-6, #7f8bb7);
+  margin-left: 8px;
+  display: flex;
+  padding: 0 var(--dui-spacing-extra-tight, 4px);
+  align-items: center;
+  gap: var(--dui-spacing-extra-tight, 4px);
+  border-radius: var(--dui-border-radius-medium, 4px);
+  border: 1px solid #dbdeeb;
+  background: var(--dui-color-container, #fff);
+}
+
+/* 详情弹窗右上角操作区：开启/关闭 switch + 关闭按钮同行（switch 与 close 同右上角） */
+.skill-detail-dialog__header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.skill-detail-dialog__header-close{
+  border: 0px!important;
+}
+
+.skill-detail-dialog__body {
+  display: flex;
+  flex-direction: column;
+  padding: 0 16px;
+  overflow-y: auto;
+  max-height: calc(85vh - 60px);
+  flex: 1;
+  min-height: 0;
+}
+
+.skill-detail-dialog__desc {
+  font-size: 12px;
+  line-height: 20px;
+  color: #8E9091;
+  padding-bottom: 16px;
+}
+
+.skill-detail-dialog__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 0 var(--dui-spacing-loose, 24px) var(--dui-spacing-base-tight, 12px)
+    var(--dui-spacing-loose, 24px);
+}
+
+.skill-detail-dialog__actions .btn-install {
+  font-weight: 400;
+}
+
+.skill-detail-dialog__actions .btn--danger {
+  color: #f53f3f;
+  border-color: #f53f3f !important;
+  background-color: var(--dui-color-container, #fff) !important;
+}
+
+.skill-detail-dialog__actions .btn--danger:hover {
+  background: #fff0f0;
+}
+
+/* 我创建的详情底栏（Figma 169:7088）：分离固定栏 + 顶部阴影 + 主按钮右对齐 */
+/* 我创建的详情底栏（Figma 169:7088 EL-39fb6258）：无 border-top，仅靠顶部 boxShadow 分隔；
+   padding-top 16 / gap 12 对齐设计稿 */
+.skill-detail-dialog__actions--footer {
+  flex-wrap: nowrap;
+  gap: 12px;
+  box-shadow: 0 -2px 8px 0 rgba(30, 31, 31, 0.08);
+  padding: 16px
+}
+
+.skill-detail-dialog__actions--footer .btn{
+  height: 32px;
+}
+
+.skill-detail-dialog__actions--footer .skill-detail-dialog__actions-primary {
+  margin-left: auto;
+}
+
+.skill-detail-dialog__toggle {
+  margin-left: auto;
+}
+
+.skill-detail-dialog__tabs {
+  display: flex;
+  gap: 16px;
+  border-bottom: 1px solid #e6e8eb;
+}
+
+.skill-detail-tab {
+  padding: 7px 0;
+  border: none;
+  background: transparent;
+  font-family: "PingFang SC", system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 22px;
+  color: #1E1F1F;
+  cursor: pointer;
+  position: relative;
+  transition: color 0.15s ease;
+}
+
+.skill-detail-tab:hover {
+  color: #1e1f1f;
+}
+
+.skill-detail-tab--active {
+  font-weight: 600;
+}
+
+.skill-detail-tab--active::after {
+  content: "";
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: -1px;
+  height: 2px;
+  background: #0080ff;
+  border-radius: 2px;
+}
+
+.skill-detail-dialog__tab-content {
+  min-height: 0;
+  overflow-y: auto;
+  height: calc(100vh - 200px);
+}
+
+/* 已安装技能「技能文件」Tab：纯 SKILL.md 渲染容器（Figma 169:7088，去文件树，仅内容预览） */
+.skill-detail-dialog__skill-md {
+  padding: 12px 0;
+}
+
+/* 内容区字号对齐 Figma 169:7088（正文 15px / H1 20px / H2 16px）。
+   覆盖 markdown-body 默认偏大字号（H1 28/H2 21）+ file-preview--md 的 pre-wrap（会让 markdown HTML 段落异常换行） */
+.skill-detail-dialog__skill-md .file-preview--md .file-preview__content {
+  font-size: 15px;
+  line-height: 24px;
+  white-space: normal;
+  color: #1e1f1f;
+}
+.skill-detail-dialog__skill-md .markdown-body h1 {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+  margin: 16px 0 8px;
+}
+.skill-detail-dialog__skill-md .markdown-body h2 {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  margin: 12px 0 6px;
+}
+.skill-detail-dialog__skill-md .markdown-body h3 {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 10px 0 4px;
+}
+.skill-detail-dialog__skill-md .markdown-body code,
+.skill-detail-dialog__skill-md .markdown-body pre {
+  font-size: 13px;
+}
+.skill-detail-dialog__skill-md .markdown-body pre {
+  margin: 8px 0;
+}
+
+.skill-detail-dialog__toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  border-radius: 4px;
+  font-family: "PingFang SC", system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  transition: opacity 0.5s ease-out;
+}
+
+.skill-detail-dialog__toast--fading {
+  opacity: 0;
+}
+
+.skill-detail-dialog__toast--success {
+  background: #e8ffea;
+  color: #00b42a;
+}
+
+.skill-detail-dialog__toast--error {
+  background: #fff0f0;
+  color: #f53f3f;
+  border: 1px solid #fcc;
+}
+
+.skill-detail-dialog__toast--global {
+  position: fixed;
+  top: calc(var(--app-header-h, 36px) + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 500;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.skill-detail-dialog__error-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  color: #e67e22;
+  margin-bottom: 8px;
+}
+
+.skill-detail-dialog__error-icon svg {
+  width: 48px;
+  height: 48px;
+}
+
+.skill-detail-dialog__error-text {
+  font-family: "PingFang SC", system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 22px;
+  color: #4d4e4f;
+  margin: 0 0 12px;
+  text-align: center;
+}
+
+.skill-detail-dialog__file-missing-warning {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #fff8e1;
+  border: 1px solid #ffe0b2;
+  border-radius: 4px;
+  font-family: "PingFang SC", system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+  line-height: 20px;
+  color: #e67e22;
+}
+
+.skill-detail-dialog__file-missing-warning svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.skill-detail-dialog__examples {
+  padding: 16px;
+  font-family: "PingFang SC", system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  color: #4d4e4f;
+}
+
+/* --- 卸载确认弹窗 --- */
+
+.uninstall-confirm-dialog {
+  border: none;
+  border-radius: 8px;
+  padding: 24px;
+  background: #fff;
+  box-shadow: 0 4px 24px rgba(0, 25, 50, 0.12);
+  max-width: 400px;
+  width: 90vw;
+}
+
+.uninstall-confirm-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.uninstall-confirm__dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Figma 169:8172 图标 + 文本横向布局 */
+.uninstall-confirm__content {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.uninstall-confirm__icon {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.uninstall-confirm__body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  word-break: break-word;
+}
+
+/* Figma 169:8172 标题：确定卸载该技能吗？16px Semibold */
+.uninstall-confirm__title {
+  font-family: "PingFang SC", system-ui, -apple-system, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  color: #1e1f1f;
+  margin: 0;
+}
+
+.uninstall-confirm__text {
+  font-family: "PingFang SC", system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #4d4e4f;
+  margin: 0;
+}
+
+.uninstall-confirm__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+}
+
+/* G2：卸载按钮红填充白字（Figma 169:7088 EL-79b5cc5f，fill_434d970c #F53F3F），
+   区别于详情底栏的红边框卸载按钮 */
+.uninstall-confirm__actions .btn--danger {
+  background-color: #f53f3f !important;
+  border-color: #f53f3f !important;
+  color: #fff !important;
+}
+
+/* --- SKILL.md 只读预览 --- */
+
+.skill-detail-dialog__md-preview {
+  padding: 12px;
+  overflow-y: auto;
+  height: 100%;
+}
+
+.skill-detail-dialog__md-content {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 12px;
+  line-height: 20px;
+  color: #4d4e4f;
+  margin: 0;
+}
+
+@keyframes fadeOut {
+  0%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* === 详情纵向单页（Figma 169:9240：未安装 market + 已安装官方复用骨架）=== */
+.skill-detail-dialog__body--official {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.skill-detail-dialog__section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.skill-detail-dialog__section-title {
+  font-size: 12px;
+  line-height: 20px;
+  color: #8e9091;
+  font-weight: 400;
+  margin: 0;
+}
+.skill-detail-dialog__overview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.skill-detail-dialog__overview-item {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 16px;
+}
+.skill-detail-dialog__overview-label {
+  font-size: 14px;
+  line-height: 22px;
+  color: #1e1f1f;
+  font-weight: 400;
+  flex-shrink: 0;
+}
+.skill-detail-dialog__overview-value {
+  font-size: 14px;
+  line-height: 22px;
+  color: #4d4e4f;
+  flex: 1;
+  min-width: 0;
+}
+/* 它会分析：多行列表（设计 §5.3，Task 4）—— 去 bullet 纵向排列 */
+.skill-detail-dialog__overview-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+/* 试试这样问我：问题按钮卡片（Figma 169:9240）—— 单页 body 内覆盖原 <p> 样式 */
+.skill-detail-dialog__body--official .skill-detail-dialog__examples {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.skill-detail-dialog__example-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  height: 32px;
+  background: #F5F7FA;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  text-align: left;
+  font-family: "PingFang SC", system-ui, -apple-system, sans-serif;
+}
+.skill-detail-dialog__example-btn:hover {
+  background: #E6E8EB;
+}
+
+.skill-detail-dialog__example-btn:hover .skill-detail-dialog__example-action{
+  display: block;
+}
+.skill-detail-dialog__example-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.skill-detail-dialog__example-text {
+  flex: 1;
+  font-size: 14px;
+  line-height: 22px;
+  color: #1e1f1f;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.skill-detail-dialog__example-action {
+  display: none;
+  font-size: 12px;
+  line-height: 20px;
+  color: #8e9091;
+  flex-shrink: 0;
+}
+.skill-detail-dialog__example-arrow {
+  flex-shrink: 0;
+  position: relative;
+  top: 2px;
+}
+
+/* === 详情头区卡片（Figma 169:9242 专家智库卡片）===
+   白底布局容器：48×48 图标 + 标题列（名称行 + 属性标签行）+ 描述。
+   renderOfficialDetail 头区专用，纵向单页（未安装 market + 官方已安装）共用。 */
+.skill-detail-dialog__hero {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 16px 20px;
+}
+.skill-detail-dialog__hero-title {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+.skill-detail-dialog__hero-icon {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.skill-detail-dialog__hero-img {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+.skill-detail-dialog__hero-emoji {
+  font-size: 24px;
+  line-height: 1;
+}
+.skill-detail-dialog__hero-icon-char {
+  font-size: 20px;
+  font-weight: 600;
+  color: #fff;
+}
+.skill-detail-dialog__hero-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.skill-detail-dialog__hero-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.skill-detail-dialog__hero-name {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.skill-detail-dialog__hero-name-text {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  color: #1e1f1f;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 头区内版本标签紧跟名称（gap 已控间距），覆写全局 margin-left；
+   边框色对齐 Figma 169:9250 #DBDEEB */
+.skill-detail-dialog__hero-name .skill-detail-dialog__version {
+  margin-left: 0;
+  flex-shrink: 0;
+}
+.skill-detail-dialog__hero-tags {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+.skill-detail-dialog__hero-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: #f2f3f8;
+  font-size: 12px;
+  line-height: 20px;
+  color: #7f8bb7;
+}
+.skill-detail-dialog__hero-desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 20px;
+  color: #8e9091;
+}
+
+/* 未安装详情底栏（Figma 245:26861）：立即安装按钮 fill width + 14px；
+   actions 与上方 section 16px 间距 */
+.skill-detail-dialog__body--official ~ .skill-detail-dialog__actions,
+.skill-detail-dialog__actions:has(.btn-install) {
+  padding: 16px 24px 20px;
+}
+.skill-detail-dialog__actions .btn-install {
+  width: 100%;
+  height: 32px;
+  font-size: 14px;
+}
+
+/* --- ui-kit Modal 外壳适配详情面板 --- */
+.modal-container.skill-detail-dialog {
+  width: min(90vw, 720px);
+  max-width: 720px;
+  max-height: 85vh;
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+}
+
+.modal-container.skill-detail-dialog .modal-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0;
+  /* 头部固定、只让 body 滚动；对齐源 md-preview-dialog__panel 的
+     flex column + header flex-shrink:0 + body flex:1/overflow:auto。 */
+  overflow: hidden;
+}
+
+.modal-container.skill-detail-dialog .modal-footer {
+  display: block;
+  padding: 0;
+}
+
+/* 自定义 footer 是 flex 子项时只占内容宽度，顶部阴影会只覆盖按钮区；
+   改成块级占满 720px 面板，阴影才能横跨整宽。 */
+.modal-container.skill-detail-dialog .modal-footer > .skill-detail-dialog__actions {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.modal-container.skill-detail-dialog .skill-detail-dialog__hero {
+  flex: 0 0 auto;
+}
+
+.modal-container.skill-detail-dialog--local > .modal-header {
+  padding: 16px 16px 12px;
+}
+
+.modal-container.skill-detail-dialog .skill-detail-dialog__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+}
+
+.modal-container.skill-detail-dialog > .modal-content > .skill-detail-dialog__loading,
+.modal-container.skill-detail-dialog > .modal-content > .skill-detail-dialog__error {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.skill-detail-dialog__header-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #4d4e4f;
+  cursor: pointer;
+}
+
+.skill-detail-dialog__header-close:hover {
+  color: #1e1f1f;
+}
+
+.skill-detail-dialog__actions--footer .dui-btn {
+  height: 32px;
+  padding: 0 12px;
+}
+
+.skill-detail-dialog__actions .dui-btn--primary {
+  background: #0080ff;
+  border-color: #0080ff;
+}
+
+.skill-detail-dialog__actions .dui-btn--primary:hover {
+  background: #0070e0;
+  border-color: #0070e0;
+}
+
+/* === 已安装官方详情底栏（Figma 245:21757）===
+   按钮顺序：卸载(红描边+删除图标) / 打开本地文件(灰描边+文件夹) / 立即使用(蓝 fill)。
+   gap 12 对齐设计；按钮内 图标+文字 横排 gap 4；立即使用 flex:1 占据剩余宽度（245:21762 fill）。 */
+.skill-detail-dialog__actions--official {
+  flex-wrap: nowrap;
+  gap: 12px;
+  padding: 16px;
+}
+.skill-detail-dialog__actions--official .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 32px;
+  font-size: 14px;
+  font-weight: 400;
+}
+.skill-detail-dialog__actions--official .btn svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.skill-detail-dialog__actions--official .skill-detail-dialog__actions-primary {
+  flex: 1;
+}
+.md-preview-dialog-close-btn {
+  border: 0px !important;
+}
+
+/* ---- xiaoq 桥接：SkillsPanel 根节点 + 本地提示 ---- */
+.skills-plaza-container { width: 100%; height: 100%; background: #fff; overflow-y: auto; overflow-x: hidden; }
+.plaza-token-tip, .plaza-error { font-size: 13px; border-radius: 8px; padding: 8px 12px; }
+.plaza-token-tip { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+.plaza-error { background: rgba(239,68,68,.06); border: 1px solid #fecaca; color: #ef4444; }
+.plaza-meta { font-size: 12px; color: #8e9091; }
+.skills-header__tab { border: none; background: transparent; }
+.skills-category { border: 1px solid #e6e8eb; }
+.recommend-wrap { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.recommend-dismiss { display: flex; justify-content: flex-end; }
+.recommend-dismiss__btn { border: none; background: transparent; color: #8e9091; font-size: 12px; cursor: pointer; }
+.recommend-dismiss__btn:hover { color: #1e1f1f; }
+.skills-mine-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0 12px; position: sticky; top: 40px; z-index: 90; background: #fff; }
+.segmented { display: inline-flex; align-items: center; background: #e6e8eb; border-radius: 4px; padding: 2px; gap: 2px; height: 28px; }
+.seg { display: inline-flex; align-items: center; height: 100%; padding: 0 8px; background: transparent; border: none; cursor: pointer; font-size: 14px; color: #1e1f1f; border-radius: 3px; white-space: nowrap; }
+.seg.active { background: #fff; color: #0080ff; font-weight: 600; }
+.skills-batch-toggle { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 8px; border: 1px solid #e6e8eb; border-radius: 4px; background: #fff; font-size: 14px; line-height: 20px; color: #1e1f1f; cursor: pointer; flex-shrink: 0; }
+.skills-batch-toggle:hover:not(:disabled) { background: #f2f3f5; }
+.skills-batch-toggle:disabled { opacity: .55; cursor: default; }
+.skills-batch-toggle--active { border-color: #0080ff; color: #0080ff; background: #f2f9ff; }
+.skills-batch-toggle--active:hover { background: #e6f2ff; }
+.skills-batch-toggle svg { width: 16px; height: 16px; }
+/* 源 backdrop 全是 div（透明）；React 版用 button，须清默认灰底，否则全屏铺开整页变灰 */
+.skills-header__add-backdrop,
+.skill-card__more-backdrop { background: transparent; border: none; padding: 0; cursor: default; }
+.skills-header__dropdown-item { border: none; background: transparent; width: 100%; text-align: left; font-family: inherit; }
+.skills-header__dropdown-item:disabled { opacity: .5; cursor: default; }
+.skills-header__dropdown-item:hover:disabled { background: transparent; }

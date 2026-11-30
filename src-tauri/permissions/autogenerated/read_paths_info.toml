@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-read-paths-info"
+description = "Enables the read_paths_info command without any pre-configured scope."
+commands.allow = ["read_paths_info"]
+
+[[permission]]
+identifier = "deny-read-paths-info"
+description = "Denies the read_paths_info command without any pre-configured scope."
+commands.deny = ["read_paths_info"]

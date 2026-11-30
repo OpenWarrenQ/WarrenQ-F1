@@ -1,0 +1,675 @@
+/*
+ * 聚源个人中心登录/注册页样式（普通 CSS 版）。
+ * 对应源模块 Login.vue 的 Tailwind 实现，色值取自设计 token（semantic/primitive）：
+ *   主色 #0080ff（hover #59acff / pressed #0065d9 / 未激活 #add6ff）
+ *   文字 title #1e1f1f / tertiary #8e9091；边框 #e6e8eb（focus #0080ff）
+ *   页面底 #f5f7fa；危险 #f53f3f（底 #ffeded）；提示 amber #fef4e7/#f08c12
+ */
+
+.gl-login-page {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  background-color: #f5f7fa;
+  font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #1e1f1f;
+}
+
+@media (max-width: 480px) {
+  .gl-login-page {
+    background-color: #fff;
+  }
+}
+
+.gl-login-frame {
+  position: relative;
+  width: 960px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 24px 0;
+}
+
+@media (max-width: 980px) {
+  .gl-login-frame {
+    width: 480px;
+  }
+}
+
+/* logo（与卡片左对齐，位于卡片上方） */
+.gl-logo {
+  position: absolute;
+  left: 0;
+  top: 12px;
+  width: 102px;
+  height: 36px;
+}
+
+.gl-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* 登录卡片 */
+.gl-card {
+  display: flex;
+  height: 540px;
+  background-color: #e6e8eb;
+  border-radius: 8px;
+  box-shadow: 0 2px 32px 0 rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+}
+
+@media (max-width: 480px) {
+  .gl-card {
+    width: 100%;
+    box-shadow: none;
+  }
+}
+
+/* 左侧 banner */
+.gl-banner {
+  position: relative;
+  width: 480px;
+  height: 100%;
+  flex-shrink: 0;
+  background-color: #fff;
+  overflow: hidden;
+}
+
+@media (max-width: 980px) {
+  .gl-banner {
+    display: none;
+  }
+}
+
+/* AI 数据仪表盘（设计稿画框外溢，由 banner 裁剪） */
+.gl-banner-ai {
+  position: absolute;
+  left: -201px;
+  top: -62px;
+  width: 863px;
+  max-width: none;
+  height: auto;
+  flex-shrink: 0;
+}
+
+.gl-banner-bg {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 480px;
+  height: 145px;
+  flex-shrink: 0;
+}
+
+.gl-banner-robot {
+  position: absolute;
+  left: 74px;
+  top: 139px;
+  width: 117px;
+  height: 124px;
+  object-fit: cover;
+}
+
+/* 右侧表单面板 */
+.gl-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  background-color: #fff;
+  min-height: 0;
+  min-width: 0;
+}
+
+.gl-panel-login {
+  padding: 44px 24px 20px;
+  overflow-y: auto;
+}
+
+.gl-panel-register {
+  padding: 48px 0 24px;
+}
+
+/* 桌面登录窗口为 900 × 540，卡片铺满标题栏以下的区域。 */
+.app-root--desktop-login .gl-login-frame {
+  width: 100%;
+  padding: 0;
+}
+
+.app-root--desktop-login .gl-logo {
+  left: 16px;
+  z-index: 1;
+}
+
+.app-root--desktop-login .gl-card {
+  height: 100%;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.app-root--desktop-login .gl-banner {
+  display: block;
+  width: calc(100% - 480px);
+}
+
+.app-root--desktop-login .gl-banner-bg {
+  width: 100%;
+  height: auto;
+}
+
+.app-root--desktop-login .gl-panel {
+  padding-top: 24px;
+}
+
+/* 标题 */
+.gl-title {
+  margin: 0;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+  color: #1e1f1f;
+}
+
+/* 登录方式 tabs */
+.gl-tabs {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.gl-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.gl-tab-label {
+  font-size: 16px;
+  line-height: 24px;
+  color: #1e1f1f;
+}
+
+.gl-tab-active {
+  font-weight: 600;
+}
+
+.gl-tab-underline {
+  display: block;
+  height: 2px;
+  width: 16px;
+  border-radius: 2px;
+  background-color: #0080ff;
+}
+
+/* 表单 */
+.gl-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.gl-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gl-label {
+  font-size: 14px;
+  line-height: 22px;
+  color: #1e1f1f;
+}
+
+.gl-required {
+  color: #f53f3f;
+}
+
+/* 输入框 */
+.gl-input {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 12px;
+  background-color: #fff;
+  border: 1px solid #e6e8eb;
+  border-radius: 6px;
+  transition: border-color 0.15s;
+}
+
+.gl-input input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-size: 14px;
+  line-height: 22px;
+  color: #1e1f1f;
+  padding: 0;
+}
+
+.gl-input input::placeholder {
+  color: #8e9091;
+}
+
+.gl-input-focus {
+  border-color: #0080ff;
+}
+
+.gl-input-error {
+  border-color: #f53f3f;
+}
+
+.gl-input-suffix {
+  justify-content: space-between;
+  padding-right: 8px;
+}
+
+.gl-icon-btn {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.gl-icon-btn img {
+  width: 16px;
+  height: 16px;
+}
+
+/* 验证码行 / 区号 + 输入框 */
+.gl-code-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gl-flex-1 {
+  flex: 1;
+  min-width: 0;
+}
+
+.gl-input-prefix {
+  width: 72px;
+  flex-shrink: 0;
+  justify-content: space-between;
+  padding-left: 8px;
+  padding-right: 4px;
+  cursor: default;
+}
+
+.gl-prefix {
+  font-size: 14px;
+  line-height: 22px;
+  color: #1e1f1f;
+}
+
+.gl-caret {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+/* 登录失败警告提示（表单内） */
+.gl-alert {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 6px;
+  background-color: #ffeded;
+}
+
+.gl-alert-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.gl-alert p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 14px;
+  line-height: 22px;
+  color: #1e1f1f;
+}
+
+/* 主按钮 */
+.gl-btn-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 12px;
+  font-size: 14px;
+  line-height: 20px;
+  border: none;
+  border-radius: 6px;
+  background-color: #0080ff;
+  color: #fff;
+  transition: background-color 0.15s;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.gl-btn-primary:hover:not(:disabled) {
+  background-color: #59acff;
+}
+
+.gl-btn-primary:active:not(:disabled) {
+  background-color: #0065d9;
+}
+
+.gl-btn-disabled {
+  background-color: #add6ff;
+  cursor: not-allowed;
+}
+
+/* 描边按钮（发送验证码） */
+.gl-btn-outline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  min-width: 76px;
+  padding: 0 12px;
+  flex-shrink: 0;
+  font-size: 14px;
+  line-height: 22px;
+  border: 1px solid #0080ff;
+  border-radius: 6px;
+  background-color: #fff;
+  color: #0080ff;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+  font-family: inherit;
+}
+
+.gl-btn-outline-disabled {
+  border-color: #add6ff;
+  color: #add6ff;
+  cursor: not-allowed;
+}
+
+/* 复选框行 */
+.gl-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.gl-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.gl-check input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  accent-color: #0080ff;
+  cursor: pointer;
+  margin: 0;
+}
+
+.gl-check span {
+  font-size: 14px;
+  line-height: 22px;
+  color: #1e1f1f;
+}
+
+/* 协议行 */
+.gl-agreement {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gl-agreement-text {
+  font-size: 14px;
+  line-height: 22px;
+  color: #8e9091;
+}
+
+.gl-link-title {
+  font-size: 14px;
+  line-height: 22px;
+  color: #1e1f1f;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+/* 注册入口 / 客户服务 */
+.gl-register-entry {
+  flex: 1;
+  text-align: center;
+  font-size: 14px;
+  line-height: 20px;
+  color: #8e9091;
+  margin: 0;
+}
+
+.gl-link-brand {
+  color: #0080ff;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-size: 14px;
+  font-family: inherit;
+}
+
+.gl-service {
+  text-align: center;
+  font-size: 14px;
+  line-height: 20px;
+  color: #8e9091;
+  margin: 0;
+}
+
+/* ------------------------------ 注册视图 ------------------------------ */
+
+.gl-register-head {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  flex-shrink: 0;
+  padding-left: 24px;
+  padding-right: calc(24px + 6px);
+}
+
+.gl-back {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 14px;
+  line-height: 22px;
+  color: #1e1f1f;
+  font-family: inherit;
+}
+
+.gl-back-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.gl-register-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* 注册滚动条：默认隐藏，悬停时显示 */
+.gl-register-scroll::-webkit-scrollbar,
+.gl-panel-login::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.gl-register-scroll::-webkit-scrollbar-button,
+.gl-panel-login::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.gl-register-scroll::-webkit-scrollbar-corner,
+.gl-panel-login::-webkit-scrollbar-corner {
+  background-color: transparent;
+}
+
+.gl-register-scroll::-webkit-scrollbar-track,
+.gl-panel-login::-webkit-scrollbar-track {
+  background-color: transparent;
+}
+
+.gl-register-scroll::-webkit-scrollbar-thumb,
+.gl-panel-login::-webkit-scrollbar-thumb {
+  background-color: transparent;
+  border: none;
+  border-radius: 9999px;
+}
+
+.gl-register-scroll:hover::-webkit-scrollbar-thumb,
+.gl-panel-login:hover::-webkit-scrollbar-thumb {
+  background-color: #c5c7c9;
+}
+
+.gl-register-body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 0 24px;
+}
+
+.gl-register-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  flex-shrink: 0;
+  padding-left: 24px;
+  padding-right: calc(24px + 6px);
+}
+
+/* 字段级错误提示 */
+.gl-field-error {
+  margin: 0;
+  font-size: 14px;
+  line-height: 22px;
+  color: #f53f3f;
+}
+
+/* 开通说明（amber 提示块） */
+.gl-notice {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background-color: #fef4e7;
+  color: #f08c12;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  margin: 4px 0;
+}
+
+.gl-notice p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.gl-notice ul {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  list-style: disc;
+}
+
+.gl-notice li {
+  margin-left: 18px;
+  font-size: 12px;
+  line-height: 20px;
+}
+
+/* ------------------------------ 轻提示 ------------------------------ */
+
+.gl-tips {
+  position: fixed;
+  left: 50%;
+  top: 80px;
+  z-index: 60;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  background-color: #fff;
+  border-radius: 6px;
+  box-shadow: 0 4px 16px 0 rgba(0, 0, 0, 0.14);
+}
+
+.gl-tips img {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.gl-tips p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: #1e1f1f;
+  white-space: nowrap;
+}
+
+/* ------------------------------ 浏览器自动填充底色覆盖 ------------------------------ */
+
+.gl-input input:-webkit-autofill,
+.gl-input input:-webkit-autofill:hover,
+.gl-input input:-webkit-autofill:focus,
+.gl-input input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+  box-shadow: 0 0 0 1000px #ffffff inset !important;
+  -webkit-text-fill-color: #1e1f1f !important;
+  caret-color: #1e1f1f;
+}

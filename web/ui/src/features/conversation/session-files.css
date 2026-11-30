@@ -1,0 +1,143 @@
+/* 按轮产物聚合：挂每轮最后一个 agent 的 `chat-group-footer` 上（气泡与 footer 之间）。 */
+.chat-artifacts {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+/* 气泡内（footer 上）：上贴气泡 8px，下归 0 由 footer 的 `margin-top: 4px + padding-top: 10px` 接管。 */
+.chat-group-messages .chat-artifacts {
+  margin-top: 8px;
+  margin-bottom: 0;
+}
+
+.chat-artifacts__title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1E1F1F;
+}
+
+.chat-artifacts__list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.chat-artifact-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  height: 48px;
+  background: #E6E8EB;
+  border-radius: 4px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: border-color 120ms ease-out;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.chat-artifact-item:hover {
+  border-color: #0080FF;
+}
+
+.chat-artifact-item__icon {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.chat-artifact-item__icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.chat-artifact-item__name {
+  font-size: 14px;
+  font-weight: 400;
+  color: #1E1F1F;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 300px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.chat-artifact-item__copy {
+  flex-shrink: 0;
+  border: none;
+  background: transparent;
+  color: #55575a;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 4px;
+}
+
+.chat-artifact-item__copy:hover {
+  background: rgba(255, 255, 255, 0.6);
+  color: #1E1F1F;
+}
+
+.chat-artifacts__more {
+  align-self: center;
+  border: 1px solid #e6e8eb;
+  background: #fff;
+  color: #1e1f1f;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+
+.chat-artifacts__more:hover {
+  border-color: #0080ff;
+  color: #0080ff;
+}
+
+/* 气泡内图片直显（非源样式，产物面板配套；源气泡无图片直显，保持现有极简）。
+   多图横向并排、超宽自动换行，横纵间距统一 8px，缩略图等大固定尺寸。 */
+.chat-bubble-images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.chat-bubble-image-link,
+.chat-bubble-image-btn {
+  flex: 0 0 auto;
+  display: inline-block;
+  width: 120px;
+  height: 120px;
+  padding: 0;
+  border: none;
+  background: none;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.chat-bubble-image {
+  display: block;
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #e6e8eb;
+  background: #f6f8fa;
+}
+
+.chat-bubble-images-more {
+  align-self: center;
+  font-size: 12px;
+  color: #8e9091;
+}

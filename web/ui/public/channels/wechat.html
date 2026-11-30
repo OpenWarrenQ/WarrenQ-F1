@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>微信综合助手集成 · 配置指南</title>
+<style>body{margin:0;padding:24px 0;background:#f5f7fa;font-family:system-ui,-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;display:flex;justify-content:center}.wrap{width:960px;max-width:calc(100% - 48px);background:#fff;border:1px solid #e8e8e8;border-radius:12px;padding:40px 20px;font-size:14px;line-height:22px;color:#1e1f1f}.legal-content .text-center{text-align:center}.legal-content .text-right{text-align:right;margin-bottom:20px}.legal-content table{width:100%;border-collapse:collapse;margin:8px 0 16px}.legal-content th,.legal-content td{border:1px solid #e6e8eb;padding:8px 12px;text-align:left;vertical-align:top;line-height:22px;word-break:break-word}.legal-content th{background:#f5f7fa;font-weight:600}
+.legal-content h1 {font-size:32px;font-weight:600;line-height:45px;margin-bottom:24px;text-align:center;}
+.legal-content h2 {font-weight:600;margin:20px 0 8px;}
+.legal-content h2:first-child {margin-top:0;}
+.legal-content h3 {font-weight:600;margin:16px 0 8px;font-size:16px;}
+.legal-content h4 {font-weight:600;margin:12px 0 8px;font-size:14px;}
+.legal-content p {margin-bottom:12px;}
+.legal-content p:last-child {margin-bottom:0;}
+.legal-content .legal-table {width:100%;border-collapse:collapse;margin:8px 0 16px;}
+.legal-content .legal-table th,.legal-content .legal-table td {border:1px solid #e6e8eb;padding:8px 12px;text-align:left;vertical-align:top;line-height:22px;word-break:break-word;}
+.legal-content .legal-table th {background-color:#f5f7fa;font-weight:600;}
+.legal-content .legal-table th:first-child,.legal-content .legal-table td:first-child {white-space:nowrap;}
+.legal-content img{max-width:100%;height:auto;border:1px solid #e6e8eb;border-radius:8px;display:block;margin:8px 0 16px;}
+.legal-content blockquote{margin:8px 0 16px;padding:8px 12px;background:#f5f7fa;border-left:3px solid #0080ff;color:#4d4e4f;}
+.legal-content a{color:#0080ff;text-decoration:none;word-break:break-all;}
+.legal-content a:hover{text-decoration:underline;}
+.legal-content ol,.legal-content ul{margin:8px 0 16px;padding-left:22px;}
+.legal-content li{margin-bottom:6px;}
+.legal-content code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#f5f7fa;padding:1px 6px;border-radius:4px;font-size:13px;}
+.legal-content pre{background:#1e1f1f;color:#e8e8e8;padding:16px;border-radius:8px;overflow:auto;font-size:12px;line-height:20px;}
+.legal-content pre code{background:transparent;padding:0;color:inherit;}
+</style>
+</head>
+<body>
+<div class="wrap legal-content">
+<h1>WarrenQ 接入微信助理指南</h1>
+<p>接入微信助理让您可以通过手机微信远程控制电脑上的 WarrenQ。在微信中发送任务指令，WarrenQ 在电脑上自动执行，并将结果同步回微信聊天窗口。所有项目、文件、凭证和工具均使用您电脑本地的环境，无需额外配置。</p>
+<h2>设置前的准备</h2>
+<p>在开始绑定之前，请确认满足以下条件：</p>
+<table>
+<thead><tr><th>要求</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>WarrenQ 版本</td><td>Windows 上安装 WarrenQ F1</td></tr>
+<tr><td>微信版本</td><td>手机上已登录微信 ≥ 8.0.70</td></tr>
+<tr><td>网络连接</td><td>电脑和手机均能正常访问互联网</td></tr>
+<tr><td>WarrenQ 运行中</td><td>WarrenQ 必须保持运行状态</td></tr>
+</tbody>
+</table>
+<p>微信助理接入无需填写 App ID、App Secret 等开发凭证，只需扫码即可完成绑定。</p>
+<h2>连接微信助理</h2>
+<ol>
+<li>打开 WarrenQ，在右上角头像处点击配置信息，进入「配置中心 → 综合助手集成 → 微信综合助手集成」，即可看到二维码。</li>
+<li>打开手机微信，扫描该二维码即可完成绑定。</li>
+</ol>
+<img src="./media/wechat/image1.png" alt="微信绑定扫码页">
+<blockquote><strong>注意：</strong> 二维码有时效限制。如果二维码过期或扫码失败，请重新点击「刷新二维码」生成新的二维码。</blockquote>
+<h3>确认绑定状态</h3>
+<p>扫码完成后，卡片状态会变为「已绑定」。如果后续需要更换账号，可以点击「解绑」后重新绑定。</p>
+<img src="./media/wechat/image2.png" alt="微信已绑定状态">
+</div>
+</body>
+</html>
