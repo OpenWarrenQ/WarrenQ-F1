@@ -113,6 +113,24 @@ if not exist "codex-rs\target\debug\codex-windows-sandbox-setup.exe" (
 )
 echo   helper ok.
 
+echo [2b/6] ensuring tauri sidecar files for build-script check...
+set TAURI_BIN=src-tauri\binaries
+set TRIPLE=x86_64-pc-windows-msvc
+set SIDECAR_APP=%TAURI_BIN%\codex-app-server-%TRIPLE%.exe
+set SIDECAR_WEB=%TAURI_BIN%\codex-web-server-%TRIPLE%.exe
+if not exist "%TAURI_BIN%" mkdir "%TAURI_BIN%" >nul 2>&1
+rem Prefer real release binaries when present; dev never runs them, build-script only checks existence.
+if exist "codex-rs\target\release\codex-app-server.exe" (
+  if not exist "%SIDECAR_APP%" copy /y "codex-rs\target\release\codex-app-server.exe" "%SIDECAR_APP%" >nul
+)
+if exist "web\server\target\release\codex-web-server.exe" (
+  if not exist "%SIDECAR_WEB%" copy /y "web\server\target\release\codex-web-server.exe" "%SIDECAR_WEB%" >nul
+)
+rem Fallback to 0-byte placeholders so tauri_build try_build can pass without release build.
+if not exist "%SIDECAR_APP%" copy /y NUL "%SIDECAR_APP%" >nul
+if not exist "%SIDECAR_WEB%" copy /y NUL "%SIDECAR_WEB%" >nul
+echo   sidecars ok.
+
 echo [3/6] building web UI dist if missing (shell gates navigate on it)...
 if not exist "%DIST_DIR%\index.html" (
   echo   dist missing, running tsc + vite build --mode test...
