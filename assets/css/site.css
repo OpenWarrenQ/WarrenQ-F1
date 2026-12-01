@@ -469,6 +469,22 @@ code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size
 .hero-copy .actions .button-secondary,
 .hero-copy .actions .button-secondary:hover { background-color: transparent; }
 .hero-figure { margin-top: clamp(2rem, 5vw, 4.1rem); animation: enter .58s .07s ease-out both; }
+.hero-mcp-notice {
+  display: grid;
+  grid-template-columns: 1rem minmax(0, 1fr);
+  gap: .25rem .5rem;
+  margin-top: 1rem;
+  color: var(--muted);
+  font-size: .8125rem;
+  line-height: 1.65;
+}
+.hero-mcp-notice > svg {
+  width: 100%;
+  height: 1.65em;
+  color: var(--accent);
+}
+.hero-mcp-notice > p { grid-column: 2; }
+.hero-mcp-notice strong { color: var(--text); font-weight: 700; }
 
 .product-window {
   --preview-bg: #0e1d30;
