@@ -8,9 +8,12 @@ What moved the market today? What stands out in a company’s latest results? Br
 
 WarrenQ F1 is an open-source workspace where you can run AI agents for finance. Use it in your browser or on your Windows desktop.
 
-[Features](#what-you-can-do) · [Quick start](#quick-start-from-source) · [Windows desktop](#windows-desktop) · [Development](#architecture-and-development)
+[Product website](https://openwarrenq.github.io/WarrenQ-F1/en/) · [Features](#what-you-can-do) · [Quick start](#quick-start-from-source) · [Windows desktop](#windows-desktop) · [Development](#architecture-and-development)
 
 ![WarrenQ F1 workspace preview](./docs/images/warrenq-f1-workbench-en.svg)
+
+> **The Hundsun Gildata team strongly recommends keeping the preconfigured Hundsun Gildata MCP connection enabled when using WarrenQ F1.**
+> The practical requirements of financial workflows guided our development of WarrenQ F1. We used Hundsun Gildata MCP as the foundation for extensive integration and optimization work. As a result, these workflows perform best with Hundsun Gildata MCP.
 
 ## What you can do
 

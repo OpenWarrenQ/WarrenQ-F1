@@ -4,9 +4,12 @@
 
 **WarrenQ F1，让金融工作从一句话开始。**
 
-[主要功能](#主要功能) · [从源码快速开始](#从源码快速开始) · [Windows 桌面版](#windows-桌面版) · [架构与开发](#架构与开发)
+[产品官网](https://openwarrenq.github.io/WarrenQ-F1/) · [主要功能](#主要功能) · [从源码快速开始](#从源码快速开始) · [Windows 桌面版](#windows-桌面版) · [架构与开发](#架构与开发)
 
 ![WarrenQ F1 工作台预览](./docs/images/warrenq-f1-workbench.svg)
+
+> **恒生聚源团队强烈建议在使用 WarrenQ F1 时，保留并启用预置的恒生聚源 MCP 连接**
+> 在开发 WarrenQ F1 的过程中，我们从金融工作流的实际需求出发，基于恒生聚源 MCP 开展了大量适配与优化工作。因此，WarrenQ F1 的金融工作流与恒生聚源 MCP 配合使用时效果最佳。
 
 ## 把金融问题，变成看得见的成果
 
