@@ -462,6 +462,7 @@ function renderThreadItemBody(
     case "functionCallOutput": {
       // B区：Core 函数工具输出（request_user_input/spawn_agent/update_plan 等）。
       // Wire: `ThreadItem::FunctionCallOutput { name, namespace, output }`，仅标题映射。
+      // report_artifacts 为产物唯一真相源：output 为 {"artifacts":[{name,path,status}]}，解析为 files。
       const rawName = typeof o.name === "string" ? o.name : "";
       const ns =
         typeof o.namespace === "string" && o.namespace ? `${o.namespace}.` : "";
@@ -469,6 +470,40 @@ function renderThreadItemBody(
         getCoreCardTitle(rawName) ?? getExtCardTitle(o.namespace, rawName);
       const title = titleZh ?? (rawName ? `${ns}${str(rawName, 80)}` : "工具调用");
       const bodyText = getFunctionCallText(o.output);
+      if (rawName.trim().toLowerCase() === "report_artifacts") {
+        const files: SessionFile[] = [];
+        const images: SessionImage[] = [];
+        try {
+          const parsed: unknown = JSON.parse(bodyText);
+          const list: unknown[] = Array.isArray((parsed as Record<string, unknown>).artifacts)
+            ? ((parsed as Record<string, unknown>).artifacts as unknown[])
+            : [];
+          for (const entry of list) {
+            const rec = (entry ?? {}) as Record<string, unknown>;
+            const rawPath = typeof rec.path === "string" ? rec.path.trim() : "";
+            if (!rawPath) continue;
+            const stRaw = typeof rec.status === "string" ? rec.status.trim().toLowerCase() : "";
+            const status = stRaw === "created" || stRaw === "modified" ? stRaw : undefined;
+            if (/\.(png|jpe?g|gif|webp|bmp|svg|ico|avif)$/i.test(rawPath)) {
+              images.push({ src: rawPath });
+            }
+            files.push(status ? { path: rawPath, kind: "reported", status } : { path: rawPath, kind: "reported" });
+            if (files.length >= 100) break;
+          }
+        } catch {
+          // 解析失败则无产物，不抛错。
+        }
+        return {
+          key,
+          role: "tool",
+          kind: "functionCallOutput",
+          title,
+          status: typeof o.status === "string" ? (o.status as string) : null,
+          text: files.length > 0 ? files.map((f) => f.path).join("\n") : "(无产物)",
+          images: images.length > 0 ? images.slice(0, 20) : undefined,
+          files: files.length > 0 ? files : undefined,
+        };
+      }
       return {
         key,
         role: "tool",

@@ -84,28 +84,12 @@ function isImagePathLike(p: string): boolean {
 /** 三源合并：历史/实时 `msgs` 优先，后端 `recentFiles`（绝对路径）补漏，去重上限 100。 */
 export function mergeRecentArtifacts(
   base: SessionArtifact,
-  recentFiles: SessionFile[] | undefined,
-  cwd?: string,
+  _recentFiles: SessionFile[] | undefined,
+  _cwd?: string,
 ): SessionArtifact {
-  if (!recentFiles || recentFiles.length === 0) return base;
-  const seen = new Set<string>();
-  for (const img of base.images) seen.add(img.path);
-  for (const f of base.files) seen.add(f.path);
-  const images = [...base.images];
-  const files = [...base.files];
-  for (const f of recentFiles) {
-    const raw = (f.path ?? "").trim();
-    if (!raw) continue;
-    const abs = resolveArtifactPath(raw, cwd);
-    if (!abs || seen.has(abs)) continue;
-    // 后端只吐 `toMediaUrl` 可直出的绝对路径；相对路径按 cwd 归一后仍收。
-    if (!toMediaUrl(abs)) continue;
-    seen.add(abs);
-    if (isImagePathLike(abs)) images.push({ path: abs, kind: f.kind ?? "recent" });
-    else files.push({ path: abs, kind: f.kind ?? "recent" });
-    if (images.length + files.length >= 100) break;
-  }
-  return { images, files };
+  void _recentFiles;
+  void _cwd;
+  return base;
 }
 
 /** agent 文本兜底：markdown 链接指向的文件（含相对 `*.md`；图片跳过，已在 images 中）。 */
@@ -148,6 +132,7 @@ export function collectSessionArtifacts(msgs: ChatMsg[], cwd?: string): SessionA
     void alt;
   };
   for (const m of msgs) {
+    if (m.kind !== "functionCallOutput") continue;
     if (m.images) {
       for (const img of m.images) {
         const src = (img.src ?? "").trim();
@@ -157,14 +142,10 @@ export function collectSessionArtifacts(msgs: ChatMsg[], cwd?: string): SessionA
     }
     if (m.files) {
       for (const f of m.files) {
+        if (f.kind !== "reported") continue;
         const p = (f.path ?? "").trim();
         if (!p) continue;
         pushFile(p, f.kind, f.status);
-      }
-    }
-    if (m.role === "agent" && m.text) {
-      for (const f of extractMarkdownFileLinks(m.text)) {
-        pushFile(f.path, f.kind, null);
       }
     }
     if (images.length + files.length >= 100) break;
@@ -208,7 +189,6 @@ function CopyPathButton({ path }: { path: string }) {
 export function SessionFilesPanel({
   msgs,
   cwd,
-  recentFiles,
   excludePaths,
 }: {
   msgs: ChatMsg[];
@@ -217,29 +197,25 @@ export function SessionFilesPanel({
   /** 跨轮去重：同 path 只留最新轮，本轮命中则不渲染。 */
   excludePaths?: string[];
 }) {
-  // 内容签名防 `items.map()` 新引用死循环（见 `04-pitfalls.md [R4D8KQ]`）：只依赖 key 拼接 + recent 路径拼接。
+  // 内容签名防 `items.map()` 新引用死循环（见 `04-pitfalls.md [R4D8KQ]`）：只依赖 key 拼接。
   const signature = useMemo(() => msgs.map((m) => m.key).join("|"), [msgs]);
-  const recentSignature = useMemo(
-    () => (recentFiles ?? []).map((f) => f.path).join("|"),
-    [recentFiles],
-  );
   const excludeSignature = useMemo(() => (excludePaths ?? []).join("|"), [excludePaths]);
   const artifacts = useMemo(() => {
-    const merged = mergeRecentArtifacts(collectSessionArtifacts(msgs, cwd), recentFiles, cwd);
+    const merged = collectSessionArtifacts(msgs, cwd);
     if (!excludePaths || excludePaths.length === 0) return merged;
     const excluded = new Set(excludePaths);
     return {
       images: merged.images.filter((f) => !excluded.has(f.path)),
       files: merged.files.filter((f) => !excluded.has(f.path)),
     };
-  }, [msgs, signature, cwd, recentFiles, recentSignature, excludePaths, excludeSignature]);
+  }, [msgs, signature, cwd, excludePaths, excludeSignature]);
   const all = [...artifacts.images, ...artifacts.files];
   const [expanded, setExpanded] = useState(false);
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   // 切轮（签名变）回落到收起态，避免跨轮残留展开。
   useEffect(() => {
     setExpanded(false);
-  }, [signature, recentSignature, excludeSignature]);
+  }, [signature, excludeSignature]);
   const visible = expanded ? all : all.slice(0, 4);
   const hiddenCount = all.length - visible.length;
   // 图片子集（保持 `all` 顺序），供查看器翻页；非图片走原逻辑。

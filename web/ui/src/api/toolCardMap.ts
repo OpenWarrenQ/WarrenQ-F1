@@ -71,6 +71,7 @@ const CORE_TOOL_TITLES: Record<string, string> = {
   write_stdin: "进程写入",
   // 文件（系统无 read/write/edit 独立函数工具，只有 apply_patch）
   apply_patch: "文件编辑",
+  report_artifacts: "任务产出",
   // 问答（表19澄清+表20确认二合一）
   request_user_input: "请求确认",
   request_user_input_async: "请求确认",
