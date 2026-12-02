@@ -12,7 +12,7 @@ WarrenQ F1 is an open-source workspace where you can run AI agents for finance. 
 
 ![WarrenQ F1 workspace preview](./docs/images/warrenq-f1-workbench-en.svg)
 
-> **⚠ Important Notice (重要提示):**  
+> **⚠ Important Notice :**  
 > This repository contains the open-source framework of WarrenQ F1. Please note that this framework is designed exclusively to work with Hundsun Gildata's proprietary data services. The public repository does not include the commercial data connectors necessary for production use. To deploy this framework in a production environment or access financial data, you must obtain a commercial license and data subscription from Hundsun Gildata.
 
 ## What you can do
