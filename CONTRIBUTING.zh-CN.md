@@ -2,9 +2,9 @@
 
 [English](./CONTRIBUTING.md) · 简体中文
 
-欢迎通过 [WarrenQ F1 的 Issue 页面](https://github.com/OpenWarrenQ/WarrenQ-F1/issues)报告问题、分享技术分析、提出功能需求或讨论改进方案。清晰的复现步骤、实际使用场景和根因分析，能帮助恒生聚源团队定位问题，并确定后续改进的优先级。
+欢迎通过 [WarrenQ F1 的 Issue 页面](https://github.com/openGildata/WarrenQ-F1/issues)报告问题、分享技术分析、提出功能需求或讨论改进方案。清晰的复现步骤、实际使用场景和根因分析，能帮助恒生聚源团队定位问题，并确定后续改进的优先级。
 
-> 发布前待维护团队补充——在此添加 [WarrenQ F1 官方 Issue 页面链接](https://github.com/OpenWarrenQ/WarrenQ-F1/issues)。
+> 发布前待维护团队补充——在此添加 [WarrenQ F1 官方 Issue 页面链接](https://github.com/openGildata/WarrenQ-F1/issues)。
 
 ## 维护方式
 

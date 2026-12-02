@@ -3,9 +3,9 @@
 
 English · [简体中文](./CONTRIBUTING.zh-CN.md)
 
-We welcome bug reports, technical analysis, feature requests, and design discussions through the [WarrenQ F1 issue tracker](https://github.com/OpenWarrenQ/WarrenQ-F1/issues). Clear reproduction steps, practical use cases, and root-cause analysis help the Hundsun Gildata team investigate problems and prioritize improvements.
+We welcome bug reports, technical analysis, feature requests, and design discussions through the [WarrenQ F1 issue tracker](https://github.com/openGildata/WarrenQ-F1/issues). Clear reproduction steps, practical use cases, and root-cause analysis help the Hundsun Gildata team investigate problems and prioritize improvements.
 
-> Maintainer action before publication — [Add  the official WarrenQ F1 issue tracker link here](https://github.com/OpenWarrenQ/WarrenQ-F1/issues).
+> Maintainer action before publication — [Add  the official WarrenQ F1 issue tracker link here](https://github.com/openGildata/WarrenQ-F1/issues).
 
 ## How we manage contributions
 
