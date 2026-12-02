@@ -54,6 +54,20 @@ export async function listChannelBindings(): Promise<ChannelBinding[]> {
   }
 }
 
+/** 绑定工作区写入：cwd 为空=清空回默认，需绝对路径。 */
+export async function updateChannelBindingCwd(chatId: string, cwd: string): Promise<ChannelBinding | null> {
+  try {
+    const body: unknown = await requestJson<unknown>(
+      "PUT",
+      `/api/channels/bindings/${encodeURIComponent(chatId)}/cwd`,
+      { cwd },
+    );
+    return toBinding(body);
+  } catch {
+    return null;
+  }
+}
+
 /** threadId -> chatId（仅保留已绑定 threadId 的行）。 */
 export function buildChannelMap(bindings: ChannelBinding[]): Record<string, string> {
   const map: Record<string, string> = {};
