@@ -710,6 +710,9 @@ async fn start_thread_for_job(
             params["model"] = Value::String(model.model.clone());
             params["modelProvider"] = Value::String(model.provider.clone());
         }
+        // resume 必须显式下发沙箱/审批：不带时上游回填 rollout 里的
+        // `permission_profile`（历史上是 read-only），定时任务写产物永远失败。
+        crate::infra::headless_permissions::apply(&mut params);
         match conn.request("thread/resume", params).await {
             Ok(res) => {
                 let provider = res.get("modelProvider").and_then(Value::as_str);
@@ -758,6 +761,8 @@ async fn start_thread_for_job(
     if let Some(cwd) = &job.cwd {
         params["cwd"] = Value::String(cwd.clone());
     }
+    // 沙箱/审批策略显式下发：不传时上游默认 read-only，产物目录写不进去。
+    crate::infra::headless_permissions::apply(&mut params);
     let started = conn.request("thread/start", params).await?;
     let id = started
         .get("thread")

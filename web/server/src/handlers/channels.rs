@@ -38,6 +38,46 @@ pub async fn list_bindings(State(s): State<AppState>, headers: HeaderMap) -> imp
     Json(s.channels.list_bindings().await).into_response()
 }
 
+/// `GET /api/channels/bindings/{chat_id}`：单绑定（含 cwd），无绑定回 404。
+pub async fn get_binding(
+    State(s): State<AppState>,
+    headers: HeaderMap,
+    Path(chat_id): Path<String>,
+) -> impl IntoResponse {
+    if s.auth.check(&headers).is_err() {
+        return err(StatusCode::UNAUTHORIZED, "unauthorized");
+    }
+    let chat = chat_id.trim();
+    if chat.is_empty() {
+        return err(StatusCode::BAD_REQUEST, "chatId is required");
+    }
+    match s.channels.get_binding(chat).await {
+        Some(b) => Json(b).into_response(),
+        None => err(StatusCode::NOT_FOUND, "binding not found"),
+    }
+}
+
+/// `PUT /api/channels/bindings/{chat_id}/cwd`：`{cwd}` 为空=清空回默认，需绝对路径。
+pub async fn update_binding_cwd(
+    State(s): State<AppState>,
+    headers: HeaderMap,
+    Path(chat_id): Path<String>,
+    Json(body): Json<serde_json::Value>,
+) -> impl IntoResponse {
+    if s.auth.check(&headers).is_err() {
+        return err(StatusCode::UNAUTHORIZED, "unauthorized");
+    }
+    let cwd = body
+        .get("cwd")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .to_string();
+    match s.channels.set_binding_cwd(chat_id.trim(), &cwd).await {
+        Ok(b) => Json(b).into_response(),
+        Err(e) => err(StatusCode::BAD_REQUEST, e),
+    }
+}
+
 /// `POST /api/channels/webhook/{platform}`：IM 入站统一入口，3s 内先 ACK 再跑 turn 由 manager 保证串行。
 pub async fn channel_webhook(
     State(s): State<AppState>,
@@ -339,9 +379,12 @@ async fn dispatch(s: AppState, msg: IMMessage) -> axum::response::Response {
                 || kind == ChannelKind::Lark
                 || kind == ChannelKind::Wecom
             {
-                s.channels.proactive_send(kind, &chat_id, &reply).await;
+                s.channels.proactive_send(kind, &chat_id, &reply.text).await;
+                s.channels
+                    .proactive_send_files(kind, &chat_id, &reply.attachments)
+                    .await;
             }
-            Json(serde_json::json!({"ok": true, "reply": reply})).into_response()
+            Json(serde_json::json!({"ok": true, "reply": reply.text})).into_response()
         }
         Err(e) if e.starts_with("duplicate:") => {
             Json(serde_json::json!({"ok": true, "deduplicated": true})).into_response()
