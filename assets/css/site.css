@@ -941,6 +941,16 @@ code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size
 .community { background: radial-gradient(ellipse at 90% 0%, var(--home-glow), transparent 76%), var(--home-scenarios); }
 .community-inner { display: flex; flex-wrap: wrap; gap: 1.35rem 2rem; justify-content: space-between; align-items: end; }
 .community .section-heading { max-width: 42rem; }
+.home-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 2rem;
+  padding-block: 1.25rem;
+  color: var(--muted);
+  font-style: normal;
+  overflow-wrap: anywhere;
+}
+.home-contact a { color: var(--accent); text-decoration: underline; text-underline-offset: .2em; }
 .home-page .footer-links h2 { font-size: .8125rem; }
 
 @media (prefers-reduced-motion: no-preference) {
