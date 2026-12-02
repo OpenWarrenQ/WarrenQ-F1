@@ -39,9 +39,10 @@ pub mod zd_login;
 pub use artifacts::list_recent_files;
 pub use channels::{
     channel_webhook, channels_status, create_feishu_account, create_wecom_account,
-    delete_feishu_account, delete_wecom_account, delete_weixin_account,
+    delete_feishu_account, delete_wecom_account, delete_weixin_account, get_binding as get_channel_binding,
     list_bindings as list_channel_bindings, list_feishu_accounts, list_wecom_accounts,
-    list_weixin_accounts, weixin_poll_qr, weixin_start_qr, weixin_verify_qr,
+    list_weixin_accounts, update_binding_cwd as update_channel_binding_cwd, weixin_poll_qr, weixin_start_qr,
+    weixin_verify_qr,
 };
 pub use config::api_config;
 pub use cron::{

@@ -2,7 +2,7 @@
 // 渲染五张渠道卡片（按 order）→ GET status+bindings+三平台账号聚合 → 10s 轮询。
 // 微信走扫码直连弹窗，飞书/企微走配置弹窗（校验落盘+WS 常驻），已连接判定=对应账号数>0；
 // 其余渠道走调试弹窗，已连接判定需 bindings 非空，无绑定只显示配置。
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   deleteFeishuAccount,
   deleteWecomAccount,
@@ -13,6 +13,7 @@ import {
   fetchWecomAccounts,
   fetchWeixinAccounts,
   postChannelWebhook,
+  updateChannelBindingCwd,
 } from "../../entities/channel/api";
 import { listChannelConfigs } from "../../entities/channel/types";
 import type {
@@ -24,10 +25,14 @@ import type {
   WeixinAccount,
 } from "../../entities/channel/types";
 import { ChannelBindDialog } from "../../features/channel-bind/ChannelBindDialog";
+import { listWorkspaces } from "../../api/workspaces";
+import type { Workspace } from "../../api/types";
 import { FeishuBindDialog } from "../../features/channel-bind/FeishuBindDialog";
 import { WecomBindDialog } from "../../features/channel-bind/WecomBindDialog";
 import { WeixinBindDialog } from "../../features/channel-bind/WeixinBindDialog";
 import { ChannelCard } from "../../features/channel-bind/ChannelCard";
+import { DropdownSelect } from "../../shared/ui-kit/DropdownSelect";
+import type { DropdownSelectItem } from "../../shared/ui-kit/DropdownSelect";
 import "./personal.css";
 
 const POLL_MS = 10_000;
@@ -46,8 +51,36 @@ export function PersonalPage() {
   const [showWeixin, setShowWeixin] = useState(false);
   const [showFeishu, setShowFeishu] = useState(false);
   const [showWecom, setShowWecom] = useState(false);
+  const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
+  const [savingCwd, setSavingCwd] = useState<string | null>(null);
   const [toast, setToast] = useState<{ message: string; error?: boolean } | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+
+  // 工作区下拉选项：只保留已登记工作区（id=绝对路径cwd，与绑定b.cwd同口径），不要默认工作区选项。
+  const workspaceSelectItems = useMemo<DropdownSelectItem[]>(
+    () =>
+      workspaces.map((w) => ({
+        id: w.cwd,
+        label: w.name,
+        description: w.cwd,
+        icon: { kind: "initial" as const, value: w.name },
+      })),
+    [workspaces],
+  );
+
+  function handleWsChange(chatId: string, next: string) {
+    if (!next) return;
+    setSavingCwd(chatId);
+    void updateChannelBindingCwd(chatId, next)
+      .then(() => {
+        setToast({ message: `已设置 ${chatId} 工作区，重启后生效` });
+        void refresh();
+      })
+      .catch((err) => {
+        setToast({ message: err instanceof Error ? err.message : String(err), error: true });
+      })
+      .finally(() => setSavingCwd(null));
+  }
 
   const refresh = useCallback(async () => {
     try {
@@ -112,6 +145,10 @@ export function PersonalPage() {
     const t = window.setInterval(() => void refresh(), POLL_MS);
     return () => window.clearInterval(t);
   }, [refresh]);
+
+  useEffect(() => {
+    void listWorkspaces().then(setWorkspaces).catch(() => setWorkspaces([]));
+  }, []);
 
   useEffect(() => {
     if (!toast) return;
@@ -224,6 +261,73 @@ export function PersonalPage() {
             onDisconnect={() => void handleDisconnect(c)}
           />
         ))}
+      </div>
+      <div className="personal-page__header">
+        <div className="personal-page__title-row">
+          <h3>渠道对话工作区</h3>
+        </div>
+        <div className="personal-page__desc">
+          重启后生效。
+        </div>
+      </div>
+      <div className="personal-page__list">
+        {bindings.length === 0 && <div className="personal-page__empty">暂无绑定，先在 IM 里发一条消息建绑定。</div>}
+        {bindings.map((b) => {
+          const wsName = workspaces.find((w) => w.cwd === (b.cwd ?? ""))?.name;
+          const threadShort = b.threadId
+            ? b.threadId.length > 12
+              ? `${b.threadId.slice(0, 8)}…${b.threadId.slice(-4)}`
+              : b.threadId
+            : "(none)";
+          return (
+          <div key={b.chatId} className="personal-page__binding-row">
+            <div className="personal-page__binding-main">
+              <div className="personal-page__binding-title" title={b.chatId}>
+                {b.chatId}
+              </div>
+              <div className="personal-page__binding-sub">
+                <span className="personal-page__binding-platform">{b.platform ?? "未归属"}</span>
+                <span className="personal-page__binding-thread" title={b.threadId ?? ""}>
+                  {threadShort}
+                </span>
+                {wsName ? <span className="personal-page__binding-wsname">{wsName}</span> : null}
+              </div>
+              {!workspaces.some((w) => w.cwd === (b.cwd ?? "")) && b.cwd && (
+                <div className="personal-page__binding-warn">当前：{b.cwd}（不在工作区列表，仍有效）</div>
+              )}
+            </div>
+            <div className="personal-page__binding-ws-field">
+              <span className="personal-page__binding-ws-label">工作区</span>
+              {(() => {
+                const custom = b.cwd && b.cwd !== "" && !workspaces.some((w) => w.cwd === (b.cwd ?? ""));
+                const rowItems: DropdownSelectItem[] = custom
+                  ? [
+                      ...workspaceSelectItems,
+                      {
+                        id: b.cwd ?? "",
+                        label: b.cwd ?? "",
+                        description: "不在工作区列表，仍有效",
+                        icon: { kind: "initial" as const, value: b.cwd ?? "" },
+                      },
+                    ]
+                  : workspaceSelectItems;
+                return (
+                  <DropdownSelect
+                    variant="form-select"
+                    fullWidth
+                    searchable={false}
+                    placeholder="选择工作区"
+                    value={b.cwd ?? ""}
+                    items={rowItems}
+                    disabled={savingCwd === b.chatId}
+                    onChange={(d) => handleWsChange(b.chatId, d.value)}
+                  />
+                );
+              })()}
+            </div>
+          </div>
+          );
+        })}
       </div>
       {dialogChannel && (
         <ChannelBindDialog

@@ -43,6 +43,25 @@ export async function postChannelWebhook(
   return { ok: data.ok ?? true, reply: data.reply, deduplicated: data.deduplicated, challenge: data.challenge };
 }
 
+/** 单绑定（含 cwd），无绑定时抛错（调用方 catch 显示）。 */
+export async function fetchChannelBinding(chatId: string): Promise<ChannelBinding> {
+  const data = await requestJson<ChannelBinding>(
+    "GET",
+    `/api/channels/bindings/${encodeURIComponent(chatId)}`,
+  );
+  return data;
+}
+
+/** 绑定工作区写入：cwd 为空=清空回默认，需绝对路径。 */
+export async function updateChannelBindingCwd(chatId: string, cwd: string): Promise<ChannelBinding> {
+  const data = await requestJson<ChannelBinding>(
+    "PUT",
+    `/api/channels/bindings/${encodeURIComponent(chatId)}/cwd`,
+    { cwd },
+  );
+  return data;
+}
+
 /** 微信扫码：取码建会话。 */
 export async function fetchWeixinQrStart(): Promise<{ sessionKey: string; qrcodeUrl: string; message?: string }> {
   const data = await requestJson<{ sessionKey?: string; qrcodeUrl?: string; message?: string }>(

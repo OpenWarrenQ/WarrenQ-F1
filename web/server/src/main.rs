@@ -66,6 +66,7 @@ use handlers::{
     internal_gildata_token, list_channel_bindings, list_expert_categories, list_experts,
     list_feishu_accounts, list_jobs, list_local_skills, list_mcp_servers, list_model_providers,
     list_recent_experts, list_recent_files, list_runs, list_thread_ids, list_wecom_accounts,
+    get_channel_binding, update_channel_binding_cwd,
     list_weixin_accounts, list_workspaces, mark_expert_summoned, mcp_upstream_status, media_proxy,
     open_skill_folder, refresh_mcp_servers, rpc_proxy_handler, run_job, save_gildata_session,
     set_expert_enabled, skills::MAX_SKILL_ARCHIVE_BYTES, summon_expert, uninstall_expert,
@@ -290,6 +291,8 @@ async fn main() {
         .route("/api/cron/approvals/{run_id}/{request_id}", post(handlers::cron::respond_approval))
         .route("/api/channels/status", get(channels_status))
         .route("/api/channels/bindings", get(list_channel_bindings))
+        .route("/api/channels/bindings/{chat_id}", get(get_channel_binding))
+        .route("/api/channels/bindings/{chat_id}/cwd", get(get_channel_binding).put(update_channel_binding_cwd))
         .route("/api/channels/webhook/{platform}", post(channel_webhook))
         .route("/api/channels/weixin/qrcode", post(weixin_start_qr))
         .route("/api/channels/weixin/qrcode/{session_key}", get(weixin_poll_qr))

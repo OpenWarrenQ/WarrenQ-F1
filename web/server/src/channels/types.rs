@@ -93,6 +93,8 @@ pub struct Binding {
     pub thread_id: Option<String>,
     #[serde(default)]
     pub model: Option<String>,
+    /// 渠道对话工作区：thread/start cwd 唯一来源；None/空=回退默认工作区。
+    /// 由 `/cwd` 命令或 `PUT /api/channels/bindings/{chatId}/cwd` 写入，`start_channel_thread` 兜底。
     #[serde(default)]
     pub cwd: Option<String>,
     #[serde(default)]
