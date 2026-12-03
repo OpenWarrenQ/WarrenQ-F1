@@ -136,6 +136,21 @@ if errorlevel 1 (
 echo   sidecars staged.
 
 echo [6/7] tauri build (NSIS installer, may take a while)...
+rem Guard: src-tauri\nsis\installer.nsi is a vendored copy of the tauri-bundler template with one
+rem local patch (marker WQ-F1-INPLACE-UPGRADE: upgrade in place, no "uninstall before installing").
+rem Re-syncing the template from a newer tauri-cli can silently drop that patch, so fail loudly.
+if not exist "%TAURI_DIR%\nsis\installer.nsi" (
+  echo ERROR: missing %TAURI_DIR%\nsis\installer.nsi (custom NSIS template).
+  pause
+  exit /b 1
+)
+findstr /C:"WQ-F1-INPLACE-UPGRADE" "%TAURI_DIR%\nsis\installer.nsi" >nul
+if errorlevel 1 (
+  echo ERROR: custom NSIS template lost the WQ-F1-INPLACE-UPGRADE patch.
+  echo        Re-apply it before bundling, otherwise upgrades uninstall the old version first.
+  pause
+  exit /b 1
+)
 pushd "%TAURI_DIR%"
 call cargo tauri build --bundles nsis
 set TAURI_RC=%errorlevel%
