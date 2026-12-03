@@ -32,6 +32,7 @@
       "nsis": {
         "installMode": "currentUser",
         "languages": ["SimpChinese", "English"],
+        "template": "nsis/installer.nsi",
         "installerHooks": "nsis/installer.nsh"
       }
     }
